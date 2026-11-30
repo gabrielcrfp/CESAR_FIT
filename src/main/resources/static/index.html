@@ -1,6 +1,518 @@
-<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CESARFIT 3.0</title><style>*{box-sizing:border-box} :root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f4f5;color:var(--ink)}header{position:fixed;inset:0 auto 0 0;width:250px;background:#111;color:#a1a1aa;padding:30px 24px;border-right:1px solid #292929;font-size:12px}header h1{color:white;font-size:27px;letter-spacing:-1.2px;margin:0 0 8px;font-weight:850}header h1:before{content:"";display:block;width:38px;height:13px;margin-bottom:19px;border-radius:3px;background:linear-gradient(90deg,#ff6600 0 20%,#fff 20% 80%,#ff6600 80%)}main{margin-left:250px;padding:34px clamp(20px,4vw,60px);max-width:1600px}main:before{content:"PAINEL DE GESTÃO  /  CESARFIT";display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#71717a;margin-bottom:24px}nav{position:fixed;left:0;top:158px;width:250px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}nav:before{content:"MÓDULOS";font-size:10px;letter-spacing:1.5px;font-weight:700;color:#a1a1aa;padding:8px 12px}button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}button:hover{background:#a83d00}nav button{background:transparent;color:#d4d4d8;text-align:left;font-weight:600;border-left:3px solid transparent;padding:13px 15px}nav button:hover,nav button:focus{background:#292929;color:white;border-left-color:var(--orange)}nav button:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}section{background:white;padding:26px;margin:0 0 24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18181b08}section:first-of-type{border-top:4px solid var(--orange)}h2{font-size:25px;letter-spacing:-.6px;margin:0 0 22px}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}label{display:block;font-size:13px;font-weight:650;color:#3f3f46;margin:0}input,select{display:block;padding:12px;width:100%;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;color:#18181b;font:inherit;margin-top:6px;min-height:44px}input:focus,select:focus{outline:2px solid #ff6600;outline-offset:1px;background:white}form label:first-child,form #ajuda{grid-column:1/-1}#ajuda{margin:0;padding:12px 15px;background:#fff4eb;border-left:3px solid var(--orange);border-radius:5px;color:#87400e;font-size:13px}form button{grid-column:1/-1;justify-self:start;min-width:160px;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}td,th{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:#f4f4f5;color:#52525b;font-size:11px;text-transform:uppercase;letter-spacing:.5px}tbody tr:hover{background:#fff7f0}td:first-child{font-weight:700;color:#a83d00}#msg{white-space:pre-wrap;font-size:14px;margin:16px 0 0;font-weight:600;color:#3f3f46}#msg:empty{display:none}@media(max-width:760px){header{position:static;width:auto;padding:20px}header h1:before{display:inline-block;margin:0 10px 0 0}main{margin:0;padding:18px}nav{position:static;width:auto;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav:before{display:none}nav button{background:#222;color:white;padding:10px 12px}form{grid-template-columns:1fr}section{padding:18px}}</style><header><h1>CESARFIT 3.0</h1>Gestão de academia</header><main><nav id="nav"></nav><section><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p></section><section><h2>Registros do módulo</h2><label>Pesquisar registros<input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><div style="overflow:auto"><table><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
-const modules={Matrículas:['aluno','plano','matricula'],Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['modalidade','sala','aula','reserva','cancelar'],Treinos:['exercicio','execucao','ficha','aprovar'],Avaliações:['avaliacao','feedback','meta','progresso'],Manutenção:['equipamento','defeito','ordem','concluir']};
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CESARFIT 3.0</title><style>*{box-sizing:border-box} :root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f4f5;color:var(--ink)}header{position:fixed;inset:0 auto 0 0;width:250px;background:#111;color:#a1a1aa;padding:30px 24px;border-right:1px solid #292929;font-size:12px}header h1{color:white;font-size:27px;letter-spacing:-1.2px;margin:0 0 8px;font-weight:850}header h1:before{content:"";display:block;width:38px;height:13px;margin-bottom:19px;border-radius:3px;background:linear-gradient(90deg,#ff6600 0 20%,#fff 20% 80%,#ff6600 80%)}main{margin-left:250px;padding:34px clamp(20px,4vw,60px);max-width:1600px}main:before{content:"PAINEL DE GESTÃO  /  CESARFIT";display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#71717a;margin-bottom:24px}nav{position:fixed;left:0;top:158px;width:250px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}nav:before{content:"MÓDULOS";font-size:10px;letter-spacing:1.5px;font-weight:700;color:#a1a1aa;padding:8px 12px}button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}button:hover{background:#a83d00}nav button{background:transparent;color:#d4d4d8;text-align:left;font-weight:600;border-left:3px solid transparent;padding:13px 15px}nav button:hover,nav button:focus,nav button[aria-current="page"]{background:#292929;color:white;border-left-color:var(--orange)}nav button:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}section{background:white;padding:26px;margin:0 0 24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18181b08}section:first-of-type{border-top:4px solid var(--orange)}h2{font-size:25px;letter-spacing:-.6px;margin:0 0 22px}form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px}label{display:block;font-size:13px;font-weight:650;color:#3f3f46;margin:0}input,select{display:block;padding:12px;width:100%;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;color:#18181b;font:inherit;margin-top:6px;min-height:44px}input:focus,select:focus{outline:2px solid #ff6600;outline-offset:1px;background:white}form label:first-child,form #ajuda{grid-column:1/-1}#ajuda{margin:0;padding:12px 15px;background:#fff4eb;border-left:3px solid var(--orange);border-radius:5px;color:#87400e;font-size:13px}form button{grid-column:1/-1;justify-self:start;min-width:160px;margin-top:5px}table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}td,th{text-align:left;padding:13px 12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:#f4f4f5;color:#52525b;font-size:11px;text-transform:uppercase;letter-spacing:.5px}tbody tr:hover{background:#fff7f0}td:first-child{font-weight:700;color:#a83d00}#msg{white-space:pre-wrap;font-size:14px;margin:16px 0 0;font-weight:600;color:#3f3f46}#msg:empty{display:none}@media(max-width:760px){header{position:static;width:auto;padding:20px}header h1:before{display:inline-block;margin:0 10px 0 0}main{margin:0;padding:18px}nav{position:static;width:auto;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav:before{display:none}nav button{background:#222;color:white;padding:10px 12px}form{grid-template-columns:1fr}section{padding:18px}}#planoNoCadastro{grid-column:1/-1}
+#planoNoCadastro p{margin:6px 0 0;font-size:13px;color:var(--muted)}
+#painelConvidados{margin:24px 0 0;padding:20px 0 0;border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+#painelConvidados h3{margin:0 0 12px}
+#painelConvidados form{display:flex;align-items:end;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+#painelConvidados form label{flex:1 1 230px;max-width:420px}
+#painelConvidados form button{min-width:0;margin:0}
+#painelConvidados ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#painelConvidados li{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+#painelConvidados li span{overflow-wrap:anywhere}
+.acoes-convidado{display:flex;flex-wrap:wrap;gap:6px}
+.acoes-convidado .registrar-visita{background:#c94b00;color:#fff}
+.acoes-convidado .registrar-visita:hover{background:#a83d00}
+.acoes-convidado .registrar-visita:disabled{background:#eee;color:#555;cursor:default}
+.visitas-convidados{margin-top:22px}
+.visitas-convidados h4{margin:0 0 8px}
+.visitas-convidados p{margin:0 0 12px}
+.visitas-convidados time{color:var(--muted);font-size:13px}
+.acoes-convidado button,.cancelar-convidado{padding:7px 12px;background:#fff4eb;color:#983900}
+.acoes-convidado button:hover,.cancelar-convidado:hover{background:#ffeadb}
+#historicoAluno{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+#historicoAluno h3{margin:0 0 12px}
+#historicoAluno ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#historicoAluno li{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--line);border-radius:8px}
+#historicoAluno li span{display:block;color:var(--muted);font-size:13px}
+#historicoAluno button{padding:7px 12px;background:#fff4eb;color:#983900}
+#historicoAluno button:hover{background:#ffeadb}
+#ajudaPlano{grid-column:1/-1;margin:0;color:var(--muted)}
+#painelPrincipal.planos{padding:0;border-top:0;overflow:hidden}
+.planos #titulo{margin:0;background:#171412;color:#fff;padding:26px 30px;font-size:clamp(1.6rem,4vw,2.15rem)}
+.planos #menuMatriculas{padding:16px 30px}
+.planos .matricula-nav{margin:0;gap:6px;display:inline-flex;padding:4px;background:#f4f0ed;border-radius:10px}
+.planos .matricula-nav button{padding:8px 16px;background:transparent;color:#4b3c34}
+.planos .matricula-nav button[aria-current="page"]{background:white;color:#983900;box-shadow:0 1px 4px #21140d1a}
+.planos #operacao,.planos #form,.planos #msg{margin-left:30px;margin-right:30px}
+.planos #operacao{margin-top:4px;margin-bottom:14px}
+.planos #form{max-width:680px;margin-bottom:24px}
+.planos #msg:not(:empty){margin-bottom:18px}
+.planos #form label:has(textarea){grid-column:1/-1}
+.planos textarea{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;color:#18181b;font:inherit;min-height:85px;resize:vertical}
+.planos textarea:focus{outline:2px solid var(--orange);outline-offset:1px;background:white}
+#lista.planos{padding:26px 30px}
+.planos #tituloLista{margin:0 0 14px}
+.planos #busca{max-width:360px}
+.planos #estadoBusca:empty{display:none}
+#cartoesPlanos:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin-top:22px}
+.cartao-plano{--tom:#fff3e8;--acento:#a53e00;display:flex;flex-direction:column;min-width:0;border:1px solid #e6ddd7;border-radius:14px;overflow:hidden;background:white;box-shadow:0 4px 14px #2d180a0c}
+.cartao-plano[data-plano="completo"]{--tom:#f0f2ff;--acento:#423582}
+.cartao-plano[data-plano="premium"]{--tom:#241d1a;--acento:#ffbd83}
+.cartao-plano-topo{padding:22px 20px 18px;background:var(--tom);color:var(--acento)}
+.cartao-plano h3{margin:0 0 9px;font-size:1rem;overflow-wrap:anywhere}
+.plano-preco{display:block;color:#21150e;font-size:clamp(1.55rem,3vw,2rem);line-height:1.15;letter-spacing:-.04em}
+.cartao-plano[data-plano="premium"] .plano-preco{color:#fff}
+.plano-duracao{display:inline-block;margin-top:10px;font-size:.82rem;font-weight:650}
+.cartao-plano-corpo{display:flex;flex:1;flex-direction:column;gap:16px;padding:18px 20px}
+.cartao-plano-corpo p{flex:1;margin:0;color:#524943;overflow-wrap:anywhere}
+.cartao-plano-corpo>button{width:100%}
+.cartao-plano-acoes{display:flex;justify-content:center;gap:8px}
+.cartao-plano-acoes button{padding:6px 9px;background:transparent;color:#6f4730;font-size:.83rem}
+.cartao-plano-acoes button:hover{background:#fff0e6}
+@media(max-width:760px){
+ .planos #titulo,.planos #menuMatriculas,#lista.planos{padding-left:18px;padding-right:18px}
+ .planos #operacao,.planos #form,.planos #msg{margin-left:18px;margin-right:18px}
+}
+.matricula-nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.matricula-nav button{background:#444}
+.matricula-nav button[aria-current="page"]{background:#c94b00}
+#apoioMatricula{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#apoioMatricula button,td button{padding:8px 12px;margin:2px}
+</style><header><h1>CESARFIT 3.0</h1>Gestão de academia</header><main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
+const modules={Planos:['plano'],Alunos:['aluno'], Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['modalidade','sala','aula','reserva','cancelar'],Treinos:['exercicio','execucao','ficha','aprovar'],Avaliações:['avaliacao','feedback','meta','progresso'],Manutenção:['equipamento','defeito','ordem','concluir']};
 const N=(label)=>['nome',label,'text'], V=(label)=>['valor',label,'number'], R=(label,t)=>['referencia',label,t], A=(label,t='text')=>['acao',label,t];
-const specs={aluno:['Cadastrar aluno',N('Nome completo')],plano:['Cadastrar plano',N('Nome do plano'),V('Mensalidade (R$)')],matricula:['Contratar ou renovar',R('Aluno','aluno'),A('Plano','plano')],cupom:['Cadastrar cupom',N('Código'),V('Desconto')],despesa:['Registrar despesa',N('Descrição'),V('Valor (R$)')],divida:['Abrir mensalidade atrasada',R('Aluno','aluno'),N('Descrição'),V('Valor original (R$)')],negociacao:['Negociar saldo',R('Mensalidade','divida'),V('Desconto (%) — máximo 20'),A('Justificativa')],pagamento:['Registrar pagamento',R('Mensalidade','divida'),V('Valor pago (R$)')],modalidade:['Cadastrar modalidade',N('Modalidade')],sala:['Cadastrar sala',N('Sala')],aula:['Criar aula',N('Nome da aula'),R('Modalidade','modalidade'),V('Capacidade'),A('Horário / local')],reserva:['Reservar vaga',R('Aula','aula'),A('Aluno','aluno')],cancelar:['Cancelar reserva',R('Reserva','reserva')],exercicio:['Cadastrar exercício',N('Exercício'),A('Objetivo')],execucao:['Registrar execução',R('Aluno','aluno'),N('Treino realizado'),V('Quantidade')],ficha:['Gerar ficha',R('Aluno','aluno'),N('Título'),A('Objetivo')],aprovar:['Aprovar ficha',R('Ficha','ficha')],avaliacao:['Registrar avaliação',R('Aluno','aluno'),N('Medida (ex.: peso kg)'),V('Resultado')],feedback:['Registrar feedback',R('Aluno','aluno'),N('Feedback')],meta:['Definir meta',R('Aluno','aluno'),N('Mesma medida da avaliação'),V('Valor alvo'),A('Avaliação inicial','avaliacao')],progresso:['Atualizar evolução',R('Meta','meta'),A('Nova avaliação','avaliacao')],equipamento:['Cadastrar equipamento',N('Equipamento')],defeito:['Registrar defeito',R('Equipamento','equipamento'),N('Descrição')],ordem:['Abrir manutenção',R('Defeito','defeito'),N('Serviço'),V('Prioridade'),A('Responsável')],concluir:['Concluir manutenção',R('Ordem','ordem')]};
-const extras={aluno:[['cpf','CPF','text',true],['rg','RG'],['nascimento','Nascimento','date',true],['email','E-mail','email',true],['telefone','Telefone','tel',true],['cep','CEP'],['endereco','Endereço'],['emergencia','Contato de emergência'],['restricoes','Restrições físicas'],['situacao','Situação',['ATIVO','INATIVO'],true]],plano:[['duracao','Duração em dias','number',true],['descricao','Benefícios']],cupom:[['validade','Validade','date',true]],despesa:[['categoria','Categoria',['Aluguel','Energia','Pessoal','Manutenção','Outros'],true],['data','Data','date',true],['fornecedor','Fornecedor']],modalidade:[['descricao','Descrição'],['duracao','Duração (minutos)','number',true]],sala:[['capacidade','Capacidade','number',true],['local','Localização']],exercicio:[['musculo','Grupo muscular','text',true],['nivel','Nível',['Iniciante','Intermediário','Avançado'],true],['restricoes','Contraindicações']],execucao:[['data','Data','date',true],['carga','Carga (kg)','number'],['observacoes','Observações']],avaliacao:[['data','Data','date',true],['profissional','Avaliador','text',true]],feedback:[['data','Data','date',true],['nota','Nota (1 a 5)','number']],equipamento:[['patrimonio','Patrimônio','text',true],['marca','Marca'],['modelo','Modelo'],['local','Localização']],defeito:[['gravidade','Gravidade',['Baixa','Média','Alta'],true],['data','Data','date',true]],ordem:[['prazo','Prazo','date'],['observacoes','Observações']]};let editing=null;const $=id=>document.getElementById(id);let data=[],current='Matrículas',tipo='aluno';const el=(tag,txt)=>{let x=document.createElement(tag);x.textContent=txt;return x};function choose(m){editing=null;current=m;tipo=modules[m][0];render()}function render(){ $('titulo').textContent=current;$('acoes').replaceChildren(...modules[current].map(k=>{let b=el('button',specs[k][0]);b.style.background=k===tipo?'#c94b00':'#444';b.onclick=()=>{editing=null;tipo=k;render()};return b}));$('operacao').textContent=specs[tipo][0];$('form').replaceChildren();for(let [key,label,kind] of specs[tipo].slice(1)){let l=el('label',label),f;if(['text','number'].includes(kind)){f=document.createElement('input');f.type=kind;if(kind==='number'){f.min=0;f.step='any'}}else{f=document.createElement('select');f.append(new Option('Selecione…',''));for(let x of data.filter(x=>x.tipo===kind))f.append(new Option(x.nome+' · '+x.estado+' · '+x.valor+' (#'+x.id+')',x.id))}f.name=key;f.required=true;l.append(f);$('form').append(l)}for(let [key,label,kind='text',required=false] of extras[tipo]||[]){let l=el('label',label),f=document.createElement(Array.isArray(kind)?'select':'input');if(Array.isArray(kind)){for(let v of kind)f.append(new Option(v,v))}else f.type=kind;f.name='extra_'+key;f.required=required;l.append(f);$('form').append(l)}$('form').append(el('button',editing?'Salvar alterações':'Confirmar '+specs[tipo][0].toLowerCase()));if(editing){let b=el('button','Cancelar edição');b.type='button';b.onclick=()=>{editing=null;render()};$('form').append(b);for(let f of $('form').elements){if(!f.name)continue;f.value=f.name.startsWith('extra_')?editing.campos?.[f.name.slice(6)]??'':f.name==='acao'?editing.detalhe??'':editing[f.name]??'';if(f.name==='referencia')f.disabled=true}}let subset=data.filter(x=>modules[current].includes(x.tipo));let metrics=[['Registros',subset.length]];if(current==='Aulas')metrics.push(['Confirmadas',subset.filter(x=>x.estado==='CONFIRMADA').length],['Fila de espera',subset.filter(x=>x.estado==='FILA').length]);if(current==='Financeiro')metrics.push(['Saldo em aberto (R$)',subset.filter(x=>x.tipo==='divida').reduce((a,x)=>a+x.valor,0).toFixed(2)]);if(current==='Avaliações')metrics.push(['Metas atingidas',subset.filter(x=>x.estado==='ATINGIDA').length]);$('indicadores').replaceChildren(...metrics.map(([a,b])=>el('strong',a+': '+b)));$('rows').replaceChildren(...subset.filter(x=>JSON.stringify(x).toLowerCase().includes($('busca').value.toLowerCase())).map(x=>{let tr=document.createElement('tr');let detail=x.detalhe||'';if(x.tipo==='meta'&&detail.split('|').length===3){let pct=Number(detail.split('|')[2]);detail='Progresso: '+pct+'%';}for(let v of [x.nome,specs[x.tipo]?.[0]||x.tipo,x.valor,x.estado,detail])tr.append(el('td',String(v??'')));if(x.tipo==='meta'&&detail.startsWith('Progresso:')){let bar=document.createElement('progress');bar.max=100;bar.value=Math.max(0,Math.min(100,Number(x.detalhe.split('|')[2])));tr.lastChild.append(document.createElement('br'),bar)}let td=el('td','');let details=el('button','Ver');details.onclick=()=>alert([x.nome,x.estado,x.detalhe,...Object.entries(x.campos||{}).map(([k,v])=>k+': '+v)].join('\n'));td.append(details);if(extras[x.tipo]&& !['ordem'].includes(x.tipo)){let edit=el('button','Editar');edit.onclick=()=>{tipo=x.tipo;editing=x;render();window.scrollTo(0,0)};let del=el('button','Excluir');del.onclick=async()=>{if(!confirm('Excluir '+x.nome+'?'))return;let r=await fetch('/api/'+x.id,{method:'DELETE'});if(!r.ok){let j=await r.json();alert(j.erro||'Não foi possível excluir')}else await load()};td.append(edit,del)}tr.append(td);return tr}));}for(let m of Object.keys(modules)){let b=el('button',m);b.onclick=()=>choose(m);$('nav').append(b)}async function load(){let r=await fetch('/api');if(!r.ok)throw Error('Falha ao carregar registros');data=await r.json();render()}$('form').onsubmit=async e=>{e.preventDefault();let f=Object.fromEntries(new FormData(e.target));try{let campos=Object.fromEntries(Object.entries(f).filter(([k])=>k.startsWith('extra_')).map(([k,v])=>[k.slice(6),v]));let r=await fetch(editing?'/api/'+editing.id:'/api',{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo,nome:f.nome||specs[tipo][0],valor:Number(f.valor||0),referencia:editing?editing.referencia:f.referencia?Number(f.referencia):null,acao:f.acao||'',campos})});let x=await r.json();if(!r.ok)throw Error(x.erro||'Falha na operação');$('msg').textContent='Operação concluída: '+x.estado;editing=null;await load()}catch(e){$('msg').textContent=e.message}};$('busca').oninput=()=>{if(!editing)render()};render();load().catch(e=>$('msg').textContent=e.message);
+const specs={aluno:['Cadastrar aluno',N('Nome completo')],plano:['Cadastrar plano',N('Nome do plano'),V('Mensalidade (R$)')],cupom:['Cadastrar cupom',N('Código'),V('Desconto')],despesa:['Registrar despesa',N('Descrição'),V('Valor (R$)')],divida:['Abrir mensalidade atrasada',R('Aluno','aluno'),N('Descrição'),V('Valor original (R$)')],negociacao:['Negociar saldo',R('Mensalidade','divida'),V('Desconto (%) — máximo 20'),A('Justificativa')],pagamento:['Registrar pagamento',R('Mensalidade','divida'),V('Valor pago (R$)')],modalidade:['Cadastrar modalidade',N('Modalidade')],sala:['Cadastrar sala',N('Sala')],aula:['Criar aula',N('Nome da aula'),R('Modalidade','modalidade'),V('Capacidade'),A('Horário / local')],reserva:['Reservar vaga',R('Aula','aula'),A('Aluno','aluno')],cancelar:['Cancelar reserva',R('Reserva','reserva')],exercicio:['Cadastrar exercício',N('Exercício'),A('Objetivo')],execucao:['Registrar execução',R('Aluno','aluno'),N('Treino realizado'),V('Quantidade')],ficha:['Gerar ficha',R('Aluno','aluno'),N('Título'),A('Objetivo')],aprovar:['Aprovar ficha',R('Ficha','ficha')],avaliacao:['Registrar avaliação',R('Aluno','aluno'),N('Medida (ex.: peso kg)'),V('Resultado')],feedback:['Registrar feedback',R('Aluno','aluno'),N('Feedback')],meta:['Definir meta',R('Aluno','aluno'),N('Mesma medida da avaliação'),V('Valor alvo'),A('Avaliação inicial','avaliacao')],progresso:['Atualizar evolução',R('Meta','meta'),A('Nova avaliação','avaliacao')],equipamento:['Cadastrar equipamento',N('Equipamento')],defeito:['Registrar defeito',R('Equipamento','equipamento'),N('Descrição')],ordem:['Abrir manutenção',R('Defeito','defeito'),N('Serviço'),V('Prioridade'),A('Responsável')],concluir:['Concluir manutenção',R('Ordem','ordem')]};
+const extras={aluno:[['cpf','CPF','text',true],['nascimento','Nascimento','date',true],['email','E-mail','email',true],['telefone','Telefone','tel',true],['cep','CEP'],['endereco','Endereço'],['emergencia','Contato de emergência'],['restricoes','Restrições físicas'],['situacao','Situação',['ATIVO','INATIVO'],true]],plano:[['duracao','Duração em dias','number',true],['descricao','Benefícios','textarea']],cupom:[['validade','Validade','date',true]],despesa:[['categoria','Categoria',['Aluguel','Energia','Pessoal','Manutenção','Outros'],true],['data','Data','date',true],['fornecedor','Fornecedor']],modalidade:[['descricao','Descrição'],['duracao','Duração (minutos)','number',true]],sala:[['capacidade','Capacidade','number',true],['local','Localização']],exercicio:[['musculo','Grupo muscular','text',true],['nivel','Nível',['Iniciante','Intermediário','Avançado'],true],['restricoes','Contraindicações']],execucao:[['data','Data','date',true],['carga','Carga (kg)','number'],['observacoes','Observações']],avaliacao:[['data','Data','date',true],['profissional','Avaliador','text',true]],feedback:[['data','Data','date',true],['nota','Nota (1 a 5)','number']],equipamento:[['patrimonio','Patrimônio','text',true],['marca','Marca'],['modelo','Modelo'],['local','Localização']],defeito:[['gravidade','Gravidade',['Baixa','Média','Alta'],true],['data','Data','date',true]],ordem:[['prazo','Prazo','date'],['observacoes','Observações']]};let editing=null;const $=id=>document.getElementById(id);let data=[],current='Planos',tipo='plano';const el=(tag,txt)=>{let x=document.createElement(tag);x.textContent=txt;return x};function choose(m){if(salvando)return;current=m;abrirPagina(modules[m][0],m==="Alunos"?"cadastro":"pesquisar")}function render(){ $('titulo').textContent=current;for(const botao of $('nav').children){if(botao.textContent===current)botao.setAttribute('aria-current','page');else botao.removeAttribute('aria-current')}$('acoes').replaceChildren(...modules[current].map(k=>{let b=el('button',specs[k][0]);b.style.background=k===tipo?'#c94b00':'#444';b.onclick=()=>{editing=null;tipo=k;render()};return b}));$('operacao').textContent=editing&&tipo==='plano'?'Editar plano':editing&&tipo==='aluno'?'Editar aluno':specs[tipo][0];$('form').replaceChildren();for(let [key,label,kind] of specs[tipo].slice(1)){let l=el('label',label),f;if(['text','number'].includes(kind)){f=document.createElement('input');f.type=kind;if(kind==='number'){f.min=0;f.step='any'}}else{f=document.createElement('select');f.append(new Option('Selecione…',''));for(let x of data.filter(x=>x.tipo===kind))f.append(new Option(x.nome+' · '+x.estado+' · '+x.valor+' (#'+x.id+')',x.id))}f.name=key;f.required=true;l.append(f);$('form').append(l)}for(let [key,label,kind='text',required=false] of extras[tipo]||[]){let l=el('label',label),f=document.createElement(Array.isArray(kind)?'select':kind==='textarea'?'textarea':'input');if(Array.isArray(kind)){for(let v of kind)f.append(new Option(v,v))}else if(kind!=='textarea')f.type=kind;if(tipo==='plano'&&key==='duracao'){f.min=1;f.step=1}if(tipo==='aluno'&&key==='cpf')configurarCpf(f);f.name='extra_'+key;f.required=required;l.append(f);$('form').append(l)}if(current==='Planos'){const ajudaPlano=el('p','A duração define quantos dias este plano acrescenta à vigência da matrícula.');ajudaPlano.id='ajudaPlano';$('form').append(ajudaPlano);}if(current==='Alunos'&&tipo==='aluno') anexarPlanoAoCadastro();const salvar=el('button',tipo==='aluno'?rotuloCadastroAluno():editing?'Salvar alterações':'Confirmar '+specs[tipo][0].toLowerCase());salvar.id='salvarFormulario';$('form').append(salvar);if(editing){let b=el('button','Cancelar edição');b.type='button';b.onclick=()=>{if(salvando)return;if(current==='Planos'){abrirPagina('plano','pesquisar');return}if(current==='Alunos'&&tipo==='aluno'){editing=null;paginaMatriculas='pesquisar';$('msg').textContent='';render();return}editing=null;render()};$('form').append(b);for(let f of $('form').elements){if(!f.name||f.name==='planoId')continue;f.value=f.name.startsWith('extra_')?editing.campos?.[f.name.slice(6)]??'':f.name==='acao'?editing.detalhe??'':editing[f.name]??'';if(f.name==='referencia')f.disabled=true}}atualizarMenuMatriculas();atualizarResultados();renderizarHistoricoAluno();carregarConvidados()}function atualizarResultados(){let subset=registrosDaPagina();atualizarEstadoBusca(subset);renderizarCartoesPlanos(subset);if(current==='Planos'){$('indicadores').replaceChildren();$('rows').replaceChildren();return}const registrosModulo=data.filter(x=>modules[current].includes(x.tipo));let metrics=[['Registros',registrosModulo.length]];if(current==='Aulas')metrics.push(['Confirmadas',registrosModulo.filter(x=>x.estado==='CONFIRMADA').length],['Fila de espera',registrosModulo.filter(x=>x.estado==='FILA').length]);if(current==='Financeiro')metrics.push(['Saldo em aberto (R$)',registrosModulo.filter(x=>x.tipo==='divida').reduce((a,x)=>a+x.valor,0).toFixed(2)]);if(current==='Avaliações')metrics.push(['Metas atingidas',registrosModulo.filter(x=>x.estado==='ATINGIDA').length]);$('indicadores').replaceChildren(...(current==='Alunos'?[]:metrics).map(([a,b])=>el('strong',a+': '+b)));$('rows').replaceChildren(...subset.map(x=>{let tr=document.createElement('tr');let detail=x.detalhe||'';if(x.tipo==='meta'&&detail.split('|').length===3){let pct=Number(detail.split('|')[2]);detail='Progresso: '+pct+'%';}for(let v of [x.nome,specs[x.tipo]?.[0]||x.tipo,x.valor,estadoExibido(x),detail])tr.append(el('td',String(v??'')));if(x.tipo==='meta'&&detail.startsWith('Progresso:')){let bar=document.createElement('progress');bar.max=100;bar.value=Math.max(0,Math.min(100,Number(x.detalhe.split('|')[2])));tr.lastChild.append(document.createElement('br'),bar)}let td=el('td','');let details=el('button','Ver');details.onclick=()=>alert([x.nome,x.estado,x.detalhe,...Object.entries(x.campos||{}).map(([k,v])=>k+': '+v)].join('\n'));td.append(details);if(extras[x.tipo]&&!['ordem','aula'].includes(x.tipo)) adicionarEdicaoEExclusao(td,x);tr.append(td);return tr}));}for(let m of Object.keys(modules)){let b=el('button',m);b.onclick=()=>choose(m);$('nav').append(b)}async function load({preservarFormulario=false}={}){let r=await fetch('/api');if(!r.ok)throw Error('Falha ao carregar registros');const carregados=await r.json();if(preservarFormulario){const locais=new Map(data.map(x=>[x.id,x]));data=[...carregados.filter(x=>!locais.has(x.id)),...locais.values()]}else data=carregados;if(preservarFormulario&&tipo==='aluno'&&!$('form').hidden){const plano=$('form').elements.planoId;if(plano)preencherOpcoesPlano(plano);atualizarResultados();renderizarHistoricoAluno();carregarConvidados()}else render()}$('form').onsubmit=async e=>{e.preventDefault();if(salvando)return;let f=Object.fromEntries(new FormData(e.target));const botao=e.submitter;salvando=true;if(botao)botao.disabled=true;try{let campos=Object.fromEntries(Object.entries(f).filter(([k])=>k.startsWith('extra_')).map(([k,v])=>[k.slice(6),v]));if(tipo==='aluno'){await salvarCadastroAluno(f,campos);return}let r=await fetch(editing?'/api/'+editing.id:'/api',{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo,nome:f.nome||specs[tipo][0],valor:Number(f.valor||0),referencia:editing?editing.referencia:f.referencia?Number(f.referencia):null,acao:f.acao||'',campos})});const x=await r.json().catch(()=>null);if(!r.ok||!x)throw Error(x?.erro||'Não foi possível salvar. Confira os dados e tente novamente.');$('msg').textContent='Operação concluída: '+x.estado;editing=null;if(current==='Planos')paginaMatriculas='pesquisar';await load()}catch(e){$('msg').textContent=e.message}finally{salvando=false;if(botao)botao.disabled=false}};$('busca').oninput=atualizarResultados;
+$('form').addEventListener('invalid',evento=>{
+ if(tipo!=='aluno')return;
+ const campo=evento.target;
+ const rotulo=campo.labels?.[0]?.firstChild?.textContent;
+ $('msg').textContent=rotulo?rotulo+': '+campo.validationMessage:campo.validationMessage;
+},true);
+let paginaMatriculas='pesquisar';
+let planoCadastro='';
+let salvando=false;
+let consultaConvidados=0;
+
+function configurarCpf(input) {
+ input.inputMode='numeric';
+ input.placeholder='000.000.000-00';
+ input.title='Use 11 dígitos ou o formato 000.000.000-00';
+}
+
+function abrirPagina(secao,pagina,plano='') {
+ if(salvando)return;
+ editing=null;
+ tipo=secao;
+ paginaMatriculas=pagina;
+ planoCadastro=plano;
+ $('busca').value='';
+ $('msg').textContent='';
+ render();
+}
+
+function atualizarMenuMatriculas() {
+ const planos=current==='Planos';
+ const ativo=planos||current==='Alunos';
+ $('painelPrincipal').classList.toggle('planos',planos);
+ $('lista').classList.toggle('planos',planos);
+ $('acoes').hidden=ativo;
+ $('acoes').style.display=ativo?'none':'flex';
+ $('form').hidden=ativo&&paginaMatriculas==='pesquisar';
+ $('form').style.display=$('form').hidden?'none':'grid';
+ $('operacao').hidden=$('form').hidden;
+ $('lista').hidden=ativo&&paginaMatriculas==='cadastro';
+ $('menuMatriculas').replaceChildren();
+ $('titulo').textContent=current;for(const botao of $('nav').children){if(botao.textContent===current)botao.setAttribute('aria-current','page');else botao.removeAttribute('aria-current')}
+ $('tituloLista').textContent=planos?'Planos disponíveis':ativo?nomesMatriculas[tipo]:'Registros do módulo';
+ $('rotuloBusca').textContent=tipo==='plano'?'Filtrar planos por nome ou benefício':ativo?'Pesquisar '+nomesMatriculas[tipo].toLowerCase():'Pesquisar registros';
+ $('busca').placeholder=tipo==='plano'?'Nome ou benefício':tipo==='aluno'?'Digite o nome, CPF ou situação':tipo==='aula'?'Digite o nome da aula ou horário':'Nome ou estado';
+
+ if(!ativo)return;
+
+ const paginas=el('div','');
+ paginas.className='matricula-nav';
+ paginas.setAttribute('role','group');
+ paginas.setAttribute('aria-label','Opções de '+current);
+ const opcoes=current==='Planos'
+  ?[['plano','pesquisar','Pesquisar'],['plano','cadastro','Incluir']]
+  :[['aluno','cadastro','Cadastrar aluno'],['aluno','pesquisar','Pesquisar alunos'],['aula','pesquisar','Pesquisar aulas']];
+ for(const [secao,pagina,nome] of opcoes){
+  const botao=el('button',nome);
+  if(secao===tipo&&pagina===(editing?.tipo==='aluno'?'pesquisar':paginaMatriculas)){
+   botao.setAttribute('aria-current','page');
+  }
+  botao.onclick=()=>abrirPagina(secao,pagina);
+  paginas.append(botao);
+ }
+ $('menuMatriculas').append(paginas);
+}
+
+function renderizarCartoesPlanos(registros) {
+ const grade=$('cartoesPlanos');
+ const mostrar=current==='Planos'&&paginaMatriculas==='pesquisar'&&registros.length>0;
+ grade.hidden=!mostrar;
+ grade.replaceChildren();
+ if(!mostrar)return;
+
+ for(const plano of registros){
+  const cartao=el('article','');
+  cartao.className='cartao-plano';
+  cartao.dataset.plano=plano.nome.trim().toLowerCase();
+
+  const topo=el('div','');
+  topo.className='cartao-plano-topo';
+  const preco=el('strong',moeda.format(plano.valor));
+  preco.className='plano-preco';
+  const dias=Number(plano.campos?.duracao||30);
+  const duracao=el('span',dias===1?'1 dia de vigência':dias+' dias de vigência');
+  duracao.className='plano-duracao';
+  topo.append(el('h3',plano.nome),preco,duracao);
+
+  const corpo=el('div','');
+  corpo.className='cartao-plano-corpo';
+  const matricular=el('button','Cadastrar aluno');
+  matricular.onclick=()=>{
+   if(salvando)return;
+   current='Alunos';
+   abrirPagina('aluno','cadastro',String(plano.id));
+  };
+  const acoes=el('div','');
+  acoes.className='cartao-plano-acoes';
+  adicionarEdicaoEExclusao(acoes,plano);
+  corpo.append(el('p',plano.campos?.descricao||'Benefícios ainda não cadastrados.'),matricular,acoes);
+  cartao.append(topo,corpo);
+  grade.append(cartao);
+ }
+}
+
+function adicionarEdicaoEExclusao(container,registro) {
+ const editar=el('button','Editar');
+ editar.onclick=()=>{
+  if(salvando)return;
+  tipo=registro.tipo;
+  editing=registro;
+  planoCadastro='';
+  paginaMatriculas='cadastro';
+  render();
+  window.scrollTo(0,0);
+ };
+ const excluir=el('button','Excluir');
+ excluir.onclick=async()=>{
+  if(salvando||!confirm('Excluir '+registro.nome+'?'))return;
+  salvando=true;
+  excluir.disabled=true;
+  try{
+   const resposta=await fetch('/api/'+registro.id,{method:'DELETE'});
+   if(!resposta.ok)throw Error((await resposta.json()).erro||'Não foi possível excluir.');
+   await load();
+  }catch(erro){
+   $('msg').textContent=erro.message;
+  }finally{
+   salvando=false;
+   excluir.disabled=false;
+  }
+ };
+ container.append(editar,excluir);
+}
+
+function atualizarEstadoBusca(registros) {
+ const pesquisando=current==='Alunos';
+ const vazio=registros.length===0;
+ const aguardando=pesquisando&&$('busca').value.trim().length<2;
+ $('tabelaRegistros').hidden=vazio||current==='Planos';
+ $('estadoBusca').textContent=aguardando?'Digite pelo menos 2 caracteres para pesquisar.'
+  :vazio?(current==='Planos'?'Nenhum plano encontrado.':'Nenhum registro encontrado.')
+  :pesquisando&&registros.length===10?'Exibindo até 10 resultados. Refine a busca se precisar.':'';
+}
+
+function registrosDaPagina() {
+ const consulta=$('busca').value.trim().toLowerCase();
+ if(current==='Alunos'){
+  if(consulta.length<2)return [];
+ }
+ const tipos=current==='Alunos'||current==='Planos'?[tipo]:modules[current];
+ const encontrados=data.filter(x=>{
+  if(!tipos.includes(x.tipo))return false;
+  if(current==='Alunos'&&tipo==='aluno'){
+   const cpf=consulta.replace(/[^0-9]/g,'');
+   return [x.nome,x.estado].some(campo=>campo?.toLowerCase().includes(consulta))||
+    (cpf.length>=2&&x.campos?.cpf?.includes(cpf));
+  }
+  if(current==='Planos')return [x.nome,x.campos?.descricao].some(campo=>campo?.toLowerCase().includes(consulta))||!consulta;
+  if(current==='Alunos'&&tipo==='aula')return [x.nome,x.detalhe].some(campo=>campo?.toLowerCase().includes(consulta));
+  return (JSON.stringify(x)+' '+estadoExibido(x)).toLowerCase().includes(consulta);
+ });
+ return current==='Alunos'?encontrados.slice(0,10):encontrados;
+}
+
+function rotuloCadastroAluno() {
+ if(planoCadastro)return editing?'Salvar e matricular':'Cadastrar e matricular';
+ return editing?'Salvar alterações':'Salvar cadastro';
+}
+
+function preencherOpcoesPlano(seletor) {
+ const planos=data.filter(x=>x.tipo==='plano');
+ seletor.replaceChildren(new Option(editing?'Manter a matrícula atual':'Cadastrar sem plano',''),
+  ...planos.map(plano=>new Option(plano.nome+' · '+moeda.format(plano.valor)+' · '+(plano.campos?.duracao||30)+' dias',plano.id)));
+ seletor.value=planoCadastro;
+}
+
+function anexarPlanoAoCadastro() {
+ const painel=el('div','');
+ painel.id='planoNoCadastro';
+ const rotulo=el('label',editing?'Plano para nova matrícula (opcional)':'Plano da matrícula (opcional)');
+ const seletor=document.createElement('select');
+ seletor.name='planoId';
+ seletor.onchange=()=>{
+  planoCadastro=seletor.value;
+  $('salvarFormulario').textContent=rotuloCadastroAluno();
+ };
+ preencherOpcoesPlano(seletor);
+ rotulo.append(seletor);
+ const ajuda=editing
+  ?'Selecione um plano para registrar um novo período ao salvar.'
+  :'Selecione um plano para matricular o aluno ao salvar o cadastro.';
+ painel.append(rotulo,el('p',ajuda));
+ $('form').append(painel);
+}
+
+async function salvarCadastroAluno(formulario,campos) {
+ const editando=Boolean(editing);
+ const alunoUrl=editando?'/api/alunos/'+editing.id:'/api/alunos';
+ const planoId=formulario.planoId?Number(formulario.planoId):null;
+ const resposta=await fetch(alunoUrl,{
+  method:editando?'PUT':'POST',
+  headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({nome:formulario.nome,campos,planoId})
+ });
+ const resultado=await resposta.json().catch(()=>null);
+ if(!resposta.ok||!resultado?.aluno)throw Error(resultado?.erro||'Não foi possível salvar o aluno.');
+ const {aluno,matriculas}=resultado;
+ data=data.filter(x=>x.id!==aluno.id&&(x.tipo!=='matricula'||x.referencia!==aluno.id));
+ data.push(aluno,...matriculas);
+ planoCadastro='';
+ if(editando)editing=aluno;
+ else{
+  paginaMatriculas='pesquisar';
+  $('busca').value=aluno.campos?.cpf||aluno.nome;
+ }
+ $('msg').textContent=planoId
+  ?(editando?'Dados atualizados e matrícula registrada.':'Aluno cadastrado e matriculado com sucesso.')
+  :(editando?'Dados do aluno atualizados.':'Aluno cadastrado com sucesso.');
+ render();
+}
+
+function estadoExibido(registro) {
+ if(registro.tipo!=='matricula'||registro.estado!=='ATIVA')return registro.estado;
+ const fim=registro.campos?.vigenciaAte||registro.detalhe?.match(/\d{4}-\d{2}-\d{2}$/)?.[0];
+ return fim&&fim<new Date().toLocaleDateString('sv-SE')?'VENCIDA':registro.estado;
+}
+
+
+
+function renderizarHistoricoAluno(){
+ const painel=$('historicoAluno');
+ painel.hidden=current!=='Alunos'||tipo!=='aluno'||!editing;
+ painel.replaceChildren();
+ if(painel.hidden)return;
+ painel.append(el('h3','Histórico de matrículas'));
+ const matriculas=data.filter(x=>x.tipo==='matricula'&&x.referencia===editing.id)
+  .sort((a,b)=>b.id-a.id);
+ if(!matriculas.length){
+  painel.append(el('p','Este aluno ainda não tem matrículas.'));
+  return;
+ }
+
+ const lista=el('ul','');
+ for(const matricula of matriculas){
+  const plano=data.find(x=>x.tipo==='plano'&&String(x.id)===matricula.campos?.planoId);
+  const item=el('li','');
+  const informacoes=el('div','');
+  const dadosOriginais=matricula.detalhe?.match(/^Plano (.+) até (\d{4}-\d{2}-\d{2})$/);
+  const titulo=dadosOriginais?.[1]||plano?.nome||matricula.detalhe||'Matrícula';
+  const detalhes=[estadoExibido(matricula),moeda.format(matricula.valor)];
+  const vigencia=matricula.campos?.vigenciaAte||dadosOriginais?.[2];
+  if(vigencia)detalhes.push('Válida até '+vigencia.split('-').reverse().join('/'));
+  informacoes.append(el('strong',titulo),el('span',detalhes.join(' · ')));
+  item.append(informacoes);
+  if(estadoExibido(matricula)==='ATIVA')adicionarCancelamentoMatricula(item,matricula);
+  lista.append(item);
+ }
+ painel.append(lista);
+}
+
+async function carregarConvidados() {
+ const painel=$('painelConvidados');
+ const consulta=++consultaConvidados;
+ painel.hidden=true;
+ painel.replaceChildren();
+ if(current!=='Alunos'||editing?.tipo!=='aluno')return;
+
+ const alunoId=editing.id;
+ try{
+  const resposta=await fetch('/api/alunos/'+alunoId+'/convidados');
+  const resultado=await resposta.json().catch(()=>null);
+  if(!resposta.ok||!resultado)throw Error(resultado?.erro||'Não foi possível carregar os convidados.');
+  if(consulta===consultaConvidados)renderizarConvidados(alunoId,resultado);
+ }catch(erro){
+  if(consulta!==consultaConvidados)return;
+  painel.hidden=false;
+  const tentar=el('button','Tentar novamente');
+  tentar.onclick=carregarConvidados;
+  painel.append(el('h3','Convidados'),el('p',erro.message),tentar);
+ }
+}
+
+function renderizarConvidados(alunoId,{habilitado,convidados,mesReferencia,limiteMensal,visitas},mensagem='') {
+ const painel=$('painelConvidados');
+ painel.replaceChildren();
+ painel.hidden=!habilitado&&convidados.length===0&&visitas.length===0;
+ if(painel.hidden)return;
+
+ const status=el('p',mensagem);
+ status.setAttribute('role','status');
+ const form=document.createElement('form');
+ const rotulo=el('label','Nome do convidado');
+ const nome=document.createElement('input');
+ nome.required=true;
+ nome.maxLength=255;
+ rotulo.append(nome);
+ const salvar=el('button','Adicionar convidado');
+ const cancelar=el('button','Cancelar edição');
+ cancelar.type='button';
+ cancelar.className='cancelar-convidado';
+ cancelar.hidden=true;
+ form.append(rotulo,salvar,cancelar);
+
+ let convidadoEmEdicao=null;
+ cancelar.onclick=()=>{
+  convidadoEmEdicao=null;
+  nome.value='';
+  salvar.textContent='Adicionar convidado';
+  cancelar.hidden=true;
+  nome.focus();
+ };
+ const url='/api/alunos/'+alunoId+'/convidados';
+ async function atualizar(metodo,caminho,texto,dados){
+  if(salvando)return;
+  salvando=true;
+  ++consultaConvidados;
+  salvar.disabled=true;
+  status.textContent='';
+  try{
+   const opcoes={method:metodo};
+   if(dados){
+    opcoes.headers={'Content-Type':'application/json'};
+    opcoes.body=JSON.stringify(dados);
+   }
+   const resposta=await fetch(caminho,opcoes);
+   const resultado=await resposta.json().catch(()=>null);
+   if(!resposta.ok||!resultado)throw Error(resultado?.erro||'Não foi possível salvar a alteração.');
+   renderizarConvidados(alunoId,resultado,texto);
+  }catch(erro){
+   status.textContent=erro.message;
+  }finally{
+   salvando=false;
+   salvar.disabled=false;
+  }
+ }
+ form.onsubmit=evento=>{
+  evento.preventDefault();
+  const editando=convidadoEmEdicao!==null;
+  const caminho=editando?url+'/'+convidadoEmEdicao:url;
+  atualizar(editando?'PUT':'POST',caminho,editando?'Convidado atualizado.':'Convidado adicionado.',{nome:nome.value.trim()});
+ };
+
+ painel.append(el('h3','Convidados'),status);
+ if(habilitado)painel.append(form);
+ else painel.append(el('p','Para incluir ou editar convidados, o aluno precisa ter uma matrícula Premium vigente.'));
+
+ const lista=el('ul','');
+ for(const convidado of convidados){
+  const item=el('li','');
+  const acoes=el('div','');
+  acoes.className='acoes-convidado';
+  if(habilitado){
+   const registrar=el('button','Registrar visita');
+   registrar.className='registrar-visita';
+   registrar.disabled=visitas.length>=limiteMensal;
+   registrar.onclick=()=>{
+    if(!salvando&&confirm('Registrar uma visita de '+convidado.nome+'?')){
+     atualizar('POST',url+'/'+convidado.id+'/visitas','Visita registrada.');
+    }
+   };
+   const editar=el('button','Editar');
+   editar.onclick=()=>{
+    if(salvando)return;
+    convidadoEmEdicao=convidado.id;
+    nome.value=convidado.nome;
+    salvar.textContent='Salvar convidado';
+    cancelar.hidden=false;
+    nome.focus();
+   };
+   acoes.append(registrar,editar);
+  }
+  const remover=el('button','Remover');
+  remover.onclick=()=>{
+   if(!salvando&&confirm('Remover '+convidado.nome+' da lista de convidados?')){
+    atualizar('DELETE',url+'/'+convidado.id,'Convidado removido.');
+   }
+  };
+  acoes.append(remover);
+  item.append(el('span',convidado.nome),acoes);
+  lista.append(item);
+ }
+ painel.append(convidados.length?lista:el('p','Nenhum convidado cadastrado.'));
+ painel.append(criarHistoricoVisitas(mesReferencia,limiteMensal,visitas));
+}
+
+function criarHistoricoVisitas(mesReferencia,limiteMensal,visitas){
+ const painel=el('div','');
+ painel.className='visitas-convidados';
+ const mes=mesVisitas.format(new Date(mesReferencia+'-01T12:00:00Z'));
+ const contador=el('strong',visitas.length+' de '+limiteMensal+' visitas usadas');
+ const resumo=el('p','');
+ resumo.append(contador);
+ painel.append(el('h4','Visitas de '+mes),resumo);
+ if(visitas.length===0){
+  painel.append(el('p','Nenhuma visita registrada neste mês.'));
+  return painel;
+ }
+
+ const lista=el('ul','');
+ for(const visita of visitas){
+  const item=el('li','');
+  const data=el('time',horarioVisita.format(new Date(visita.registradaEm)));
+  data.dateTime=visita.registradaEm;
+  item.append(el('span',visita.convidado),data);
+  lista.append(item);
+ }
+ painel.append(lista);
+ return painel;
+}
+
+function adicionarCancelamentoMatricula(celula,registro){
+  const botao=el('button','Cancelar matrícula');
+  botao.onclick=async()=>{
+   if(salvando||!confirm('Cancelar a matrícula de '+registro.nome+'?'))return;
+   salvando=true;
+   botao.disabled=true;
+   try{
+    const resposta=await fetch('/api',{
+     method:'POST',
+     headers:{'Content-Type':'application/json'},
+     body:JSON.stringify({tipo:'cancelarMatricula',nome:registro.nome,referencia:registro.id})
+    });
+    if(!resposta.ok)throw Error((await resposta.json()).erro||'Não foi possível cancelar a matrícula.');
+    const atualizado=await resposta.json();
+    data=data.map(x=>x.id===atualizado.id?atualizado:x);
+    renderizarHistoricoAluno();
+    carregarConvidados();
+    $('msg').textContent='Matrícula cancelada.';
+   }catch(erro){
+    $('msg').textContent=erro.message;
+   }finally{
+    salvando=false;
+    botao.disabled=false;
+   }
+  };
+  celula.append(botao);
+}
+
+const nomesMatriculas={plano:'Planos',aluno:'Alunos',aula:'Aulas'};
+const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const mesVisitas=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'America/Fortaleza'});
+const horarioVisita=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Fortaleza'});
+render();
+load({preservarFormulario:true}).catch(e=>$('msg').textContent=e.message);
 </script></html>
