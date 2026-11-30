@@ -35,10 +35,18 @@ class OperacoesTreinoTest {
    "nivel","Avançado"
   ));
 
+  assertThatThrownBy(()->operacoes.salvar("ficha","Treino A",0,aluno.id,"",Map.of()))
+   .isInstanceOf(IllegalArgumentException.class)
+   .hasMessageContaining("Selecione ao menos um exercício");
+
   Registro ficha=operacoes.salvar("ficha","Treino A",0,aluno.id,"",Map.of(
-   "series","3",
-   "repeticoes","10",
-   "descansoSegundos","60"
+   "exercicioIds",exercicioPrescrito.id+","+segundoExercicioIniciante.id,
+   "series_"+exercicioPrescrito.id,"3",
+   "repeticoes_"+exercicioPrescrito.id,"10",
+   "descansoSegundos_"+exercicioPrescrito.id,"90",
+   "series_"+segundoExercicioIniciante.id,"4",
+   "repeticoes_"+segundoExercicioIniciante.id,"8",
+   "descansoSegundos_"+segundoExercicioIniciante.id,"120"
   ));
 
   assertThat(ficha.estado).isEqualTo("PENDENTE");
@@ -46,7 +54,18 @@ class OperacoesTreinoTest {
    .contains(exercicioPrescrito.id.toString(),segundoExercicioIniciante.id.toString())
    .doesNotContain(exercicioAvancado.id.toString());
   assertThat(ficha.campos).doesNotContainKey("objetivo");
-  assertThat(ficha.detalhe).contains("3 séries × 10 repetições, 60 s");
+  assertThat(ficha.detalhe).contains(
+   "Supino reto — 3 séries × 10 repetições, 90 s de descanso",
+   "Agachamento — 4 séries × 8 repetições, 120 s de descanso"
+  );
+  assertThatThrownBy(()->operacoes.salvar("ficha","Treino inválido",0,aluno.id,"",Map.of(
+   "exercicioIds",exercicioAvancado.id.toString(),
+   "series_"+exercicioAvancado.id,"3",
+   "repeticoes_"+exercicioAvancado.id,"10",
+   "descansoSegundos_"+exercicioAvancado.id,"60"
+  )))
+   .isInstanceOf(IllegalArgumentException.class)
+   .hasMessageContaining("não é compatível com o aluno");
 
   assertThatThrownBy(()->registrarExecucao(ficha,exercicioPrescrito))
    .isInstanceOf(IllegalArgumentException.class)

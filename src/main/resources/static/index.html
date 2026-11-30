@@ -67,7 +67,22 @@
 .matricula-nav button[aria-current="page"]{background:#c94b00}
 #apoioMatricula{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #apoioMatricula button,td button{padding:8px 12px;margin:2px}
-</style><header><h1>CESARFIT</h1>Gestão de academia</header><main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
+.prescricao-exercicios{grid-column:1/-1;min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:8px}
+.prescricao-exercicios legend{padding:0 6px;font-weight:700}
+.prescricao-exercicios>p{margin:8px 0;color:var(--muted);font-size:13px}
+.prescricao-exercicio{padding:14px 0;border-top:1px solid var(--line)}
+.prescricao-exercicio-nome{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.prescricao-exercicio-nome input[type=checkbox]{width:auto;min-height:0;margin:0}
+.prescricao-exercicio-nome span{color:var(--muted);font-weight:400}
+.prescricao-parametros{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:12px;margin:12px 0 0 30px}
+@media(max-width:760px){.prescricao-parametros{grid-template-columns:1fr;margin-left:0}}
+header .brand{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+header .logo{display:block;width:74px;height:auto;flex:0 0 auto}
+header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
+header .brand h1:before{display:none;content:none}
+</style>
+<header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1></div>Gestão de academia</header>
+<main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
 const modules={Planos:['plano'],Alunos:['aluno'], Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['modalidade','sala','aula','reserva','cancelar'],Treinos:['exercicio','execucao','ficha','aprovar'],Avaliações:['avaliacao','feedback','meta','progresso'],Manutenção:['equipamento','defeito','ordem','concluir']};
 const N=(label)=>['nome',label,'text'], V=(label)=>['valor',label,'number'], R=(label,t)=>['referencia',label,t], A=(label,t='text')=>['acao',label,t];
 const specs={aluno:['Cadastrar aluno',N('Nome completo')],plano:['Cadastrar plano',N('Nome do plano'),V('Mensalidade (R$)')],cupom:['Cadastrar cupom',N('Código'),V('Desconto')],despesa:['Registrar despesa',N('Descrição'),V('Valor (R$)')],divida:['Abrir mensalidade atrasada',R('Aluno','aluno'),N('Descrição'),V('Valor original (R$)')],negociacao:['Negociar saldo',R('Mensalidade','divida'),V('Desconto (%) — máximo 20'),A('Justificativa')],pagamento:['Registrar pagamento',R('Mensalidade','divida'),V('Valor pago (R$)')],modalidade:['Cadastrar modalidade',N('Modalidade')],sala:['Cadastrar sala',N('Sala')],aula:['Criar aula',N('Nome da aula'),R('Modalidade','modalidade'),V('Capacidade'),A('Horário / local')],reserva:['Reservar vaga',R('Aula','aula'),A('Aluno','aluno')],cancelar:['Cancelar reserva',R('Reserva','reserva')],exercicio:['Cadastrar exercício',N('Exercício'),A('Objetivo')],execucao:['Registrar execução',R('Aluno','aluno'),N('Treino realizado'),V('Quantidade')],ficha:['Gerar ficha',R('Aluno','aluno'),N('Título'),A('Objetivo')],aprovar:['Aprovar ficha',R('Ficha','ficha')],avaliacao:['Registrar avaliação',R('Aluno','aluno'),N('Medida (ex.: peso kg)'),V('Resultado')],feedback:['Registrar feedback',R('Aluno','aluno'),N('Feedback')],meta:['Definir meta',R('Aluno','aluno'),N('Mesma medida da avaliação'),V('Valor alvo'),A('Avaliação inicial','avaliacao')],progresso:['Atualizar evolução',R('Meta','meta'),A('Nova avaliação','avaliacao')],equipamento:['Cadastrar equipamento',N('Equipamento')],defeito:['Registrar defeito',R('Equipamento','equipamento'),N('Descrição')],ordem:['Abrir manutenção',R('Defeito','defeito'),N('Serviço'),V('Prioridade'),A('Responsável')],concluir:['Concluir manutenção',R('Ordem','ordem')]};
@@ -89,13 +104,114 @@ specs.execucao=['Registrar execução',R('Ficha de treino','ficha'),A('Exercíci
 extras.aluno=extras.aluno.filter(([key])=>key!=='restricoes');
 extras.exercicio=[['musculo','Grupo muscular','text',true],['nivel','Nível',['Iniciante','Intermediário','Avançado'],true]];
 extras.aluno.push(['nivelTreino','Nível de treino',['Iniciante','Intermediário','Avançado'],true]);
-extras.ficha=[['series','Séries por exercício','number',true],['repeticoes','Repetições por série','number',true],['descansoSegundos','Descanso entre séries (segundos)','number',true]];
+extras.ficha=[];
 extras.execucao=[['data','Data da execução','date',true],['repeticoes','Repetições realizadas por série','number',true],['carga','Carga utilizada (kg)','number'],['observacoes','Observações']];
 
 function configurarCpf(input) {
  input.inputMode='numeric';
  input.placeholder='000.000.000-00';
  input.title='Use 11 dígitos ou o formato 000.000.000-00';
+}
+
+function indiceNivelTreino(nivel) {
+ const normalizado=String(nivel||'Iniciante').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ return {iniciante:0,intermediario:1,avancado:2}[normalizado]??-1;
+}
+
+function adicionarSeletorDeExercicios() {
+ const form=$('form');
+ const salvar=$('salvarFormulario');
+ const alunoSelect=form.elements.referencia;
+ if(!salvar||!alunoSelect)return;
+
+ const grupo=document.createElement('fieldset');
+ grupo.className='prescricao-exercicios';
+ const titulo=el('legend','Exercícios da ficha');
+ const ajuda=el('p','Selecione os exercícios e defina séries, repetições e descanso individualmente. Até 10 exercícios por ficha.');
+ const lista=el('div','');
+ const status=el('p','');
+ status.setAttribute('role','status');
+ const exercicioIds=document.createElement('input');
+ exercicioIds.type='hidden';
+ exercicioIds.name='extra_exercicioIds';
+
+ function atualizarSelecao() {
+  const ids=[...lista.querySelectorAll('input[type="checkbox"]:checked')].map(checkbox=>checkbox.value);
+  exercicioIds.value=ids.join(',');
+  if(ids.length>10)status.textContent='Selecione no máximo 10 exercícios.';
+  else status.textContent='';
+ }
+
+ function renderizarLista() {
+  lista.replaceChildren();
+  exercicioIds.value='';
+  const aluno=data.find(registro=>registro.tipo==='aluno'&&String(registro.id)===alunoSelect.value);
+  if(!aluno){
+   lista.append(el('p','Selecione um aluno para ver os exercícios compatíveis com o nível dele.'));
+   return;
+  }
+  const nivelAluno=indiceNivelTreino(aluno.campos?.nivelTreino);
+  const exercicios=data.filter(registro=>registro.tipo==='exercicio')
+   .filter(exercicio=>{
+    const nivelExercicio=indiceNivelTreino(exercicio.campos?.nivel);
+    return nivelAluno>=0&&nivelExercicio>=0&&nivelExercicio<=nivelAluno;
+   });
+  if(!exercicios.length){
+   lista.append(el('p','Não há exercícios cadastrados para este nível.'));
+   return;
+  }
+  for(const exercicio of exercicios){
+   const linha=el('div','');
+   linha.className='prescricao-exercicio';
+   const escolha=document.createElement('input');
+   escolha.type='checkbox';
+   escolha.value=String(exercicio.id);
+   escolha.setAttribute('aria-label','Incluir '+exercicio.nome);
+   const nome=el('strong',exercicio.nome);
+   const detalhes=el('span',[exercicio.campos?.musculo,exercicio.campos?.nivel].filter(Boolean).join(' · '));
+   const cabecalho=el('label','');
+   cabecalho.className='prescricao-exercicio-nome';
+   cabecalho.append(escolha,nome,detalhes);
+   const parametros=el('div','');
+   parametros.className='prescricao-parametros';
+   const campos=[
+    ['series','Séries',1],
+    ['repeticoes','Repetições por série',1],
+    ['descansoSegundos','Descanso (segundos)',0]
+   ];
+   for(const [chave,rotulo,minimo] of campos){
+    const label=el('label',rotulo);
+    const input=document.createElement('input');
+    input.type='number';
+    input.name='extra_'+chave+'_'+exercicio.id;
+    input.min=String(minimo);
+    input.step='1';
+    input.required=true;
+    input.disabled=true;
+    label.append(input);
+    parametros.append(label);
+   }
+   escolha.onchange=()=>{
+    if(escolha.checked&&lista.querySelectorAll('input[type="checkbox"]:checked').length>10){
+     escolha.checked=false;
+     status.textContent='Selecione no máximo 10 exercícios.';
+     return;
+    }
+    for(const input of parametros.querySelectorAll('input')){
+     input.disabled=!escolha.checked;
+    }
+    atualizarSelecao();
+   };
+   linha.append(cabecalho,parametros);
+   lista.append(linha);
+  }
+ }
+
+ alunoSelect.addEventListener('change',renderizarLista);
+ grupo.append(titulo,ajuda,lista,status);
+ form.insertBefore(grupo,salvar);
+ form.insertBefore(exercicioIds,grupo);
+ renderizarLista();
 }
 
 function abrirPagina(secao,pagina,plano='') {
@@ -523,6 +639,11 @@ const nomesMatriculas={plano:'Planos',aluno:'Alunos',aula:'Aulas'};
 const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const mesVisitas=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'America/Fortaleza'});
 const horarioVisita=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Fortaleza'});
+const renderBase=render;
+render=function(){
+ renderBase();
+ if(tipo==='ficha')adicionarSeletorDeExercicios();
+};
 render();
 load({preservarFormulario:true}).catch(e=>$('msg').textContent=e.message);
 </script></html>

@@ -45,6 +45,21 @@ import org.springframework.transaction.annotation.Transactional;
   return Normalizer.normalize(Objects.toString(texto,""),Normalizer.Form.NFD)
    .replaceAll("\\p{M}","").trim().toLowerCase(Locale.ROOT);
  }
+ private static List<Long> exercicioIds(Map<String,String> campos){
+  String valor=campo(campos,"exercicioIds");
+  if(valor.isBlank())throw new IllegalArgumentException("Selecione ao menos um exercício para a ficha");
+  LinkedHashSet<Long> ids=new LinkedHashSet<>();
+  try{
+   for(String parte:valor.split(",")){
+    long id=Long.parseLong(parte.trim());
+    if(id<=0||!ids.add(id))throw new IllegalArgumentException("A seleção de exercícios da ficha é inválida");
+   }
+  }catch(NumberFormatException e){
+   throw new IllegalArgumentException("A seleção de exercícios da ficha é inválida");
+  }
+  if(ids.size()>10)throw new IllegalArgumentException("Selecione no máximo 10 exercícios por ficha");
+  return List.copyOf(ids);
+ }
  static String normalizarCpf(String informado) {
   if (!informado.matches("[0-9]{3}[.]?[0-9]{3}[.]?[0-9]{3}-?[0-9]{2}")) {
    throw new IllegalArgumentException("Informe o CPF com 11 dígitos ou no formato 000.000.000-00");
@@ -69,9 +84,11 @@ import org.springframework.transaction.annotation.Transactional;
    if(!nivelValido(campo(c,"nivel")))throw new IllegalArgumentException("Selecione um nível válido para o exercício");
   }
   if(t.equals("ficha")){
-   inteiroPositivo(campo(c,"series"),"Informe a quantidade de séries");
-   inteiroPositivo(campo(c,"repeticoes"),"Informe a quantidade de repetições");
-   inteiroPositivoOuZero(campo(c,"descansoSegundos"),"Informe o descanso em segundos");
+   for(Long exercicioId:exercicioIds(c)){
+    inteiroPositivo(campo(c,"series_"+exercicioId),"Informe as séries de cada exercício");
+    inteiroPositivo(campo(c,"repeticoes_"+exercicioId),"Informe as repetições de cada exercício");
+    inteiroPositivoOuZero(campo(c,"descansoSegundos_"+exercicioId),"Informe o descanso de cada exercício");
+   }
   }
   if(t.equals("execucao")){
    inteiroPositivo(campo(c,"repeticoes"),"Informe a quantidade de repetições realizadas");
@@ -335,14 +352,19 @@ import org.springframework.transaction.annotation.Transactional;
   if(nivelAluno.isBlank())nivelAluno="Iniciante";
   if(!nivelValido(nivelAluno))throw new IllegalArgumentException("O nível de treino do aluno é inválido");
   int nivelMaximo=indiceNivel(nivelAluno);
-  List<Registro> exercicios=repo.findByTipoOrderByIdAsc("exercicio").stream()
-   .filter(x->indiceNivel(campo(x.campos,"nivel"))>=0&&indiceNivel(campo(x.campos,"nivel"))<=nivelMaximo)
-   .limit(5).toList();
-  if(exercicios.isEmpty())throw new IllegalArgumentException("Não há exercícios compatíveis com o nível do aluno");
-  String series=campo(campos,"series"),repeticoes=campo(campos,"repeticoes"),descanso=campo(campos,"descansoSegundos");
-  String detalhe=String.join("; ",exercicios.stream().map(x->x.nome+" — "+series+" séries × "+repeticoes+" repetições, "+descanso+" s de descanso").toList());
-  Registro ficha=criar(t,n,v,ref,"PENDENTE",detalhe);
-  ficha.campos.put("exercicioIds",String.join(",",exercicios.stream().map(x->x.id.toString()).toList()));
+  List<Long> ids=exercicioIds(campos);
+  List<String> prescricao=new ArrayList<>();
+  for(Long id:ids){
+   Registro exercicio=obter(id,"exercicio");
+   int nivelExercicio=indiceNivel(campo(exercicio.campos,"nivel"));
+   if(nivelExercicio<0||nivelExercicio>nivelMaximo)throw new IllegalArgumentException("O nível do exercício "+exercicio.nome+" não é compatível com o aluno");
+   String series=campo(campos,"series_"+id);
+   String repeticoes=campo(campos,"repeticoes_"+id);
+   String descanso=campo(campos,"descansoSegundos_"+id);
+   prescricao.add(exercicio.nome+" — "+series+" séries × "+repeticoes+" repetições, "+descanso+" s de descanso");
+  }
+  Registro ficha=criar(t,n,v,ref,"PENDENTE",String.join("; ",prescricao));
+  ficha.campos.put("exercicioIds",String.join(",",ids.stream().map(String::valueOf).toList()));
   return ficha;
  }
  case "aprovar": {Registro r=obter(ref,"ficha");if(!"PENDENTE".equals(r.estado))throw new IllegalArgumentException("Somente fichas pendentes podem ser aprovadas");r.estado="APROVADA";return repo.save(r);}
