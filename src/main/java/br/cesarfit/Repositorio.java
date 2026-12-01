@@ -11,6 +11,7 @@ public interface Repositorio extends JpaRepository<Registro,Long> {
  List<Registro> findByTipoOrderByIdAsc(String tipo);
  List<Registro> findByTipoAndReferenciaOrderByIdAsc(String tipo, Long referencia);
  List<Registro> findByTipoAndReferenciaAndDetalheOrderByIdDesc(String tipo, Long referencia, String detalhe);
+ boolean existsByIdAndTipo(Long id, String tipo);
  List<Registro> findByTipoNotIn(Collection<String> tipos);
 
  @Lock(LockModeType.PESSIMISTIC_WRITE)

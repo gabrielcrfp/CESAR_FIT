@@ -4,7 +4,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.*;
 @RestController @RequestMapping("/api") public class Api {
  final Operacoes op; final Repositorio repo; public Api(Operacoes o,Repositorio r){op=o;repo=r;}
- @GetMapping public List<Registro> listar(){return repo.findByTipoNotIn(List.of("convidado", "visitaConvidado"));}
+ @GetMapping public List<Registro> listar(){return repo.findByTipoNotIn(List.of("convidado", "visitaConvidado", "avaliacao", "feedback", "meta", "progresso"));}
  public record Pedido(String tipo,String nome,double valor,Long referencia,String acao,Map<String,String> campos){}
  @PostMapping public Registro salvar(@RequestBody Pedido p){return op.salvar(p.tipo(),p.nome(),p.valor(),p.referencia(),p.acao(),p.campos());}
  @PutMapping("/{id}") public Registro editar(@PathVariable Long id,@RequestBody Pedido p){return op.editar(id,p.nome(),p.valor(),p.referencia(),p.acao(),p.campos());}

@@ -1,0 +1,104 @@
+ContextMap CesarFitMapa {
+	type = SYSTEM_LANDSCAPE
+	state = TO_BE
+
+	contains AvaliacaoContext
+	contains MatriculasContext
+
+	AvaliacaoContext [D,ACL]<-[U,OHS] MatriculasContext
+}
+
+Domain AcademiaDomain {
+	domainVisionStatement = "Gestão operacional de uma academia: matrículas, treinos, avaliações e metas."
+
+	Subdomain AvaliacaoEProgresso {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Metas físicas e avaliações comparáveis ao longo do tempo."
+	}
+	Subdomain Matriculas {
+		type = SUPPORTING_DOMAIN
+	}
+	Subdomain Treino {
+		type = SUPPORTING_DOMAIN
+	}
+}
+
+BoundedContext AvaliacaoContext implements AvaliacaoEProgresso {
+	responsibilities = "Registrar avaliações, definir metas, calcular progresso e registrar feedback"
+	implementationTechnology = "Java, Spring Boot, JPA"
+
+	Aggregate AvaliacaoAggregate {
+		Entity Avaliacao {
+			aggregateRoot
+			Long id
+			Long alunoId
+			- Medida medida
+			- Valor valor
+			String registradaEm
+			- List<Feedback> feedbacks
+
+			Repository AvaliacaoRepository {
+				@Avaliacao salvar(@Avaliacao avaliacao);
+				@Avaliacao porId(Long id);
+			}
+		}
+		Entity Feedback {
+			Long id
+			String texto
+		}
+		ValueObject Medida {
+			String nome
+			String unidade
+		}
+		ValueObject Valor {
+			double quantia
+		}
+		DomainEvent FeedbackRegistrado {
+			Long avaliacaoId
+			Long feedbackId
+		}
+	}
+
+	Aggregate MetaAggregate {
+		Entity Meta {
+			aggregateRoot
+			Long id
+			Long alunoId
+			- Medida medida
+			double valorInicial
+			double valorAlvo
+			Long avaliacaoInicialId
+			- EstadoMeta estado
+			- List<ProgressoMeta> historico
+
+			Repository MetaRepository {
+				@Meta salvar(@Meta meta);
+				@Meta porId(Long id);
+			}
+		}
+		Entity ProgressoMeta {
+			Long avaliacaoId
+			- Progresso progresso
+		}
+		ValueObject Progresso {
+			double percentual
+		}
+		enum EstadoMeta {
+			ATIVA, ATINGIDA
+		}
+		DomainEvent MetaCriada {
+			Long metaId
+		}
+		DomainEvent ProgressoRegistrado {
+			Long metaId
+			double percentual
+		}
+		DomainEvent MetaAtingida {
+			Long metaId
+		}
+	}
+}
+
+BoundedContext MatriculasContext implements Matriculas {
+	responsibilities = "Cadastro de alunos e matrículas"
+}

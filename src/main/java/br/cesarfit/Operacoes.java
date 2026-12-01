@@ -6,11 +6,13 @@ import java.time.YearMonth;
 import java.time.ZoneId;
 import java.time.format.DateTimeParseException;
 import java.text.Normalizer;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 @Service public class Operacoes {
- final Repositorio repo; public Operacoes(Repositorio r){repo=r;}
- static final Set<String> SIMPLES=Set.of("aluno","plano","cupom","despesa","modalidade","sala","exercicio","avaliacao","feedback","equipamento","defeito");
+ final Repositorio repo; final ObjectProvider<VinculosDeAluno> vinculos;
+ public Operacoes(Repositorio r,ObjectProvider<VinculosDeAluno> v){repo=r;vinculos=v;}
+ static final Set<String> SIMPLES=Set.of("aluno","plano","cupom","despesa","modalidade","sala","exercicio","equipamento","defeito");
  Registro obter(Long id,String tipo){if(id==null)throw new IllegalArgumentException("Informe a referência");return repo.findById(id).filter(r->tipo.equals(r.tipo)).orElseThrow(()->new IllegalArgumentException("Referência inválida: "+tipo));}
  Registro criar(String t,String n,double v,Long ref,String e,String d){return repo.save(new Registro(t,n,v,ref,e,d));}
  static String campo(Map<String,String> c,String k){return Objects.toString(c.get(k),"").trim();}
@@ -127,7 +129,7 @@ import org.springframework.transaction.annotation.Transactional;
   if(r.tipo.equals("aluno"))r.estado=campo(c,"situacao");
   return repo.save(r);
  }
- @Transactional public synchronized void excluir(Long id){Registro r=repo.findById(id).orElseThrow(()->new IllegalArgumentException("Registro inexistente"));if(!SIMPLES.contains(r.tipo))throw new IllegalArgumentException("Histórico de operações não pode ser excluído");if(repo.findAll().stream().anyMatch(x->!Objects.equals(x.id,id)&&(Objects.equals(x.referencia,id)||Objects.equals(x.campos.get("planoId"),String.valueOf(id))||Objects.equals(x.campos.get("exercicioId"),String.valueOf(id))||Arrays.asList(x.campos.getOrDefault("exercicioIds","").split(",")).contains(String.valueOf(id))||(x.tipo.equals("reserva")&&Objects.equals(x.detalhe,String.valueOf(id)))||(x.tipo.equals("meta")&&x.detalhe!=null&&x.detalhe.startsWith(id+"|")))))throw new IllegalArgumentException("Registro vinculado ao histórico; exclusão bloqueada");repo.delete(r);}
+ @Transactional public synchronized void excluir(Long id){Registro r=repo.findById(id).orElseThrow(()->new IllegalArgumentException("Registro inexistente"));if(!SIMPLES.contains(r.tipo))throw new IllegalArgumentException("Histórico de operações não pode ser excluído");if((r.tipo.equals("aluno")&&vinculos.stream().anyMatch(v->v.existemPara(id)))||repo.findAll().stream().anyMatch(x->!Objects.equals(x.id,id)&&(Objects.equals(x.referencia,id)||Objects.equals(x.campos.get("planoId"),String.valueOf(id))||Objects.equals(x.campos.get("exercicioId"),String.valueOf(id))||Arrays.asList(x.campos.getOrDefault("exercicioIds","").split(",")).contains(String.valueOf(id))||(x.tipo.equals("reserva")&&Objects.equals(x.detalhe,String.valueOf(id))))))throw new IllegalArgumentException("Registro vinculado ao histórico; exclusão bloqueada");repo.delete(r);}
  private void validarContatoENascimento(Map<String,String> campos) {
   String email = campo(campos,"email");
   if (email.isBlank() || !email.contains("@")) throw new IllegalArgumentException("Informe um e-mail válido");
@@ -329,7 +331,7 @@ import org.springframework.transaction.annotation.Transactional;
 
  @Transactional public synchronized Registro executar(String t,String n,double v,Long ref,String acao,Map<String,String> campos){
  if(n==null||n.isBlank()||!Double.isFinite(v)||v<0)throw new IllegalArgumentException("Nome e valor válido são obrigatórios");
- if(SIMPLES.contains(t)){if(t.equals("defeito"))obter(ref,"equipamento"); if(Set.of("avaliacao","feedback").contains(t))obter(ref,"aluno");return criar(t,n,v,ref,"REGISTRADO",acao);}
+ if(SIMPLES.contains(t)){if(t.equals("defeito"))obter(ref,"equipamento");return criar(t,n,v,ref,"REGISTRADO",acao);}
  switch(t){
  case "matricula": return matricular(ref, acao);
  case "cancelarMatricula": {
@@ -384,8 +386,6 @@ import org.springframework.transaction.annotation.Transactional;
   campos.put("alunoId",ficha.referencia.toString());
   return execucao;
  }
- case "meta": {obter(ref,"aluno");if(v<=0)throw new IllegalArgumentException("Meta positiva");Registro base=obter(Long.valueOf(acao),"avaliacao");if(!Objects.equals(base.referencia,ref)||!base.nome.equalsIgnoreCase(n)||base.valor==v)throw new IllegalArgumentException("Avaliação inicial incompatível ou igual ao alvo");return criar(t,n,v,ref,"ATIVA",base.id+"|"+base.valor+"|0");}
- case "progresso": {Registro m=obter(ref,"meta");Registro a=obter(Long.valueOf(acao),"avaliacao");String[] partes=m.detalhe.split("\\|");if(partes.length!=3)throw new IllegalArgumentException("Meta antiga: crie uma nova com avaliação inicial");Registro base=obter(Long.valueOf(partes[0]),"avaliacao");if(!Objects.equals(a.referencia,m.referencia)||!a.nome.equalsIgnoreCase(m.nome)||a.id<=base.id)throw new IllegalArgumentException("Selecione avaliação posterior da mesma medida e aluno");double inicial=Double.parseDouble(partes[1]);double p=(a.valor-inicial)/(m.valor-inicial)*100;m.estado=p>=100?"ATINGIDA":"ATIVA";m.detalhe=partes[0]+"|"+inicial+"|"+Math.round(p);repo.save(m);return criar(t,m.nome,a.valor,m.id,"REGISTRADO","Avaliação "+a.id+" | "+Math.round(p)+"%");}
  case "ordem": {Registro d=obter(ref,"defeito");Registro e=obter(d.referencia,"equipamento");if(e.estado.equals("BLOQUEADO"))throw new IllegalArgumentException("Equipamento já bloqueado");e.estado="BLOQUEADO";repo.save(e);return criar(t,n,v,ref,"ABERTA",acao);}
  case "concluir": {Registro o=obter(ref,"ordem");Registro d=obter(o.referencia,"defeito");Registro e=obter(d.referencia,"equipamento");if(!o.estado.equals("ABERTA"))throw new IllegalArgumentException("Ordem já concluída");o.estado="CONCLUIDA";e.estado="DISPONIVEL";repo.save(e);return repo.save(o);}
  default: throw new IllegalArgumentException("Operação desconhecida"); }

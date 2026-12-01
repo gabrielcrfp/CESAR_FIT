@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Avaliações | CESARFIT</title>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
+body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f4f5;color:#111}
+section{background:white;padding:26px;margin:0 0 24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18181b08}
+main>section:first-of-type{border-top:4px solid var(--orange)}
+h2{font-size:25px;letter-spacing:-.6px;margin:0 0 22px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;font-weight:650;color:#3f3f46}
+input,select,textarea{display:block;width:100%;padding:10px;margin-top:6px;min-height:44px;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;font:inherit}
+button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}
+button:hover{background:#a83d00}
+td button,button.secundario{padding:7px 12px;margin:2px;background:#fff4eb;color:#983900}
+:focus-visible{outline:2px solid #f60;outline-offset:2px}
+.abas{display:flex;gap:8px;margin-bottom:20px}
+.abas button{background:#444}
+.abas button[aria-pressed=true]{background:#c94b00}
+.tabela{overflow:auto}
+.tabela table{min-width:680px}
+.vazio{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e4e4e7;overflow-wrap:anywhere}
+th{background:#f4f4f5;font-size:12px}
+td ul{margin:0;padding-left:18px}
+progress{width:110px;accent-color:#c94b00}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#e8f0ff;color:#1e429f}
+.badge.ATINGIDA{background:#def7e5;color:#0b6b2b}
+#msg{white-space:pre-line;font-weight:600}
+#msg:empty{display:none}
+#msg.erro,#erroDialogo{color:#b00020}
+dialog{border:0;border-radius:14px;padding:24px;width:min(520px,92vw)}
+dialog::backdrop{background:#0008}
+dialog form{grid-template-columns:1fr}
+.botoes{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none!important}
+/* Barra lateral: mesmas regras do index.html */
+header{position:fixed;inset:0 auto 0 0;width:250px;background:#111;color:#a1a1aa;padding:30px 24px;border-right:1px solid #292929;font-size:12px}header h1{color:white;font-size:27px;letter-spacing:-1.2px;margin:0 0 8px;font-weight:850}header h1:before{content:"";display:block;width:38px;height:13px;margin-bottom:19px;border-radius:3px;background:linear-gradient(90deg,#ff6600 0 20%,#fff 20% 80%,#ff6600 80%)}main{margin-left:250px;padding:34px clamp(20px,4vw,60px);max-width:1600px}main:before{content:"PAINEL DE GESTÃO  /  CESARFIT";display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#71717a;margin-bottom:24px}nav{position:fixed;left:0;top:158px;width:250px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}nav:before{content:"MÓDULOS";font-size:10px;letter-spacing:1.5px;font-weight:700;color:#a1a1aa;padding:8px 12px}button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}button:hover{background:#a83d00}nav button{background:transparent;color:#d4d4d8;text-align:left;font-weight:600;border-left:3px solid transparent;padding:13px 15px}nav button:hover,nav button:focus,nav button[aria-current="page"]{background:#292929;color:white;border-left-color:var(--orange)}nav button:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:760px){header{position:static;width:auto;padding:20px}header h1:before{display:inline-block;margin:0 10px 0 0}main{margin:0;padding:18px}nav{position:static;width:auto;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav:before{display:none}nav button{background:#222;color:white;padding:10px 12px}}
+header .brand{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+header .logo{display:block;width:74px;height:auto;flex:0 0 auto}
+header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
+header .brand h1:before{display:none;content:none}
+</style>
+</head>
+<body>
+<header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1></div>Gestão de academia</header>
+<main><nav id="nav"></nav>
+<section>
+ <h2>Avaliações</h2>
+ <label>Aluno<select id="aluno"><option value="">Selecione…</option></select></label>
+ <p id="msg" role="status"></p>
+</section>
+<div id="conteudo">
+ <div class="abas">
+  <button type="button" data-aba="avaliacoes" aria-pressed="true">Avaliações</button>
+  <button type="button" data-aba="metas" aria-pressed="false">Metas</button>
+ </div>
+ <div id="avaliacoes">
+  <section><h2>Nova avaliação</h2>
+   <form id="formAvaliacao">
+    <label>Medida<input name="medida" required maxlength="255" placeholder="Peso"></label>
+    <label>Unidade<input name="unidade" required maxlength="50" placeholder="kg"></label>
+    <label>Valor<input name="valor" type="number" min="0" step="any" required></label>
+    <label>Data<input name="data" type="date" required></label>
+    <button>Salvar avaliação</button>
+   </form>
+  </section>
+  <section><h2>Avaliações do aluno</h2><div class="tabela"><table>
+   <thead><tr><th>Medida</th><th>Valor</th><th>Data</th><th>Feedbacks</th><th>Ações</th></tr></thead>
+   <tbody id="linhasAvaliacoes"></tbody></table></div></section>
+ </div>
+ <div id="metas" hidden>
+  <section><h2>Nova meta</h2>
+   <form id="formMeta">
+    <label>Avaliação inicial<select name="inicial" required></select></label>
+    <label>Valor inicial<input id="valorInicial" readonly></label>
+    <label><span id="rotuloAlvo">Valor alvo</span><input name="alvo" type="number" min="0" step="any" required></label>
+    <button>Criar meta</button>
+   </form>
+  </section>
+  <section><h2>Metas do aluno</h2><div class="tabela"><table>
+   <thead><tr><th>Medida</th><th>Valor inicial</th><th>Alvo</th><th>Progresso</th><th>Estado</th><th>Ações</th></tr></thead>
+   <tbody id="linhasMetas"></tbody></table></div></section>
+ </div>
+</div>
+<dialog id="dialogo" aria-labelledby="tituloDialogo">
+ <h2 id="tituloDialogo"></h2>
+ <form id="formDialogo" novalidate>
+  <div id="corpoDialogo"></div>
+  <p id="erroDialogo" role="alert"></p>
+  <div class="botoes"><button type="button" class="secundario" id="fecharDialogo">Fechar</button><button id="salvarDialogo">Salvar</button></div>
+ </form>
+</dialog>
+</main>
+<script>
+for(const modulo of ['Planos','Alunos','Financeiro','Aulas','Treinos','Manutenção','Avaliações']){
+ const b=document.createElement('button');
+ b.textContent=modulo;
+ if(modulo==='Avaliações')b.setAttribute('aria-current','page');
+ else b.onclick=()=>{location.href='/#'+encodeURIComponent(modulo)};
+ document.getElementById('nav').append(b);
+}
+const $=id=>document.getElementById(id);
+let avaliacoes=[],metas=[],consulta=0;
+
+function el(tag,texto,props={}){
+ const no=document.createElement(tag);
+ if(texto!=null)no.textContent=texto;
+ return Object.assign(no,props);
+}
+function campo(rotulo,controle){
+ const label=el('label',rotulo);
+ label.append(controle);
+ return label;
+}
+function linha(...celulas){
+ const tr=el('tr');
+ for(const c of celulas){
+  const td=el('td');
+  td.append(c);
+  tr.append(td);
+ }
+ return tr;
+}
+function hoje(){
+ const d=new Date();
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+}
+const numero=v=>Number(v).toLocaleString('pt-BR');
+const medido=(v,unidade)=>numero(v)+' '+unidade;
+const data=iso=>iso.slice(0,10).split('-').reverse().join('/');
+// Campo vazio vira null para o servidor recusar; Number('') seria 0.
+const valorDe=texto=>texto===''?null:Number(texto);
+const alunoId=()=>Number($('aluno').value);
+
+async function api(caminho,corpo){
+ const r=await fetch(caminho,corpo?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}:undefined);
+ const json=await r.json().catch(()=>null);
+ if(!r.ok)throw Error(json?.erro||'Não foi possível concluir a operação.');
+ return json;
+}
+function avisar(texto,erro=false){
+ $('msg').textContent=texto;
+ $('msg').classList.toggle('erro',erro);
+}
+
+async function carregar(){
+ const pedido=++consulta;
+ if(!$('aluno').value){desenhar();return}
+ try{
+  const base='/api/alunos/'+alunoId();
+  const [a,m]=await Promise.all([api(base+'/avaliacoes'),api(base+'/metas')]);
+  if(pedido!==consulta)return;
+  avaliacoes=a;
+  metas=m;
+  desenhar();
+ }catch(e){
+  if(pedido!==consulta)return;
+  avaliacoes=[];
+  metas=[];
+  desenhar();
+  avisar(e.message,true);
+ }
+}
+function botao(texto,acao){return el('button',texto,{type:'button',onclick:acao})}
+
+// Sem linhas, a tabela continua visível com uma explicação.
+function preencher(corpo,linhas,vazio){
+ if(linhas.length)return corpo.replaceChildren(...linhas);
+ const td=el('td',$('aluno').value?vazio:'Selecione um aluno para ver os registros.',{colSpan:6,className:'vazio'});
+ const tr=el('tr');
+ tr.append(td);
+ corpo.replaceChildren(tr);
+}
+function desenhar(){
+ preencher($('linhasAvaliacoes'),avaliacoes.map(a=>{
+  const lista=el('ul');
+  lista.append(...a.feedbacks.map(f=>el('li',f.texto)));
+  return linha(a.medida,medido(a.valor,a.unidade),data(a.registradaEm),a.feedbacks.length?lista:'—',botao('Feedback',()=>abrirFeedback(a)));
+ }),'Nenhuma avaliação registrada.');
+ preencher($('linhasMetas'),metas.map(m=>{
+  const progresso=el('span',numero(m.progresso)+'% ');
+  progresso.append(el('progress',null,{max:100,value:Math.max(0,Math.min(100,m.progresso))}));
+  const acoes=el('span');
+  acoes.append(botao('Progresso',()=>abrirProgresso(m)),botao('Histórico',()=>abrirHistorico(m)));
+  return linha(m.medida,medido(m.valorInicial,m.unidade),medido(m.valorAlvo,m.unidade),progresso,el('span',m.estado,{className:'badge '+m.estado}),acoes);
+ }),'Nenhuma meta criada.');
+ $('formMeta').elements.inicial.replaceChildren(new Option('Selecione…',''),...avaliacoes.map(a=>
+  new Option(a.medida+' - '+medido(a.valor,a.unidade)+' - '+data(a.registradaEm),a.id)));
+ mostrarInicial();
+}
+function avaliacaoInicial(){return avaliacoes.find(a=>String(a.id)===$('formMeta').elements.inicial.value)}
+function mostrarInicial(){
+ const a=avaliacaoInicial();
+ $('valorInicial').value=a?medido(a.valor,a.unidade):'';
+ $('rotuloAlvo').textContent=a?'Valor alvo ('+a.unidade+')':'Valor alvo';
+}
+
+function abrirDialogo(titulo,conteudo,acao){
+ $('tituloDialogo').textContent=titulo;
+ $('corpoDialogo').replaceChildren(...conteudo);
+ $('erroDialogo').textContent='';
+ $('salvarDialogo').hidden=!acao;
+ $('formDialogo').onsubmit=async e=>{
+  e.preventDefault();
+  if(!acao)return;
+  $('salvarDialogo').disabled=true;
+  try{
+   const mensagem=await acao();
+   $('dialogo').close();
+   avisar(mensagem);
+   await carregar();
+  }catch(erro){$('erroDialogo').textContent=erro.message}
+  finally{$('salvarDialogo').disabled=false}
+ };
+ $('dialogo').showModal();
+}
+function abrirFeedback(a){
+ const texto=el('textarea',null,{maxLength:2000,rows:4});
+ abrirDialogo('Feedback de '+a.medida,[campo('Texto',texto)],async()=>{
+  await api('/api/avaliacoes/'+a.id+'/feedbacks',{texto:texto.value});
+  return 'Feedback registrado.';
+ });
+}
+function abrirProgresso(m){
+ const origem=el('select');
+ origem.append(new Option('Nova avaliação',''),...avaliacoes
+  .filter(a=>a.id>m.avaliacaoInicialId&&a.medida.toLowerCase()===m.medida.toLowerCase())
+  .map(a=>new Option(medido(a.valor,a.unidade)+' - '+data(a.registradaEm),a.id)));
+ const valor=el('input',null,{type:'number',min:0,step:'any'});
+ const dia=el('input',null,{type:'date',max:hoje(),value:hoje()});
+ const novos=[campo('Valor ('+m.unidade+')',valor),campo('Data',dia)];
+ origem.onchange=()=>novos.forEach(n=>n.hidden=origem.value!=='');
+ abrirDialogo('Registrar progresso de '+m.medida,[campo('Avaliação',origem),...novos],async()=>{
+  let id=Number(origem.value);
+  if(!origem.value)id=(await api('/api/avaliacoes',{alunoId:m.alunoId,medida:m.medida,unidade:m.unidade,valor:valorDe(valor.value),data:dia.value||null})).id;
+  const r=await api('/api/metas/'+m.id+'/progressos',{avaliacaoId:id});
+  return ['Progresso: '+numero(r.meta.progresso)+'% — '+r.meta.estado,r.alerta,r.sugestao].filter(Boolean).join('\n');
+ });
+}
+function abrirHistorico(m){
+ const tabela=el('table'),corpo=el('tbody');
+ corpo.append(...m.historico.map(h=>linha(data(h.registradoEm)+' '+h.registradoEm.slice(11,16),numero(h.percentual)+'%')));
+ tabela.append(corpo);
+ abrirDialogo('Histórico de '+m.medida,[m.historico.length?tabela:el('p','Nenhum progresso registrado.')]);
+}
+
+async function enviar(form,acao){
+ if(!$('aluno').value){
+  avisar('Selecione um aluno.',true);
+  $('aluno').focus();
+  return;
+ }
+ const b=form.querySelector('button');
+ b.disabled=true;
+ try{
+  avisar(await acao());
+  form.reset();
+  await carregar();
+ }catch(e){avisar(e.message,true)}
+ finally{b.disabled=false}
+}
+$('formAvaliacao').onsubmit=e=>{
+ e.preventDefault();
+ const c=e.target.elements;
+ enviar(e.target,async()=>{
+  await api('/api/avaliacoes',{alunoId:alunoId(),medida:c.medida.value,unidade:c.unidade.value,valor:valorDe(c.valor.value),data:c.data.value||null});
+  return 'Avaliação registrada.';
+ });
+};
+$('formAvaliacao').onreset=()=>setTimeout(()=>$('formAvaliacao').elements.data.value=hoje());
+$('formMeta').onsubmit=e=>{
+ e.preventDefault();
+ const a=avaliacaoInicial();
+ enviar(e.target,async()=>{
+  await api('/api/metas',{alunoId:alunoId(),medida:a?.medida,valorAlvo:valorDe(e.target.elements.alvo.value),avaliacaoInicialId:a?.id});
+  return 'Meta criada.';
+ });
+};
+$('formMeta').elements.inicial.onchange=mostrarInicial;
+$('fecharDialogo').onclick=()=>$('dialogo').close();
+$('aluno').onchange=()=>{
+ avisar('');
+ avaliacoes=[];
+ metas=[];
+ desenhar();
+ carregar();
+};
+for(const b of document.querySelectorAll('[data-aba]'))b.onclick=()=>{
+ for(const outro of document.querySelectorAll('[data-aba]')){
+  outro.setAttribute('aria-pressed',outro===b);
+  $(outro.dataset.aba).hidden=outro!==b;
+ }
+};
+$('formAvaliacao').elements.data.max=hoje();
+$('formAvaliacao').elements.data.value=hoje();
+desenhar();
+(async()=>{
+ try{
+  const alunos=(await api('/api')).filter(r=>r.tipo==='aluno');
+  if(!alunos.length)avisar('Nenhum aluno cadastrado. Cadastre um aluno no módulo Alunos.');
+  $('aluno').append(...alunos.map(a=>new Option(a.nome+' (#'+a.id+')',a.id)));
+  $('aluno').value=new URLSearchParams(location.search).get('aluno')||'';
+  await carregar();
+ }catch(e){avisar(e.message,true)}
+})();
+</script>
+</body>
+</html>
