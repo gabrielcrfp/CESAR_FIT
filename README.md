@@ -1,25 +1,113 @@
-# CESARFIT 2.0 — protótipo funcional inicial
-Java 17+, Maven, Spring Boot, JPA e H2 em arquivo. Execute `mvn spring-boot:run` nesta pasta e abra http://localhost:8081. Use o JDK 17. Não substitui o projeto original. Sem autenticação; somente demonstração local.
+# CESARFIT 2.0
 
-## Divisão proposta (não validada pelo professor)
-1. Matrículas: contratação/renovação (média: valida aluno/plano e muda estado); cadastro de alunos e planos (baixas).
-2. Financeiro: regularização (média: multa, pagamento parcial, saldo e quitação); cupons e despesas (baixas).
-3. Aulas: reserva (média: matrícula, capacidade, duplicidade, fila e promoção); modalidades e salas (baixas).
-4. Treino: ficha de treino (alta: vigência de 4 a 12 semanas, outra data ou sem prazo, com substituição automática da ficha anterior e estado vencida, divisões A–E com até 10 exercícios cada, repetições em faixa, carga e observação por exercício, objetivo, justificativa obrigatória para exercício acima do nível do aluno, instrutor ativo e aviso de equipamento em manutenção); renovação de ficha a partir de outra (baixa); cadastro de exercícios com grupo muscular e equipamento (baixa); cadastro de instrutores com situação ativo/inativo (baixa).
-5. Avaliação: metas (média pretendida: cálculo de progresso e estado); avaliação e feedback (baixas).
-6. Manutenção: ordem (média: bloqueio, conclusão e liberação); equipamentos e defeitos (baixas).
+Sistema de gestão de academia: planos, alunos e matrículas, financeiro, aulas, treinos, avaliações e manutenção de equipamentos. É um protótipo acadêmico para demonstração local e não tem autenticação.
 
-## Demonstração
-Cadastre aluno (incluindo nível de treino) e plano; use os IDs exibidos para contratar matrícula. Em Treinos, cadastre instrutores (CREF no formato 000000-G/UF) e exercícios (grupo muscular, nível e, se houver, o equipamento). Na aba Fichas, crie uma nova ficha: escolha aluno, instrutor, objetivo, início e duração (semanas, outra data ou sem prazo), adicione exercícios do catálogo, distribua-os nas divisões A, B, C… e defina séries, repetições (10 ou 8-12), descanso e carga; a ficha nasce vigente e substitui a anterior do aluno. Use Ver para a visualização imprimível, Renovar para criar a próxima ficha a partir dela e o botão Ficha na linha do aluno para abrir a ficha vigente. Coloque o equipamento de um exercício em manutenção para ver o aviso na ficha. Para os demais módulos, cadastre modalidade e crie aula com capacidade 1; matricule dois alunos, reserve para ambos, cancele a primeira reserva e confira a promoção. Abra dívida e faça pagamentos parciais. Em Alunos, use o botão Avaliações da linha do aluno (ou o menu Avaliações), registre uma avaliação e um feedback; na aba Metas, crie a meta a partir da avaliação inicial, registre progressos e veja o histórico. Cadastre equipamento, registre defeito, abra ordem e conclua.
+## Como executar
 
-## Avaliação
-- Documentação DDD em [docs/ddd](docs/ddd): glossário, mapa de histórias, contextos e padrões, protótipo de telas e modelo CML.
-- Camadas em `src/main/java/br/cesarfit/avaliacao`: `domain` (Java puro), `application` (casos de uso), `infrastructure` (JPA, eventos, ACL, migração), `web` (REST) e `config`.
-- Padrões: Strategy, Template Method, Observer, Decorator e Iterator.
-- Tela: `/avaliacoes.html`, acessível pelo menu Avaliações; usa os endpoints REST.
-- REST: `POST /api/avaliacoes`, `GET /api/alunos/{id}/avaliacoes`, `POST /api/avaliacoes/{id}/feedbacks`, `POST /api/metas`, `GET /api/alunos/{id}/metas` e `POST /api/metas/{id}/progressos`.
-- Na primeira execução, os registros antigos são copiados para as novas tabelas; as linhas originais permanecem em `registro`. Critérios em [docs/ddd/contextos.md](docs/ddd/contextos.md).
-- Testes: `mvn test` roda os testes unitários, os de integração e os cenários Cucumber.
+Requisitos: **JDK 17** e **Maven**.
 
-## Limitações e requisitos pendentes
-Este é um protótipo, não uma entrega final validada pelo professor. A persistência usa um modelo genérico e ainda faltam autenticação, regras completas de datas e descontos, vínculo entre avaliação e meta, documentação DDD/CML, mapa de histórias, protótipos formais, quatro padrões explícitos, testes BDD/Cucumber e publicação no GitHub. A arquitetura limpa integral não está demonstrada. A classificação das funcionalidades depende do professor.
+```bash
+mvn spring-boot:run      # abre em http://localhost:8081
+mvn test                 # testes unitários, de integração e cenários Cucumber
+```
+
+Os dados ficam em um banco H2 em arquivo (`data/cesarfit`). Para começar do zero, apague a pasta `data/` com o app parado. Na primeira execução, o app cadastra três planos (Essencial, Completo e Premium) e ajusta automaticamente os dados de versões anteriores.
+
+## Tecnologias
+
+Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front-end, JUnit 5, AssertJ e Cucumber 7.
+
+## Estrutura
+
+```
+src/main/java/br/cesarfit/
+├── Api.java, Operacoes.java, Registro.java …   # módulos gerais (modelo genérico "Registro")
+├── FichaTreino.java                             # regras da ficha de treino
+├── PlanosIniciais.java                          # carga inicial e ajustes de dados
+└── avaliacao/                                   # módulo Avaliação em camadas (DDD)
+    ├── domain/  application/  infrastructure/  web/  config/
+src/main/resources/static/
+├── index.html                                   # tela principal (todos os módulos)
+├── treino.js, treino.css                        # tela do módulo Treinos
+└── avaliacoes.html                              # tela de Avaliações e Metas
+docs/ddd/                                        # documentação DDD do módulo Avaliação
+```
+
+## Funcionalidades
+
+A classificação de complexidade é uma proposta e **ainda não foi validada pelo professor**.
+
+| Módulo | Funcionalidade | Nível |
+|---|---|---|
+| **Matrículas** | Cadastro de planos | Baixa |
+| | Cadastro de alunos (CPF validado e único, nível de treino) | Baixa |
+| | Matrícula: contratar, renovar emendando a vigência, cancelar | Média |
+| | Convidados do plano Premium (até 5 visitas por mês) | Média |
+| **Financeiro** | Cupons | Baixa |
+| | Despesas | Baixa |
+| | Mensalidade atrasada: multa de 2%, negociação de até 20%, pagamento parcial e quitação | Média |
+| **Aulas** | Modalidades | Baixa |
+| | Salas | Baixa |
+| | Criar aula | Baixa |
+| | Reservas: capacidade, duplicidade, fila de espera e promoção ao cancelar | Média |
+| **Treinos** | Cadastro de exercícios (nome único, grupo muscular, nível, equipamento) | Baixa |
+| | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
+| | Ficha de treino (detalhes abaixo) | Alta |
+| | Renovar ficha a partir de outra | Baixa |
+| **Avaliação** | Registrar e consultar avaliações | Baixa |
+| | Feedback do avaliador | Baixa |
+| | Metas e progresso: cálculo, estado ativa/atingida, alerta de regressão, eventos | Alta |
+| **Manutenção** | Equipamentos | Baixa |
+| | Defeitos | Baixa |
+| | Ordem de manutenção: bloqueia o equipamento e o libera ao concluir | Média |
+
+Total: **21 funcionalidades** (14 baixas, 5 médias e 2 altas).
+
+### Ficha de treino
+
+- **Vigência:** 4, 6, 8 ou 12 semanas, outra data (até 180 dias) ou sem prazo.
+- **Substituição:** uma ficha nova substitui automaticamente a anterior do aluno. Os estados são `VIGENTE`, `VENCIDA` e `SUBSTITUÍDA`.
+- **Divisões:** treinos A a E, com até 10 exercícios cada, na ordem definida pelo instrutor.
+- **Parâmetros por exercício:** séries, repetições (número ou faixa, como `8-12`), descanso, carga e observação.
+- **Dados da ficha:** objetivo, observações gerais e instrutor responsável, que precisa estar ativo.
+- **Nível:** um exercício acima do nível do aluno exige justificativa.
+- **Manutenção:** se o equipamento de um exercício estiver em manutenção, a ficha mostra um aviso.
+- **Exclusão:** a ficha vigente não pode ser excluída. Edite-a ou substitua por uma nova.
+- **Visualização:** pode ser impressa e mostra o histórico de fichas anteriores do aluno. Também abre pelo botão **Ficha** na linha do aluno.
+
+## Roteiro de demonstração
+
+1. **Alunos:** cadastre um aluno (com nível de treino) e matricule-o em um plano.
+2. **Treinos:**
+   - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
+   - Na aba **Exercícios**, cadastre exercícios.
+   - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver**, **Renovar** e o botão **Ficha** do aluno.
+3. **Aulas:** crie uma aula com capacidade 1, reserve para dois alunos, cancele a primeira reserva e confira a promoção da fila.
+4. **Financeiro:** abra uma mensalidade atrasada, negocie e faça pagamentos parciais até quitar.
+5. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
+6. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
+
+## Módulo Avaliação (DDD)
+
+- **Documentação:** em [docs/ddd](docs/ddd) estão o glossário, o mapa de histórias, os contextos e o modelo CML.
+- **Camadas:** `domain` (Java puro), `application` (casos de uso), `infrastructure` (JPA, eventos, ACL e migração), `web` (REST) e `config`.
+- **Padrões de projeto:** Strategy, Template Method, Observer, Decorator e Iterator.
+- **REST:** `POST /api/avaliacoes`, `GET /api/alunos/{id}/avaliacoes`, `POST /api/avaliacoes/{id}/feedbacks`, `POST /api/metas`, `GET /api/alunos/{id}/metas` e `POST /api/metas/{id}/progressos`.
+
+## Testes
+
+38 testes no total. `mvn test` roda todos:
+
+- **Treinos** ([OperacoesTreinoTest](src/test/java/br/cesarfit/OperacoesTreinoTest.java)): ficha, vigência, substituição, divisões, nível, instrutor e exercício.
+- **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features](src/test/resources/features/avaliacao)).
+
+## O que falta / limitações conhecidas
+
+- **Autenticação e perfis:** não há login. Por isso o aluno não consegue ver a própria ficha ou as metas, e o mapa de histórias marca essas histórias como fora desta versão.
+- **Arquitetura:** só o módulo Avaliação está em camadas DDD. Os outros módulos usam um modelo genérico (`Registro`, com campos chave-valor) e uma única classe de serviço (`Operacoes`).
+- **Testes:** Matrículas, Financeiro, Aulas e Manutenção não têm testes automatizados.
+- **Documentação DDD:** cobre apenas o módulo Avaliação. Não há protótipo formal de telas.
+- **Cupons:** são cadastrados, mas não são aplicados em nenhum pagamento.
+- **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.
+- **Registro de cargas:** não há histórico de cargas por exercício ao longo do tempo. O antigo "registrar execução" foi removido por não fazer sentido no fluxo atual.
+- **Dados antigos:** exercícios com nome repetido cadastrados antes da regra de nome único continuam no banco, e fichas antigas não têm vigência nem objetivo até serem editadas.
