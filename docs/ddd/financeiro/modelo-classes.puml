@@ -1,0 +1,129 @@
+@startuml
+title Modelo orientado a objetos — Financeiro
+
+package "Matrículas (lido pelo ACL)" {
+  class Aluno {
+    - Long id
+    - String nome
+    - String situacao
+  }
+  class Matricula {
+    - Long id
+    - String situacao
+  }
+  class Plano {
+    - String nome
+    - Dinheiro valor
+  }
+}
+
+class Mensalidade <<agregado>> {
+  - YearMonth competencia
+  - LocalDate vencimento
+  - Dinheiro valorOriginal
+  - Dinheiro principalAberto
+  - Dinheiro encargosPendentes
+  - Dinheiro multaCobrada
+  - Dinheiro jurosCobrados
+  - String cupom
+  - LocalDate quitadaEm
+  - String plano
+  + situacao(hoje)
+  + previsao(data)
+  + pagar(valor, data)
+  + aplicarCupom(cupom, hoje)
+  + alterarVencimento(data, hoje)
+}
+
+class DiaDeVencimento <<valor>> {
+  - int dia
+  + em(competencia)
+}
+
+class PagamentoMensalidade <<valor>> {
+  - LocalDate data
+  - Dinheiro valor
+  - Dinheiro abatidoDeEncargos
+  - Dinheiro abatidoDoPrincipal
+  - Dinheiro saldoApos
+}
+
+interface PoliticaDeEncargos {
+  + multa(principal)
+  + juros(principal, dias)
+}
+
+class MultaEJurosDeMora {
+  - multa = 2%
+  - juros = 1% ao mês
+}
+
+class Cupom <<agregado>> {
+  - String codigo
+  - int percentual
+  - LocalDate validade
+  - int limiteDeUsos
+  - int usos
+  - boolean ativo
+  + situacao(hoje)
+  + registrarUso(hoje)
+  + alterar(desconto, validade, limite, hoje)
+  + desativar()
+}
+
+class PlanoDeCobranca <<agregado>> {
+  - Long matriculaId
+  - Long planoId
+  - LocalDate alteradoEm
+  + trocarPara(plano, hoje)
+}
+
+class TrocaDePlano <<valor>> {
+  - LocalDate data
+  - Long planoAnteriorId
+  - Long planoNovoId
+}
+
+class Despesa <<agregado>> {
+  - String descricao
+  - Dinheiro valor
+  - LocalDate data
+  - String fornecedor
+  + exigirCompetenciaAberta(hoje)
+}
+
+class DespesaRecorrente <<agregado>> {
+  - int dia
+  - YearMonth inicio
+  - Integer meses
+  - boolean valorVariavel
+  - boolean ativa
+  + valeEm(mes)
+  + parcela(mes)
+  + encerrar()
+}
+
+enum CategoriaDespesa {
+  ALUGUEL
+  ENERGIA
+  AGUA
+  PESSOAL
+  MANUTENCAO
+  MARKETING
+  OUTROS
+}
+
+Aluno "1" -- "0..n" Matricula : possui
+Matricula "0..n" -- "1" Plano : do plano
+Matricula "1" -- "0..n" Mensalidade : gera
+Mensalidade "1" *-- "0..n" PagamentoMensalidade : recebe
+Mensalidade "0..n" -- "0..1" Cupom : usa desconto de
+Mensalidade ..> PoliticaDeEncargos : calcula encargos com
+MultaEJurosDeMora ..|> PoliticaDeEncargos
+Matricula ..> DiaDeVencimento : vence no dia da contratação
+Matricula "1" -- "0..1" PlanoDeCobranca : cobrada no plano de
+Mensalidade ..> PlanoDeCobranca : próxima fatura cobra o plano de
+PlanoDeCobranca "1" *-- "0..n" TrocaDePlano : histórico
+Despesa "0..n" -- "1" CategoriaDespesa : classificada em
+Despesa "0..n" -- "0..1" DespesaRecorrente : gerada por
+@enduml
