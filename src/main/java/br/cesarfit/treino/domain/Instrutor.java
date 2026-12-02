@@ -15,9 +15,10 @@ public class Instrutor {
         this.id = id;
     }
 
-    public static Instrutor cadastrar(String nome, String cref, String especialidade, String telefone, String situacao) {
+    /** Todo instrutor recém-cadastrado começa ativo; a situação só muda depois, na edição. */
+    public static Instrutor cadastrar(String nome, String cref, String especialidade, String telefone) {
         Instrutor instrutor = new Instrutor(null);
-        instrutor.alterar(nome, cref, especialidade, telefone, situacao);
+        instrutor.alterar(nome, cref, especialidade, telefone, "ATIVO");
         return instrutor;
     }
 

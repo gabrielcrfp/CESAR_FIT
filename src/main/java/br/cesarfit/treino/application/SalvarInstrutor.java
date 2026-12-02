@@ -17,7 +17,7 @@ public class SalvarInstrutor {
         return transacao.executar(() -> {
             Instrutor instrutor;
             if (id == null) {
-                instrutor = Instrutor.cadastrar(c.nome(), c.cref(), c.especialidade(), c.telefone(), c.situacao());
+                instrutor = Instrutor.cadastrar(c.nome(), c.cref(), c.especialidade(), c.telefone());
             } else {
                 instrutor = instrutores.porId(id).orElseThrow(() -> new RegraDeTreinoViolada("Instrutor não encontrado"));
                 instrutor.alterar(c.nome(), c.cref(), c.especialidade(), c.telefone(), c.situacao());

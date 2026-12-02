@@ -216,7 +216,9 @@ function configurarFormInstrutor() {
  if(!cref)return;
  cref.placeholder='000000-G/UF';
  cref.title='Formato 000000-G/UF (G = graduado, P = provisionado)';
- const ajuda=el('p','Instrutores que saíram da academia devem ser marcados como INATIVO: continuam nas fichas antigas, mas não recebem fichas novas.');
+ // Situação só aparece ao editar: todo instrutor novo começa ativo.
+ if(!editing)$('form').elements.extra_situacao?.closest('label').remove();
+ const ajuda=el('p',editing?'Instrutores que saíram da academia devem ser marcados como INATIVO: continuam nas fichas antigas, mas não recebem fichas novas.':'O instrutor é cadastrado como ativo. Para desligá-lo depois, edite e marque como INATIVO.');
  ajuda.className='dica campo-largo';
  $('form').insertBefore(ajuda,$('salvarFormulario'));
 }
