@@ -32,12 +32,51 @@ function configurarTreino() {
   renderizarTabelaTreino();
  };
  $('busca').oninput=atualizarResultados;
+ // As abas de Treinos usam os endpoints próprios do módulo (/api/treino/...).
+ const enviarBase=$('form').onsubmit;
+ $('form').onsubmit=evento=>current==='Treinos'&&RECURSOS_TREINO[tipo]?enviarFormularioTreino(evento):enviarBase(evento);
  // Após salvar ou excluir, o formulário de criação volta a ficar fechado.
  const carregarBase=load;
  load=function(opcoes){
   if(!opcoes?.preservarFormulario)formularioTreinoAberto=false;
   return carregarBase(opcoes);
  };
+}
+
+const RECURSOS_TREINO={exercicio:'exercicios',instrutor:'instrutores',ficha:'fichas'};
+const MENSAGENS_SALVO={exercicio:'Exercício salvo.',instrutor:'Instrutor salvo.',ficha:'Ficha salva e vigente.'};
+
+/** Lista geral (/api) + listas do Treino, que vêm dos casos de uso de consulta (/api/treino/...). */
+async function carregarRegistros() {
+ const caminhos=['/api',...Object.values(RECURSOS_TREINO).map(recurso=>'/api/treino/'+recurso)];
+ const respostas=await Promise.all(caminhos.map(caminho=>fetch(caminho)));
+ if(respostas.some(resposta=>!resposta.ok))throw Error('Falha ao carregar registros');
+ return (await Promise.all(respostas.map(resposta=>resposta.json()))).flat();
+}
+
+async function enviarFormularioTreino(evento) {
+ evento.preventDefault();
+ if(salvando)return;
+ const valores=Object.fromEntries(new FormData(evento.target));
+ const botaoEnviar=evento.submitter;
+ salvando=true;
+ if(botaoEnviar)botaoEnviar.disabled=true;
+ try{
+  const campos=Object.fromEntries(Object.entries(valores).filter(([k])=>k.startsWith('extra_')).map(([k,v])=>[k.slice(6),v]));
+  const caminho='/api/treino/'+RECURSOS_TREINO[tipo]+(editing?'/'+editing.id:'');
+  const resposta=await fetch(caminho,{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({nome:valores.nome||'',referencia:editing?editing.referencia:valores.referencia?Number(valores.referencia):null,detalhes:valores.acao||'',campos})});
+  const corpo=await resposta.json().catch(()=>null);
+  if(!resposta.ok||!corpo)throw Error(corpo?.erro||'Não foi possível salvar. Confira os dados e tente novamente.');
+  $('msg').textContent=MENSAGENS_SALVO[tipo];
+  editing=null;
+  await load();
+ }catch(erro){
+  $('msg').textContent=erro.message;
+ }finally{
+  salvando=false;
+  if(botaoEnviar)botaoEnviar.disabled=false;
+ }
 }
 
 /* ---------- utilitários ---------- */
@@ -88,11 +127,8 @@ function criarInput(nome,tipoInput,valor='',atributos={}){
 
 /* ---------- estado e leitura da ficha ---------- */
 
-function estadoFicha(ficha){
- if(ficha.estado==='SUBSTITUIDA')return 'SUBSTITUÍDA';
- if(ficha.estado==='VIGENTE'&&ficha.campos?.validade&&ficha.campos.validade<hojeISO())return 'VENCIDA';
- return ficha.estado;
-}
+// VIGENTE, VENCIDA ou SUBSTITUIDA: calculado pelo backend (domínio).
+function estadoFicha(ficha){return ficha.estado==='SUBSTITUIDA'?'SUBSTITUÍDA':ficha.estado}
 function seloFicha(ficha){
  const estado=estadoFicha(ficha);
  return selo(estado,{VIGENTE:'vigente',VENCIDA:'vencida','SUBSTITUÍDA':'substituida'}[estado]||'substituida');
@@ -125,9 +161,10 @@ function textoVigencia(ficha){
  return dataBR(c.inicio)+' a '+dataBR(c.validade);
 }
 function divisoesDaFicha(ficha){return [...new Set(exerciciosDaFicha(ficha).map(x=>x.divisao))].sort()}
+// Informado pelo backend (consulta ao contexto de Manutenção).
 function equipamentoEmManutencao(exercicio){
- const equipamento=registroPorId('equipamento',exercicio?.campos?.equipamentoId);
- return equipamento&&equipamento.estado==='BLOQUEADO'?equipamento:null;
+ if(exercicio?.campos?.emManutencao!=='true')return null;
+ return registroPorId('equipamento',exercicio.campos.equipamentoId)||{nome:'Equipamento'};
 }
 function fichaAtualDoAluno(alunoId){
  return data.filter(x=>x.tipo==='ficha'&&String(x.referencia)===String(alunoId)&&x.estado!=='SUBSTITUIDA')
@@ -531,7 +568,7 @@ async function excluirRegistroTreino(registro,botaoExcluir) {
  salvando=true;
  botaoExcluir.disabled=true;
  try{
-  const resposta=await fetch('/api/'+registro.id,{method:'DELETE'});
+  const resposta=await fetch('/api/treino/'+RECURSOS_TREINO[registro.tipo]+'/'+registro.id,{method:'DELETE'});
   if(!resposta.ok)throw Error((await resposta.json().catch(()=>({}))).erro||'Não foi possível excluir.');
   $('msg').textContent='Registro excluído.';
   await load();
@@ -554,7 +591,7 @@ const COLUNAS_TREINO={
    const equipamento=registroPorId('equipamento',x.campos?.equipamentoId);
    if(!equipamento)return 'Peso livre / nenhum';
    const celula=el('span',equipamento.nome+' ');
-   if(equipamento.estado==='BLOQUEADO')celula.append(selo('Em manutenção','manutencao'));
+   if(equipamentoEmManutencao(x))celula.append(selo('Em manutenção','manutencao'));
    return celula;
   }],
   ['Detalhes',x=>x.detalhe||'—']
@@ -719,7 +756,7 @@ function verRegistroTreino(registro) {
   const equipamento=registroPorId('equipamento',registro.campos?.equipamentoId);
   const emFichas=data.filter(f=>f.tipo==='ficha'&&estadoFicha(f)==='VIGENTE'&&exerciciosDaFicha(f).some(x=>x.id===String(registro.id))).length;
   const equipamentoCelula=el('span',equipamento?equipamento.nome+' ':'Peso livre / nenhum');
-  if(equipamento?.estado==='BLOQUEADO')equipamentoCelula.append(selo('Em manutenção','manutencao'));
+  if(equipamentoEmManutencao(registro))equipamentoCelula.append(selo('Em manutenção','manutencao'));
   return abrirDialogoTreino(registro.nome,'Exercício',[
    listaDeDados([
     ['Grupo muscular',registro.campos?.musculo],
@@ -787,7 +824,7 @@ function verFicha(ficha) {
    nome.append(grupo);
    const equipamento=equipamentoEmManutencao(item.exercicio);
    if(equipamento)nome.append(' ',selo('Em manutenção','manutencao'));
-   if(item.exercicio&&indiceNivelTreino(item.exercicio.campos?.nivel)>indiceNivelTreino(nivelDoAluno(aluno)))nome.append(' ',selo('Acima do nível','alerta'));
+   if(ficha.campos?.['acimaNivel_'+item.id]==='true')nome.append(' ',selo('Acima do nível','alerta'));
    const celulas=[String(indice+1),nome,item.series,item.repeticoes,item.descanso?item.descanso+' s':'—',item.carga?item.carga+' kg':'—',item.obs||'—'];
    for(const celula of celulas){const td=document.createElement('td');td.append(celula);tr.append(td)}
    tbody.append(tr);

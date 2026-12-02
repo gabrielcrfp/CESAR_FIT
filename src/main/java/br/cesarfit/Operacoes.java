@@ -11,11 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Service public class Operacoes {
  final Repositorio repo; final ObjectProvider<VinculosDeAluno> vinculos;
  public Operacoes(Repositorio r,ObjectProvider<VinculosDeAluno> v){repo=r;vinculos=v;}
- static final Set<String> SIMPLES=Set.of("aluno","plano","cupom","despesa","modalidade","sala","exercicio","instrutor","equipamento","defeito");
+ static final Set<String> SIMPLES=Set.of("aluno","plano","cupom","despesa","modalidade","sala","equipamento","defeito");
  Registro obter(Long id,String tipo){if(id==null)throw new IllegalArgumentException("Informe a referência");return repo.findById(id).filter(r->tipo.equals(r.tipo)).orElseThrow(()->new IllegalArgumentException("Referência inválida: "+tipo));}
  Registro criar(String t,String n,double v,Long ref,String e,String d){return repo.save(new Registro(t,n,v,ref,e,d));}
  static String campo(Map<String,String> c,String k){return Objects.toString(c.get(k),"").trim();}
- private static boolean nivelValido(String nivel){return FichaTreino.nivelValido(nivel);}
+ private static boolean nivelValido(String nivel){return br.cesarfit.treino.domain.Nivel.de(nivel).isPresent();}
  static String normalizarCpf(String informado) {
   if (!informado.matches("[0-9]{3}[.]?[0-9]{3}[.]?[0-9]{3}-?[0-9]{2}")) {
    throw new IllegalArgumentException("Informe o CPF com 11 dígitos ou no formato 000.000.000-00");
@@ -35,83 +35,38 @@ import org.springframework.transaction.annotation.Transactional;
   }
   if(t.equals("plano"))validarPlano(v,campo(c,"duracao"));
   if(t.equals("cupom")&&(v<=0||v>100))throw new IllegalArgumentException("Desconto entre 0 e 100");
-  if(t.equals("instrutor")){
-   String cref=campo(c,"cref").toUpperCase(Locale.ROOT);
-   if(!cref.matches("[0-9]{6}-[GP]/[A-Z]{2}"))throw new IllegalArgumentException("Informe o CREF no formato 000000-G/UF");
-   c.put("cref",cref);
-   if(repo.findByTipoOrderByIdAsc(t).stream().anyMatch(x->!Objects.equals(x.id,id)&&cref.equals(x.campos.get("cref"))))throw new IllegalArgumentException("CREF já cadastrado");
-   String situacao=campo(c,"situacao").isBlank()?"ATIVO":campo(c,"situacao").toUpperCase(Locale.ROOT);
-   if(!Set.of("ATIVO","INATIVO").contains(situacao))throw new IllegalArgumentException("Selecione a situação do instrutor");
-   c.put("situacao",situacao);
-  }
-  if(t.equals("exercicio")){
-   String nomeNormalizado=FichaTreino.normalizar(n);
-   if(repo.findByTipoOrderByIdAsc(t).stream().anyMatch(x->!Objects.equals(x.id,id)&&nomeNormalizado.equals(FichaTreino.normalizar(x.nome))))throw new IllegalArgumentException("Já existe um exercício com esse nome");
-   if(!FichaTreino.GRUPOS_MUSCULARES.contains(campo(c,"musculo")))throw new IllegalArgumentException("Selecione o grupo muscular do exercício");
-   if(!nivelValido(campo(c,"nivel")))throw new IllegalArgumentException("Selecione um nível válido para o exercício");
-   String equipamentoId=campo(c,"equipamentoId");
-   if(equipamentoId.isBlank())c.remove("equipamentoId");
-   else{try{obter(Long.valueOf(equipamentoId),"equipamento");}catch(NumberFormatException e){throw new IllegalArgumentException("Equipamento inválido");}}
-  }
  }
  @Transactional public synchronized Registro salvar(String t,String n,double v,Long ref,String acao,Map<String,String> campos){
   Map<String,String> c=new HashMap<>(campos==null?Map.of():campos);
   validar(t,n,v,c,null);
   if(t.equals("plano"))c.remove("permiteConvidados");
   Registro r=executar(t,n,v,ref,acao,c);
-  if(!Set.of("cancelar","concluir","cancelarMatricula","ficha").contains(t)){
+  if(!Set.of("cancelar","concluir","cancelarMatricula").contains(t)){
    c.forEach(r.campos::putIfAbsent);
-   if(t.equals("aluno")||t.equals("instrutor"))r.estado=campo(c,"situacao");
+   if(t.equals("aluno"))r.estado=campo(c,"situacao");
    if(t.equals("equipamento"))r.estado="DISPONIVEL";
    repo.save(r);
   }
   return r;
  }
- private FichaTreino.Prescricao prescreverFicha(Registro aluno,Map<String,String> campos,String instrutorAtualId){
-  return FichaTreino.prescrever(aluno,campos,id->obter(id,"exercicio"),id->obter(id,"instrutor"),instrutorAtualId,LocalDate.now());
- }
- private Registro gerarFicha(String n,Long alunoId,Map<String,String> campos){
-  Registro aluno=obter(alunoId,"aluno");
-  if("INATIVO".equals(aluno.estado))throw new IllegalArgumentException("Aluno inativo não pode receber ficha");
-  FichaTreino.Prescricao prescricao=prescreverFicha(aluno,campos,null);
-  for(Registro anterior:repo.findByTipoAndReferenciaOrderByIdAsc("ficha",alunoId)){
-   if(!FichaTreino.SUBSTITUIDA.equals(anterior.estado)){anterior.estado=FichaTreino.SUBSTITUIDA;repo.save(anterior);}
-  }
-  Registro ficha=new Registro("ficha",n,0,alunoId,FichaTreino.VIGENTE,prescricao.detalhe());
-  ficha.campos.putAll(prescricao.campos());
-  return repo.save(ficha);
- }
- private Registro editarFicha(Registro ficha,String n,Long ref,Map<String,String> campos){
-  if(n==null||n.isBlank())throw new IllegalArgumentException("Informe o título da ficha");
-  if(!Objects.equals(ref,ficha.referencia))throw new IllegalArgumentException("Não é permitido alterar o aluno da ficha");
-  if(FichaTreino.SUBSTITUIDA.equals(ficha.estado))throw new IllegalArgumentException("Ficha substituída não pode ser alterada; use Renovar para criar uma nova a partir dela");
-  FichaTreino.Prescricao prescricao=prescreverFicha(obter(ficha.referencia,"aluno"),campos,ficha.campos.get("instrutorId"));
-  ficha.nome=n;
-  ficha.detalhe=prescricao.detalhe();
-  ficha.estado=FichaTreino.VIGENTE;
-  ficha.campos.clear();ficha.campos.putAll(prescricao.campos());
-  return repo.save(ficha);
- }
  @Transactional public synchronized Registro editar(Long id,String n,double v,Long ref,String acao,Map<String,String> campos){
   Registro r=repo.findById(id).orElseThrow(()->new IllegalArgumentException("Registro inexistente"));
   Map<String,String> c=new HashMap<>(campos==null?Map.of():campos);
-  if(r.tipo.equals("ficha"))return editarFicha(r,n,ref,c);
   if(!SIMPLES.contains(r.tipo))throw new IllegalArgumentException("Use a operação específica para alterar este registro");
   validar(r.tipo,n,v,c,id);
   if(!Objects.equals(ref,r.referencia))throw new IllegalArgumentException("Não é permitido alterar o vínculo original");
   r.nome=n;r.valor=v;r.detalhe=acao;
   if(r.tipo.equals("aluno")&&r.campos.containsKey("rg"))c.putIfAbsent("rg",r.campos.get("rg"));
   if(r.tipo.equals("aluno")&&r.campos.containsKey("restricoes"))c.putIfAbsent("restricoes",r.campos.get("restricoes"));
-  if(r.tipo.equals("exercicio")&&r.campos.containsKey("restricoes"))c.putIfAbsent("restricoes",r.campos.get("restricoes"));
   if(r.tipo.equals("plano")){
    c.remove("permiteConvidados");
    if(r.campos.containsKey("permiteConvidados"))c.put("permiteConvidados",r.campos.get("permiteConvidados"));
   }
   r.campos.clear();r.campos.putAll(c);
-  if(r.tipo.equals("aluno")||r.tipo.equals("instrutor"))r.estado=campo(c,"situacao");
+  if(r.tipo.equals("aluno"))r.estado=campo(c,"situacao");
   return repo.save(r);
  }
- @Transactional public synchronized void excluir(Long id){Registro r=repo.findById(id).orElseThrow(()->new IllegalArgumentException("Registro inexistente"));if(r.tipo.equals("ficha")&&!FichaTreino.SUBSTITUIDA.equals(r.estado))throw new IllegalArgumentException("A ficha vigente do aluno não pode ser excluída; edite-a ou crie uma nova ficha para substituí-la");if(r.tipo.equals("ficha")){repo.findByTipoOrderByIdAsc("execucao").stream().filter(x->Objects.equals(x.referencia,id)).forEach(repo::delete);repo.delete(r);return;}if(!SIMPLES.contains(r.tipo))throw new IllegalArgumentException("Histórico de operações não pode ser excluído");if(r.tipo.equals("instrutor")&&repo.findByTipoOrderByIdAsc("ficha").stream().anyMatch(x->String.valueOf(id).equals(x.campos.get("instrutorId"))))throw new IllegalArgumentException("Instrutor com fichas vinculadas não pode ser excluído; altere a situação para INATIVO");if((r.tipo.equals("aluno")&&vinculos.stream().anyMatch(v->v.existemPara(id)))||repo.findAll().stream().anyMatch(x->!Objects.equals(x.id,id)&&(Objects.equals(x.referencia,id)||Objects.equals(x.campos.get("planoId"),String.valueOf(id))||Objects.equals(x.campos.get("exercicioId"),String.valueOf(id))||Objects.equals(x.campos.get("instrutorId"),String.valueOf(id))||Objects.equals(x.campos.get("equipamentoId"),String.valueOf(id))||Arrays.asList(x.campos.getOrDefault("exercicioIds","").split(",")).contains(String.valueOf(id))||(x.tipo.equals("reserva")&&Objects.equals(x.detalhe,String.valueOf(id))))))throw new IllegalArgumentException("Registro vinculado ao histórico; exclusão bloqueada");repo.delete(r);}
+ @Transactional public synchronized void excluir(Long id){Registro r=repo.findById(id).orElseThrow(()->new IllegalArgumentException("Registro inexistente"));if(!SIMPLES.contains(r.tipo))throw new IllegalArgumentException("Histórico de operações não pode ser excluído");if((r.tipo.equals("aluno")&&vinculos.stream().anyMatch(v->v.existemPara(id)))||repo.findAll().stream().anyMatch(x->!Objects.equals(x.id,id)&&(Objects.equals(x.referencia,id)||Objects.equals(x.campos.get("planoId"),String.valueOf(id))||Objects.equals(x.campos.get("exercicioId"),String.valueOf(id))||Objects.equals(x.campos.get("instrutorId"),String.valueOf(id))||Objects.equals(x.campos.get("equipamentoId"),String.valueOf(id))||Arrays.asList(x.campos.getOrDefault("exercicioIds","").split(",")).contains(String.valueOf(id))||(x.tipo.equals("reserva")&&Objects.equals(x.detalhe,String.valueOf(id))))))throw new IllegalArgumentException("Registro vinculado ao histórico; exclusão bloqueada");repo.delete(r);}
  private void validarContatoENascimento(Map<String,String> campos) {
   String email = campo(campos,"email");
   if (email.isBlank() || !email.contains("@")) throw new IllegalArgumentException("Informe um e-mail válido");
@@ -330,7 +285,6 @@ import org.springframework.transaction.annotation.Transactional;
  case "aula": {obter(ref,"modalidade");if(v<1||v!=Math.floor(v))throw new IllegalArgumentException("Capacidade inteira positiva");return criar(t,n,v,ref,"ABERTA",acao);}
  case "reserva": {Registro aula=obter(ref,"aula");Registro aluno=obter(Long.valueOf(acao),"aluno");LocalDate hoje=LocalDate.now(); boolean ativo=!"INATIVO".equals(aluno.estado)&&repo.findByTipoOrderByIdAsc("matricula").stream().anyMatch(m->Objects.equals(m.referencia,aluno.id)&&matriculaVigente(m,hoje));if(!ativo)throw new IllegalArgumentException("Aluno sem matrícula ativa");var rs=repo.findByTipoOrderByIdAsc(t);if(rs.stream().anyMatch(r->Objects.equals(r.referencia,ref)&&Objects.equals(r.detalhe,String.valueOf(aluno.id))&&!r.estado.equals("CANCELADA")))throw new IllegalArgumentException("Reserva duplicada");long ocupadas=rs.stream().filter(r->Objects.equals(r.referencia,ref)&&r.estado.equals("CONFIRMADA")).count();return criar(t,aluno.nome,0,ref,ocupadas<aula.valor?"CONFIRMADA":"FILA",String.valueOf(aluno.id));}
  case "cancelar": {Registro r=obter(ref,"reserva");if(r.estado.equals("CANCELADA"))throw new IllegalArgumentException("Reserva já cancelada");boolean vaga=r.estado.equals("CONFIRMADA");r.estado="CANCELADA";repo.save(r);if(vaga)repo.findByTipoOrderByIdAsc("reserva").stream().filter(x->Objects.equals(x.referencia,r.referencia)&&x.estado.equals("FILA")).findFirst().ifPresent(x->{x.estado="CONFIRMADA";repo.save(x);});return r;}
- case "ficha": return gerarFicha(n,ref,campos);
  case "ordem": {Registro d=obter(ref,"defeito");Registro e=obter(d.referencia,"equipamento");if(e.estado.equals("BLOQUEADO"))throw new IllegalArgumentException("Equipamento já bloqueado");e.estado="BLOQUEADO";repo.save(e);return criar(t,n,v,ref,"ABERTA",acao);}
  case "concluir": {Registro o=obter(ref,"ordem");Registro d=obter(o.referencia,"defeito");Registro e=obter(d.referencia,"equipamento");if(!o.estado.equals("ABERTA"))throw new IllegalArgumentException("Ordem já concluída");o.estado="CONCLUIDA";e.estado="DISPONIVEL";repo.save(e);return repo.save(o);}
  default: throw new IllegalArgumentException("Operação desconhecida"); }

@@ -22,15 +22,16 @@ Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front
 ```
 src/main/java/br/cesarfit/
 ├── Api.java, Operacoes.java, Registro.java …   # módulos gerais (modelo genérico "Registro")
-├── FichaTreino.java                             # regras da ficha de treino
 ├── PlanosIniciais.java                          # carga inicial e ajustes de dados
-└── avaliacao/                                   # módulo Avaliação em camadas (DDD)
-    ├── domain/  application/  infrastructure/  web/  config/
+├── avaliacao/                                   # módulo Avaliação em camadas (DDD)
+│   └── domain/  application/  infrastructure/  web/  config/
+└── treino/                                      # módulo Treino em camadas (DDD)
+    └── domain/  application/  infrastructure/  web/  config/
 src/main/resources/static/
 ├── index.html                                   # tela principal (todos os módulos)
 ├── treino.js, treino.css                        # tela do módulo Treinos
 └── avaliacoes.html                              # tela de Avaliações e Metas
-docs/ddd/                                        # documentação DDD do módulo Avaliação
+docs/ddd/                                        # documentação DDD (Avaliação e Treino)
 ```
 
 ## Funcionalidades
@@ -87,6 +88,19 @@ Total: **21 funcionalidades** (14 baixas, 5 médias e 2 altas).
 5. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
 6. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
 
+## Módulo Treino (arquitetura limpa e DDD)
+
+- **Documentação:** [docs/ddd/treino.md](docs/ddd/treino.md) traz a linguagem ubíqua, o modelo, o mapa de contexto, as camadas e as decisões.
+- **Domínio (Java puro):**
+  - agregado `Ficha`;
+  - entidades `Exercicio` e `Instrutor`;
+  - objetos de valor `Vigencia`, `ItemPrescrito`, `Repeticoes`, `Cref` e outros.
+- **Casos de uso:** `ConsultarTreino` (leitura), `CriarFicha`, `AlterarFicha`, `ExcluirFicha`, `SalvarExercicio`, `ExcluirExercicio`, `SalvarInstrutor` e `ExcluirInstrutor`.
+- **Portas e adaptadores:**
+  - os repositórios gravam na tabela `registro`, por isso não houve migração de dados;
+  - camadas anticorrupção para Matrículas e Manutenção.
+- **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`. Leitura e escrita passam pelos casos de uso, e a tela não recalcula regras de negócio.
+
 ## Módulo Avaliação (DDD)
 
 - **Documentação:** em [docs/ddd](docs/ddd) estão o glossário, o mapa de histórias, os contextos e o modelo CML.
@@ -96,17 +110,20 @@ Total: **21 funcionalidades** (14 baixas, 5 médias e 2 altas).
 
 ## Testes
 
-38 testes no total. `mvn test` roda todos:
+37 testes no total. `mvn test` roda todos:
 
-- **Treinos** ([OperacoesTreinoTest](src/test/java/br/cesarfit/OperacoesTreinoTest.java)): ficha, vigência, substituição, divisões, nível, instrutor e exercício.
+- **Treino:**
+  - [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java): regras do agregado e dos objetos de valor, sem Spring.
+  - [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java): casos de uso com o banco.
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features](src/test/resources/features/avaliacao)).
 
 ## O que falta / limitações conhecidas
 
 - **Autenticação e perfis:** não há login. Por isso o aluno não consegue ver a própria ficha ou as metas, e o mapa de histórias marca essas histórias como fora desta versão.
-- **Arquitetura:** só o módulo Avaliação está em camadas DDD. Os outros módulos usam um modelo genérico (`Registro`, com campos chave-valor) e uma única classe de serviço (`Operacoes`).
+- **Arquitetura:** só os módulos Avaliação e Treino estão em camadas DDD. Matrículas, Financeiro, Aulas e Manutenção usam um modelo genérico (`Registro`, com campos chave-valor) e uma única classe de serviço (`Operacoes`).
+- **Persistência do Treino:** o domínio é independente do banco, mas os adaptadores ainda gravam na tabela genérica `registro`. Tabelas próprias exigiriam mudar só a camada `infrastructure`.
 - **Testes:** Matrículas, Financeiro, Aulas e Manutenção não têm testes automatizados.
-- **Documentação DDD:** cobre apenas o módulo Avaliação. Não há protótipo formal de telas.
+- **Documentação DDD:** cobre os módulos Avaliação e Treino. Não há protótipo formal de telas.
 - **Cupons:** são cadastrados, mas não são aplicados em nenhum pagamento.
 - **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.
 - **Registro de cargas:** não há histórico de cargas por exercício ao longo do tempo. O antigo "registrar execução" foi removido por não fazer sentido no fluxo atual.
