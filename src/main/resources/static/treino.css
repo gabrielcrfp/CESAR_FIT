@@ -90,3 +90,10 @@
 .duracao-opcao:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
 .duracao-data{max-width:280px}
 .duracao-resumo{margin:0;font-size:13px;color:#3f3f46}
+
+#novoRegistroTreino{margin:0 0 8px}
+.ficha-historico{margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.ficha-historico h3{margin:0 0 10px;font-size:1rem}
+.ficha-historico ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ficha-historico li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.ficha-historico li>span:first-child{flex:1 1 220px;font-weight:650}

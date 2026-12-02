@@ -215,7 +215,7 @@ final class FichaTreino {
         return Operacoes.campo(campos, chave);
     }
 
-    private static String normalizar(String texto) {
+    static String normalizar(String texto) {
         return Normalizer.normalize(Objects.toString(texto, ""), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").trim().toLowerCase(Locale.ROOT);
     }

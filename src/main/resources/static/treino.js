@@ -15,13 +15,16 @@ const TREINO={
 // Preparação de uma ficha nova vinda de outro ponto (botão "Ficha" do aluno ou "Renovar").
 let fichaPreparada=null;
 let cabecalhoOriginalTabela=null;
+// Nas abas de Treinos a lista vem primeiro; o formulário de criação só abre sob demanda.
+let formularioTreinoAberto=false;
+let ultimaAbaTreino=null;
 
 function configurarTreino() {
- specs.exercicio=['Cadastrar exercício',N('Exercício'),A('Detalhes')];
+ specs.exercicio=['Exercícios',N('Exercício'),A('Detalhes')];
  extras.exercicio=[['musculo','Grupo muscular',TREINO.grupos,true],['nivel','Nível',TREINO.niveis,true]];
- specs.instrutor=['Cadastrar instrutor',N('Nome completo')];
+ specs.instrutor=['Instrutores',N('Nome completo')];
  extras.instrutor=[['cref','CREF','text',true],['especialidade','Especialidade'],['telefone','Telefone','tel'],['situacao','Situação',['ATIVO','INATIVO'],true]];
- specs.ficha=['Gerar e aprovar ficha',R('Aluno','aluno'),N('Título da ficha')];
+ specs.ficha=['Fichas',R('Aluno','aluno'),N('Título da ficha')];
  extras.ficha=[];
  const atualizarBase=atualizarResultados;
  atualizarResultados=function(){
@@ -29,6 +32,12 @@ function configurarTreino() {
   renderizarTabelaTreino();
  };
  $('busca').oninput=atualizarResultados;
+ // Após salvar ou excluir, o formulário de criação volta a ficar fechado.
+ const carregarBase=load;
+ load=function(opcoes){
+  if(!opcoes?.preservarFormulario)formularioTreinoAberto=false;
+  return carregarBase(opcoes);
+ };
 }
 
 /* ---------- utilitários ---------- */
@@ -128,14 +137,38 @@ function fichaAtualDoAluno(alunoId){
 /* ---------- formulários ---------- */
 
 const TEXTOS_TREINO={
- exercicio:{titulo:'Exercícios cadastrados',busca:'Pesquisar exercícios',dica:'Nome, grupo muscular ou equipamento',vazio:'Nenhum exercício cadastrado ainda.',semResultado:'Nenhum exercício encontrado.',salvar:'Salvar exercício'},
- instrutor:{titulo:'Instrutores cadastrados',busca:'Pesquisar instrutores',dica:'Nome, CREF ou especialidade',vazio:'Nenhum instrutor cadastrado ainda.',semResultado:'Nenhum instrutor encontrado.',salvar:'Salvar instrutor'},
- ficha:{titulo:'Fichas de treino',busca:'Pesquisar fichas',dica:'Aluno, título, instrutor ou situação',vazio:'Nenhuma ficha gerada ainda.',semResultado:'Nenhuma ficha encontrada.',salvar:'Gerar e aprovar ficha'}
+ exercicio:{titulo:'Exercícios cadastrados',busca:'Pesquisar exercícios',dica:'Nome, grupo muscular ou equipamento',vazio:'Nenhum exercício cadastrado ainda.',semResultado:'Nenhum exercício encontrado.',salvar:'Salvar exercício',novo:'Novo exercício',editar:'Editar exercício'},
+ instrutor:{titulo:'Instrutores cadastrados',busca:'Pesquisar instrutores',dica:'Nome, CREF ou especialidade',vazio:'Nenhum instrutor cadastrado ainda.',semResultado:'Nenhum instrutor encontrado.',salvar:'Salvar instrutor',novo:'Novo instrutor',editar:'Editar instrutor'},
+ ficha:{titulo:'Fichas de treino',busca:'Pesquisar fichas',dica:'Aluno, título, instrutor ou situação',vazio:'Nenhuma ficha criada ainda.',semResultado:'Nenhuma ficha encontrada.',salvar:'Salvar ficha',novo:'Nova ficha de treino',editar:'Editar ficha'}
 };
 
 function aposRenderTreino() {
+ $('novoRegistroTreino')?.remove();
  const textos=current==='Treinos'?TEXTOS_TREINO[tipo]:null;
- if(textos&&!editing&&$('salvarFormulario'))$('salvarFormulario').textContent=textos.salvar;
+ if(textos&&ultimaAbaTreino!==tipo&&!fichaPreparada)formularioTreinoAberto=false;
+ ultimaAbaTreino=textos?tipo:null;
+ if(textos&&!editing&&!formularioTreinoAberto){
+  $('form').hidden=true;
+  $('form').style.display='none';
+  $('operacao').hidden=true;
+  const novo=el('button','+ '+textos.novo);
+  novo.id='novoRegistroTreino';
+  novo.type='button';
+  novo.onclick=()=>{formularioTreinoAberto=true;$('msg').textContent='';render()};
+  $('form').before(novo);
+  return;
+ }
+ if(textos&&!editing){
+  const cancelar=el('button','Cancelar');
+  cancelar.type='button';
+  cancelar.className='botao-secundario';
+  cancelar.onclick=()=>{formularioTreinoAberto=false;render()};
+  $('salvarFormulario').after(cancelar);
+ }
+ if(textos){
+  $('operacao').textContent=editing?textos.editar:textos.novo;
+  if(!editing&&$('salvarFormulario'))$('salvarFormulario').textContent=textos.salvar;
+ }
  if(tipo==='instrutor')configurarFormInstrutor();
  if(tipo==='exercicio')configurarFormExercicio();
  if(tipo==='ficha')configurarFormFicha();
@@ -189,8 +222,8 @@ function configurarFormFicha() {
  const modelo=emEdicao?editing:preparada?.modelo||null;
  const renovando=!emEdicao&&!!modelo;
 
- $('operacao').textContent=emEdicao?'Editar ficha':renovando?'Renovar ficha':'Gerar e aprovar ficha';
- if(renovando)salvar.textContent='Gerar ficha renovada';
+ $('operacao').textContent=emEdicao?'Editar ficha':renovando?'Renovar ficha':'Nova ficha de treino';
+ if(renovando)salvar.textContent='Salvar nova ficha';
 
  // Aluno: nome e nível; inativos ficam indisponíveis.
  for(const opcao of alunoSelect.options){
@@ -365,7 +398,7 @@ function criarConstrutorExercicios(alunoSelect,modelo) {
    .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
   listaCatalogo.replaceChildren();
   if(!exercicios.length){
-   const vazio=el('li','Nenhum exercício encontrado. Cadastre exercícios em "Cadastrar exercício".');
+   const vazio=el('li','Nenhum exercício encontrado. Cadastre exercícios na aba "Exercícios".');
    vazio.className='catalogo-vazio';
    listaCatalogo.append(vazio);
    return;
@@ -476,6 +509,7 @@ function irParaNovaFicha(preparo) {
  if(salvando)return;
  fecharDialogoTreino();
  fichaPreparada=preparo;
+ formularioTreinoAberto=true;
  current='Treinos';
  abrirPagina('ficha','cadastro');
  window.scrollTo(0,0);
@@ -592,8 +626,11 @@ function renderizarTabelaTreino() {
   if(x.tipo==='ficha'){
    if(x.estado!=='SUBSTITUIDA')acoes.append(botao('Editar',()=>editarRegistroTreino(x)));
    acoes.append(botao('Renovar',()=>irParaNovaFicha({modelo:x}),'botao-secundario'));
-   const excluir=botao('Excluir',()=>excluirRegistroTreino(x,excluir),'botao-perigo');
-   acoes.append(excluir);
+   // Só fichas substituídas podem ser excluídas; a vigente se edita ou se substitui.
+   if(x.estado==='SUBSTITUIDA'){
+    const excluir=botao('Excluir',()=>excluirRegistroTreino(x,excluir),'botao-perigo');
+    acoes.append(excluir);
+   }
   }else{
    acoes.append(botao('Editar',()=>editarRegistroTreino(x)));
    const excluir=botao('Excluir',()=>excluirRegistroTreino(x,excluir),'botao-perigo');
@@ -764,18 +801,42 @@ function verFicha(ficha) {
  }
  if(!exercicios.length)conteudo.push(el('p','Esta ficha não tem exercícios.'));
 
+ const historico=historicoDeFichas(ficha.referencia,ficha.id);
+ if(historico)conteudo.push(historico);
+
  const acoes=[botao('Imprimir',()=>window.print(),'botao-secundario')];
  if(ficha.estado!=='SUBSTITUIDA')acoes.push(botao('Editar',()=>editarRegistroTreino(ficha)));
  acoes.push(botao('Renovar',()=>irParaNovaFicha({modelo:ficha})));
  abrirDialogoTreino(ficha.nome,'Ficha de treino',conteudo,acoes);
 }
 
+function historicoDeFichas(alunoId,excetoId=null) {
+ const fichas=data.filter(x=>x.tipo==='ficha'&&String(x.referencia)===String(alunoId)&&x.id!==excetoId)
+  .sort((a,b)=>b.id-a.id);
+ if(!fichas.length)return null;
+ const secao=el('div','');
+ secao.className='ficha-historico nao-imprimir';
+ secao.append(el('h3','Fichas anteriores ('+fichas.length+')'));
+ const lista=document.createElement('ul');
+ for(const ficha of fichas){
+  const item=document.createElement('li');
+  const texto=el('span',ficha.nome);
+  const detalhe=el('span',textoVigencia(ficha)+' · '+(ficha.campos?.objetivo||'sem objetivo')+' · '+exerciciosDaFicha(ficha).length+' exercício(s)');
+  detalhe.className='celula-secundaria';
+  texto.append(detalhe);
+  item.append(texto,seloFicha(ficha),botao('Ver',()=>verFicha(ficha),'botao-secundario'));
+  lista.append(item);
+ }
+ secao.append(lista);
+ return secao;
+}
+
 function abrirFichaDoAluno(aluno) {
  const atual=fichaAtualDoAluno(aluno.id);
  if(atual)return verFicha(atual);
- const anteriores=data.filter(x=>x.tipo==='ficha'&&String(x.referencia)===String(aluno.id)).length;
+ const historico=historicoDeFichas(aluno.id);
  abrirDialogoTreino('Ficha de treino',aluno.nome+' · '+nivelDoAluno(aluno),[
   el('p','Este aluno ainda não tem ficha vigente.'),
-  ...(anteriores?[el('p','Há '+anteriores+' ficha(s) anterior(es) substituída(s) no módulo Treinos.')]:[])
- ],[botao('Gerar ficha',()=>irParaNovaFicha({alunoId:aluno.id}))]);
+  ...(historico?[historico]:[])
+ ],[botao('Nova ficha',()=>irParaNovaFicha({alunoId:aluno.id}))]);
 }

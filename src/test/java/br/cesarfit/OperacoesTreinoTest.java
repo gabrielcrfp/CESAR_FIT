@@ -152,6 +152,8 @@ class OperacoesTreinoTest {
   operacoes.excluir(supino.id);
   assertThat(repo.findById(supino.id)).isEmpty();
   assertThatThrownBy(()->operacoes.excluir(agachamento.id)).hasMessageContaining("exclusão bloqueada");
+  assertThatThrownBy(()->operacoes.excluir(ficha.id)).hasMessageContaining("não pode ser excluída");
+  operacoes.salvar("ficha","Treino B",0,aluno.id,"",fichaCom(agachamento));
   operacoes.excluir(ficha.id);
   assertThat(repo.findById(ficha.id)).isEmpty();
  }
@@ -188,6 +190,9 @@ class OperacoesTreinoTest {
    "musculo","Quadríceps","nivel","Iniciante","equipamentoId",equipamento.id.toString()));
   assertThat(legPress.campos).containsEntry("equipamentoId",equipamento.id.toString());
   assertThat(supino.detalhe).isEqualTo("Pegada média");
+  assertThatThrownBy(()->operacoes.salvar("exercicio"," supino RETO ",0,null,"",Map.of("musculo","Peitoral","nivel","Iniciante")))
+   .hasMessageContaining("Já existe um exercício");
+  assertThat(operacoes.editar(supino.id,"Supino reto",0,null,"Pegada média",Map.of("musculo","Peitoral","nivel","Iniciante")).nome).isEqualTo("Supino reto");
   assertThatThrownBy(()->operacoes.excluir(equipamento.id)).hasMessageContaining("exclusão bloqueada");
  }
 
