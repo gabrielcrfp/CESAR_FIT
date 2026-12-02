@@ -67,23 +67,15 @@
 .matricula-nav button[aria-current="page"]{background:#c94b00}
 #apoioMatricula{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #apoioMatricula button,td button{padding:8px 12px;margin:2px}
-.prescricao-exercicios{grid-column:1/-1;min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:8px}
-.prescricao-exercicios legend{padding:0 6px;font-weight:700}
-.prescricao-exercicios>p{margin:8px 0;color:var(--muted);font-size:13px}
-.prescricao-exercicio{padding:14px 0;border-top:1px solid var(--line)}
-.prescricao-exercicio-nome{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.prescricao-exercicio-nome input[type=checkbox]{width:auto;min-height:0;margin:0}
-.prescricao-exercicio-nome span{color:var(--muted);font-weight:400}
-.prescricao-parametros{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:12px;margin:12px 0 0 30px}
-@media(max-width:760px){.prescricao-parametros{grid-template-columns:1fr;margin-left:0}}
 header .brand{display:flex;align-items:center;gap:8px;margin:0 0 8px}
 header .logo{display:block;width:74px;height:auto;flex:0 0 auto}
 header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
 header .brand h1:before{display:none;content:none}
 </style>
+<link rel="stylesheet" href="/treino.css">
 <header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1></div>Gestão de academia</header>
-<main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script>
-const modules={Planos:['plano'],Alunos:['aluno'], Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['modalidade','sala','aula','reserva','cancelar'],Treinos:['exercicio','ficha'],Manutenção:['equipamento','defeito','ordem','concluir']};
+<main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script src="/treino.js"></script><script>
+const modules={Planos:['plano'],Alunos:['aluno'], Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['modalidade','sala','aula','reserva','cancelar'],Treinos:['exercicio','instrutor','ficha'],Manutenção:['equipamento','defeito','ordem','concluir']};
 const N=(label)=>['nome',label,'text'], V=(label)=>['valor',label,'number'], R=(label,t)=>['referencia',label,t], A=(label,t='text')=>['acao',label,t];
 const specs={aluno:['Cadastrar aluno',N('Nome completo')],plano:['Cadastrar plano',N('Nome do plano'),V('Mensalidade (R$)')],cupom:['Cadastrar cupom',N('Código'),V('Desconto')],despesa:['Registrar despesa',N('Descrição'),V('Valor (R$)')],divida:['Abrir mensalidade atrasada',R('Aluno','aluno'),N('Descrição'),V('Valor original (R$)')],negociacao:['Negociar saldo',R('Mensalidade','divida'),V('Desconto (%) — máximo 20'),A('Justificativa')],pagamento:['Registrar pagamento',R('Mensalidade','divida'),V('Valor pago (R$)')],modalidade:['Cadastrar modalidade',N('Modalidade')],sala:['Cadastrar sala',N('Sala')],aula:['Criar aula',N('Nome da aula'),R('Modalidade','modalidade'),V('Capacidade'),A('Horário / local')],reserva:['Reservar vaga',R('Aula','aula'),A('Aluno','aluno')],cancelar:['Cancelar reserva',R('Reserva','reserva')],exercicio:['Cadastrar exercício',N('Exercício'),A('Objetivo')],ficha:['Gerar ficha',R('Aluno','aluno'),N('Título'),A('Objetivo')],equipamento:['Cadastrar equipamento',N('Equipamento')],defeito:['Registrar defeito',R('Equipamento','equipamento'),N('Descrição')],ordem:['Abrir manutenção',R('Defeito','defeito'),N('Serviço'),V('Prioridade'),A('Responsável')],concluir:['Concluir manutenção',R('Ordem','ordem')]};
 const extras={aluno:[['cpf','CPF','text',true],['nascimento','Nascimento','date',true],['email','E-mail','email',true],['telefone','Telefone','tel',true],['cep','CEP'],['endereco','Endereço'],['emergencia','Contato de emergência'],['restricoes','Restrições físicas'],['situacao','Situação',['ATIVO','INATIVO'],true]],plano:[['duracao','Duração em dias','number',true],['descricao','Benefícios','textarea']],cupom:[['validade','Validade','date',true]],despesa:[['categoria','Categoria',['Aluguel','Energia','Pessoal','Manutenção','Outros'],true],['data','Data','date',true],['fornecedor','Fornecedor']],modalidade:[['descricao','Descrição'],['duracao','Duração (minutos)','number',true]],sala:[['capacidade','Capacidade','number',true],['local','Localização']],exercicio:[['musculo','Grupo muscular','text',true],['nivel','Nível',['Iniciante','Intermediário','Avançado'],true],['restricoes','Contraindicações']],equipamento:[['patrimonio','Patrimônio','text',true],['marca','Marca'],['modelo','Modelo'],['local','Localização']],defeito:[['gravidade','Gravidade',['Baixa','Média','Alta'],true],['data','Data','date',true]],ordem:[['prazo','Prazo','date'],['observacoes','Observações']]};let editing=null;const $=id=>document.getElementById(id);let data=[],current='Planos',tipo='plano';const el=(tag,txt)=>{let x=document.createElement(tag);x.textContent=txt;return x};function choose(m){if(salvando)return;current=m;abrirPagina(modules[m][0],m==="Alunos"?"cadastro":"pesquisar")}function render(){ $('titulo').textContent=current;for(const botao of $('nav').children){if(botao.textContent===current)botao.setAttribute('aria-current','page');else botao.removeAttribute('aria-current')}$('acoes').replaceChildren(...modules[current].map(k=>{let b=el('button',specs[k][0]);b.style.background=k===tipo?'#c94b00':'#444';b.onclick=()=>{editing=null;tipo=k;render()};return b}));$('operacao').textContent=editing&&tipo==='plano'?'Editar plano':editing&&tipo==='aluno'?'Editar aluno':specs[tipo][0];$('form').replaceChildren();for(let [key,label,kind] of specs[tipo].slice(1)){let l=el('label',label),f;if(['text','number'].includes(kind)){f=document.createElement('input');f.type=kind;if(kind==='number'){f.min=0;f.step='any'}}else{f=document.createElement('select');f.append(new Option('Selecione…',''));for(let x of data.filter(x=>x.tipo===kind))f.append(new Option(x.nome+' · '+x.estado+' · '+x.valor+' (#'+x.id+')',x.id))}f.name=key;f.required=true;l.append(f);$('form').append(l)}for(let [key,label,kind='text',required=false] of extras[tipo]||[]){let l=el('label',label),f=document.createElement(Array.isArray(kind)?'select':kind==='textarea'?'textarea':'input');if(Array.isArray(kind)){for(let v of kind)f.append(new Option(v,v))}else if(kind!=='textarea')f.type=kind;if(tipo==='plano'&&key==='duracao'){f.min=1;f.step=1}if(tipo==='aluno'&&key==='cpf')configurarCpf(f);f.name='extra_'+key;f.required=required;l.append(f);$('form').append(l)}if(current==='Planos'){const ajudaPlano=el('p','A duração define quantos dias este plano acrescenta à vigência da matrícula.');ajudaPlano.id='ajudaPlano';$('form').append(ajudaPlano);}if(current==='Alunos'&&tipo==='aluno') anexarPlanoAoCadastro();const salvar=el('button',tipo==='aluno'?rotuloCadastroAluno():editing?'Salvar alterações':'Confirmar '+specs[tipo][0].toLowerCase());salvar.id='salvarFormulario';$('form').append(salvar);if(editing){let b=el('button','Cancelar edição');b.type='button';b.onclick=()=>{if(salvando)return;if(current==='Planos'){abrirPagina('plano','pesquisar');return}if(current==='Alunos'&&tipo==='aluno'){editing=null;paginaMatriculas='pesquisar';$('msg').textContent='';render();return}editing=null;render()};$('form').append(b);for(let f of $('form').elements){if(!f.name||f.name==='planoId')continue;f.value=f.name.startsWith('extra_')?editing.campos?.[f.name.slice(6)]??'':f.name==='acao'?editing.detalhe??'':editing[f.name]??'';if(f.name==='referencia')f.disabled=true}}atualizarMenuMatriculas();atualizarResultados();renderizarHistoricoAluno();carregarConvidados()}function atualizarResultados(){let subset=registrosDaPagina();atualizarEstadoBusca(subset);renderizarCartoesPlanos(subset);if(current==='Planos'){$('indicadores').replaceChildren();$('rows').replaceChildren();return}const registrosModulo=data.filter(x=>modules[current].includes(x.tipo));let metrics=[['Registros',registrosModulo.length]];if(current==='Aulas')metrics.push(['Confirmadas',registrosModulo.filter(x=>x.estado==='CONFIRMADA').length],['Fila de espera',registrosModulo.filter(x=>x.estado==='FILA').length]);if(current==='Financeiro')metrics.push(['Saldo em aberto (R$)',registrosModulo.filter(x=>x.tipo==='divida').reduce((a,x)=>a+x.valor,0).toFixed(2)]);$('indicadores').replaceChildren(...(current==='Alunos'?[]:metrics).map(([a,b])=>el('strong',a+': '+b)));$('rows').replaceChildren(...subset.map(x=>{let tr=document.createElement('tr');let detail=x.detalhe||'';for(let v of [x.nome,specs[x.tipo]?.[0]||x.tipo,x.valor,estadoExibido(x),detail])tr.append(el('td',String(v??'')));let td=el('td','');let details=el('button','Ver');details.onclick=()=>alert([x.nome,x.estado,x.detalhe,...Object.entries(x.campos||{}).map(([k,v])=>k+': '+v)].join('\n'));td.append(details);if(extras[x.tipo]&&!['ordem','aula'].includes(x.tipo)) adicionarEdicaoEExclusao(td,x);tr.append(td);return tr}));}for(let m of Object.keys(modules)){let b=el('button',m);b.onclick=()=>choose(m);$('nav').append(b)}for(const [rotulo,rota] of [['Avaliações','/avaliacoes.html']]){const b=el('button',rotulo);b.onclick=()=>{location.href=rota};$('nav').append(b)}async function load({preservarFormulario=false}={}){let r=await fetch('/api');if(!r.ok)throw Error('Falha ao carregar registros');const carregados=await r.json();if(preservarFormulario){const locais=new Map(data.map(x=>[x.id,x]));data=[...carregados.filter(x=>!locais.has(x.id)),...locais.values()]}else data=carregados;if(preservarFormulario&&tipo==='aluno'&&!$('form').hidden){const plano=$('form').elements.planoId;if(plano)preencherOpcoesPlano(plano);atualizarResultados();renderizarHistoricoAluno();carregarConvidados()}else render()}$('form').onsubmit=async e=>{e.preventDefault();if(salvando)return;let f=Object.fromEntries(new FormData(e.target));const botao=e.submitter;salvando=true;if(botao)botao.disabled=true;try{let campos=Object.fromEntries(Object.entries(f).filter(([k])=>k.startsWith('extra_')).map(([k,v])=>[k.slice(6),v]));if(tipo==='aluno'){await salvarCadastroAluno(f,campos);return}let r=await fetch(editing?'/api/'+editing.id:'/api',{method:editing?'PUT':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tipo,nome:f.nome||specs[tipo][0],valor:Number(f.valor||0),referencia:editing?editing.referencia:f.referencia?Number(f.referencia):null,acao:f.acao||'',campos})});const x=await r.json().catch(()=>null);if(!r.ok||!x)throw Error(x?.erro||'Não foi possível salvar. Confira os dados e tente novamente.');$('msg').textContent='Operação concluída: '+x.estado;editing=null;if(current==='Planos')paginaMatriculas='pesquisar';await load()}catch(e){$('msg').textContent=e.message}finally{salvando=false;if(botao)botao.disabled=false}};$('busca').oninput=atualizarResultados;
@@ -98,118 +90,14 @@ let planoCadastro='';
 let salvando=false;
 let consultaConvidados=0;
 
-specs.exercicio=['Cadastrar exercício',N('Exercício'),A('Detalhes')];
-specs.ficha=['Gerar e aprovar ficha',R('Aluno','aluno'),N('Título')];
 extras.aluno=extras.aluno.filter(([key])=>key!=='restricoes');
-extras.exercicio=[['musculo','Grupo muscular','text',true],['nivel','Nível',['Iniciante','Intermediário','Avançado'],true]];
 extras.aluno.push(['nivelTreino','Nível de treino',['Iniciante','Intermediário','Avançado'],true]);
-extras.ficha=[];
+configurarTreino();
 
 function configurarCpf(input) {
  input.inputMode='numeric';
  input.placeholder='000.000.000-00';
  input.title='Use 11 dígitos ou o formato 000.000.000-00';
-}
-
-function indiceNivelTreino(nivel) {
- const normalizado=String(nivel||'Iniciante').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- return {iniciante:0,intermediario:1,avancado:2}[normalizado]??-1;
-}
-
-function adicionarSeletorDeExercicios() {
- const form=$('form');
- const salvar=$('salvarFormulario');
- const alunoSelect=form.elements.referencia;
- if(!salvar||!alunoSelect)return;
-
- const grupo=document.createElement('fieldset');
- grupo.className='prescricao-exercicios';
- const titulo=el('legend','Exercícios da ficha');
- const ajuda=el('p','Selecione os exercícios e defina séries, repetições e descanso individualmente. Até 10 exercícios por ficha.');
- const lista=el('div','');
- const status=el('p','');
- status.setAttribute('role','status');
- const exercicioIds=document.createElement('input');
- exercicioIds.type='hidden';
- exercicioIds.name='extra_exercicioIds';
-
- function atualizarSelecao() {
-  const ids=[...lista.querySelectorAll('input[type="checkbox"]:checked')].map(checkbox=>checkbox.value);
-  exercicioIds.value=ids.join(',');
-  if(ids.length>10)status.textContent='Selecione no máximo 10 exercícios.';
-  else status.textContent='';
- }
-
- function renderizarLista() {
-  lista.replaceChildren();
-  exercicioIds.value='';
-  const aluno=data.find(registro=>registro.tipo==='aluno'&&String(registro.id)===alunoSelect.value);
-  if(!aluno){
-   lista.append(el('p','Selecione um aluno para ver os exercícios compatíveis com o nível dele.'));
-   return;
-  }
-  const nivelAluno=indiceNivelTreino(aluno.campos?.nivelTreino);
-  const exercicios=data.filter(registro=>registro.tipo==='exercicio')
-   .filter(exercicio=>{
-    const nivelExercicio=indiceNivelTreino(exercicio.campos?.nivel);
-    return nivelAluno>=0&&nivelExercicio>=0&&nivelExercicio<=nivelAluno;
-   });
-  if(!exercicios.length){
-   lista.append(el('p','Não há exercícios cadastrados para este nível.'));
-   return;
-  }
-  for(const exercicio of exercicios){
-   const linha=el('div','');
-   linha.className='prescricao-exercicio';
-   const escolha=document.createElement('input');
-   escolha.type='checkbox';
-   escolha.value=String(exercicio.id);
-   escolha.setAttribute('aria-label','Incluir '+exercicio.nome);
-   const nome=el('strong',exercicio.nome);
-   const detalhes=el('span',[exercicio.campos?.musculo,exercicio.campos?.nivel].filter(Boolean).join(' · '));
-   const cabecalho=el('label','');
-   cabecalho.className='prescricao-exercicio-nome';
-   cabecalho.append(escolha,nome,detalhes);
-   const parametros=el('div','');
-   parametros.className='prescricao-parametros';
-   const campos=[
-    ['series','Séries',1],
-    ['repeticoes','Repetições por série',1],
-    ['descansoSegundos','Descanso (segundos)',0]
-   ];
-   for(const [chave,rotulo,minimo] of campos){
-    const label=el('label',rotulo);
-    const input=document.createElement('input');
-    input.type='number';
-    input.name='extra_'+chave+'_'+exercicio.id;
-    input.min=String(minimo);
-    input.step='1';
-    input.required=true;
-    input.disabled=true;
-    label.append(input);
-    parametros.append(label);
-   }
-   escolha.onchange=()=>{
-    if(escolha.checked&&lista.querySelectorAll('input[type="checkbox"]:checked').length>10){
-     escolha.checked=false;
-     status.textContent='Selecione no máximo 10 exercícios.';
-     return;
-    }
-    for(const input of parametros.querySelectorAll('input')){
-     input.disabled=!escolha.checked;
-    }
-    atualizarSelecao();
-   };
-   linha.append(cabecalho,parametros);
-   lista.append(linha);
-  }
- }
-
- alunoSelect.addEventListener('change',renderizarLista);
- grupo.append(titulo,ajuda,lista,status);
- form.insertBefore(grupo,salvar);
- form.insertBefore(exercicioIds,grupo);
- renderizarLista();
 }
 
 function abrirPagina(secao,pagina,plano='') {
@@ -303,9 +191,11 @@ function adicionarEdicaoEExclusao(container,registro) {
   const avaliacoes=el('button','Avaliações');
   avaliacoes.type='button';
   avaliacoes.onclick=()=>{location.href='/avaliacoes.html?aluno='+registro.id};
-  container.append(avaliacoes);
+  const ficha=el('button','Ficha');
+  ficha.type='button';
+  ficha.onclick=()=>abrirFichaDoAluno(registro);
+  container.append(avaliacoes,ficha);
  }
- if(registro.tipo==='ficha')return;
  const editar=el('button','Editar');
  editar.onclick=()=>{
   if(salvando)return;
@@ -350,7 +240,7 @@ function registrosDaPagina() {
  if(current==='Alunos'){
   if(consulta.length<2)return [];
  }
- const tipos=current==='Alunos'||current==='Planos'?[tipo]:modules[current];
+ const tipos=['Alunos','Planos','Treinos'].includes(current)?[tipo]:modules[current];
  const encontrados=data.filter(x=>{
   if(!tipos.includes(x.tipo))return false;
   if(current==='Alunos'&&tipo==='aluno'){
@@ -423,6 +313,7 @@ async function salvarCadastroAluno(formulario,campos) {
 }
 
 function estadoExibido(registro) {
+ if(registro.tipo==='ficha')return estadoFicha(registro);
  if(registro.tipo!=='matricula'||registro.estado!=='ATIVA')return registro.estado;
  const fim=registro.campos?.vigenciaAte||registro.detalhe?.match(/\d{4}-\d{2}-\d{2}$/)?.[0];
  return fim&&fim<new Date().toLocaleDateString('sv-SE')?'VENCIDA':registro.estado;
@@ -646,8 +537,7 @@ const horarioVisita=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle
 const renderBase=render;
 render=function(){
  renderBase();
- if(tipo==='ficha')adicionarSeletorDeExercicios();
- if(tipo==='exercicio'&&$('form').elements.acao){const detalhes=$('form').elements.acao;detalhes.required=false;detalhes.placeholder='Opcional: execução, cuidados, variações…'}
+ aposRenderTreino();
 };
 const moduloInicial=decodeURIComponent(location.hash.slice(1));
 if(Object.hasOwn(modules,moduloInicial))choose(moduloInicial);

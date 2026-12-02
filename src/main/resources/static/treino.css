@@ -1,0 +1,92 @@
+/* Módulo Treinos: formulário da ficha, tabela, selos e visualização/impressão. */
+#form [hidden]{display:none!important}
+.tabela-treino td,.tabela-treino th{overflow-wrap:break-word;word-break:normal}
+.tabela-treino th{white-space:nowrap}
+.tabela-treino td:last-child{white-space:nowrap}
+.campo-largo{grid-column:1/-1}
+#form textarea{display:block;width:100%;margin-top:6px;padding:12px;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;color:#18181b;font:inherit;min-height:80px;resize:vertical}
+#form textarea:focus{outline:2px solid var(--orange);outline-offset:1px;background:white}
+#form .botao-pequeno,#dialogoTreino .botao-pequeno,td .botao-pequeno{grid-column:auto;justify-self:auto;min-width:0;margin:0;padding:6px 10px;font-size:13px}
+.botao-secundario{background:#fff4eb;color:#983900}
+.botao-secundario:hover{background:#ffeadb}
+.botao-perigo{background:#fff1f1;color:#a11d1d}
+.botao-perigo:hover{background:#ffe1e1}
+.dica{margin:6px 0 0;color:var(--muted);font-size:12px;font-weight:400}
+
+#form input[readonly]{background:#f4f4f5;color:#52525b;cursor:default}
+
+.selo{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.3px;white-space:nowrap}
+.selo-vigente,.selo-ativo{background:#dcfce7;color:#166534}
+.selo-vencida,.selo-manutencao{background:#fee2e2;color:#991b1b}
+.selo-substituida,.selo-inativo{background:#f4f4f5;color:#52525b}
+.selo-alerta{background:#fef3c7;color:#92400e}
+.selos{display:inline-flex;flex-wrap:wrap;gap:4px}
+
+.ficha-construtor{grid-column:1/-1;min-width:0;margin:0;padding:16px;border:1px solid var(--line);border-radius:10px;display:grid;gap:16px}
+.ficha-construtor legend{padding:0 6px;font-weight:700}
+.ficha-construtor>p{margin:0;color:var(--muted);font-size:13px}
+.ficha-colunas{display:grid;gap:16px;min-width:0}
+@media(min-width:1150px){.ficha-colunas{grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);align-items:start}}
+.ficha-colunas h4{margin:0 0 8px;font-size:14px}
+.catalogo-filtros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.catalogo-filtros input,.catalogo-filtros select{margin-top:0}
+.catalogo-lista{list-style:none;margin:0;padding:0;max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:8px;background:white}
+.catalogo-lista li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+.catalogo-lista li:last-child{border-bottom:0}
+.catalogo-lista strong{display:block}
+.catalogo-lista small{display:block;color:var(--muted)}
+.catalogo-vazio{padding:12px;color:var(--muted);font-size:13px}
+.prescricao-resumo{margin:0 0 8px;font-size:13px;color:var(--muted)}
+.prescricao-resumo.erro{color:#a11d1d;font-weight:700}
+.prescricao-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.prescricao-item{border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:8px;padding:12px;background:white;display:grid;gap:10px}
+.prescricao-item-topo{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prescricao-item-topo strong{flex:1 1 160px}
+.prescricao-ordem{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#171412;color:white;font-size:12px;font-weight:700}
+.prescricao-item-acoes{display:flex;gap:4px}
+.prescricao-parametros{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:10px}
+.prescricao-parametros label{font-size:12px}
+.prescricao-parametros input,.prescricao-parametros select{min-height:38px;padding:8px}
+.prescricao-parametros .largo{grid-column:1/-1}
+#form .prescricao-parametros label:first-child{grid-column:auto}
+#form .botao-pequeno:disabled{background:#f4f4f5;color:#71717a;cursor:default}
+
+.celula-secundaria{display:block;color:var(--muted);font-size:12px;font-weight:400}
+
+#dialogoTreino{width:min(920px,calc(100vw - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:14px;box-shadow:0 20px 60px #0004;color:var(--ink)}
+#dialogoTreino::backdrop{background:#0009}
+.dialogo-cabecalho{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 24px;border-bottom:1px solid var(--line)}
+.dialogo-cabecalho h2{margin:0;font-size:1.3rem}
+.dialogo-cabecalho p{margin:2px 0 0;color:var(--muted)}
+.dialogo-corpo{padding:20px 24px;overflow:auto;max-height:calc(100vh - 220px)}
+.dialogo-rodape{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding:14px 24px;border-top:1px solid var(--line)}
+.dialogo-rodape button{margin:0}
+.ficha-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px 20px;margin:0 0 18px}
+.ficha-resumo dt{font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+.ficha-resumo dd{margin:2px 0 0;font-weight:650;overflow-wrap:anywhere}
+.ficha-nota{margin:0 0 16px;padding:10px 14px;border-radius:8px;background:#f4f4f5}
+.ficha-nota.alerta{background:#fef3c7;color:#713f12}
+.ficha-divisao{margin:0 0 20px}
+.ficha-divisao h3{margin:0 0 8px;font-size:1rem}
+.ficha-divisao .rolagem{overflow:auto}
+.ficha-divisao table{min-width:560px}
+.ficha-divisao td:first-child{color:var(--muted);font-weight:700;width:32px}
+
+@media print{
+ body>*:not(#dialogoTreino){display:none!important}
+ body{background:white}
+ #dialogoTreino{position:static;display:block;width:100%;max-height:none;box-shadow:none;border-radius:0}
+ .dialogo-corpo{max-height:none;overflow:visible}
+ .nao-imprimir{display:none!important}
+ .ficha-divisao{break-inside:avoid}
+}
+
+.duracao{min-width:0;margin:0;padding:0;border:0;display:grid;gap:10px}
+.duracao legend{padding:0;margin-bottom:8px;font-size:13px;font-weight:650;color:#3f3f46}
+.duracao-opcoes{display:flex;flex-wrap:wrap;gap:8px}
+.duracao-opcao{position:relative;display:inline-flex;align-items:center;padding:8px 16px;border:1px solid #d4d4d8;border-radius:999px;background:#fafafa;cursor:pointer;font-weight:600}
+.duracao-opcao input{position:absolute;opacity:0;width:1px;height:1px;margin:0;min-height:0}
+.duracao-opcao:has(input:checked){background:#fff4eb;border-color:var(--orange);color:#983900}
+.duracao-opcao:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:2px}
+.duracao-data{max-width:280px}
+.duracao-resumo{margin:0;font-size:13px;color:#3f3f46}

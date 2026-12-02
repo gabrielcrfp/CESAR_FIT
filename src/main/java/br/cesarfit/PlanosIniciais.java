@@ -36,6 +36,22 @@ class PlanosIniciais implements CommandLineRunner {
                     .filter(ficha -> "PENDENTE".equals(ficha.estado))
                     .forEach(ficha -> ficha.estado = "APROVADA");
         }
+        if (registrarCarga("fichas-vigencia-v1")) {
+            Map<Long, Registro> vigentePorAluno = new java.util.HashMap<>();
+            for (Registro ficha : repositorio.findByTipoOrderByIdAsc("ficha")) {
+                Registro anterior = vigentePorAluno.put(ficha.referencia, ficha);
+                if (anterior != null) anterior.estado = "SUBSTITUIDA";
+                ficha.estado = "VIGENTE";
+            }
+        }
+        if (registrarCarga("instrutores-situacao-v1")) {
+            repositorio.findByTipoOrderByIdAsc("instrutor").stream()
+                    .filter(instrutor -> !"INATIVO".equals(instrutor.estado))
+                    .forEach(instrutor -> {
+                        instrutor.estado = "ATIVO";
+                        instrutor.campos.put("situacao", "ATIVO");
+                    });
+        }
     }
 
     private boolean registrarCarga(String codigo) {
