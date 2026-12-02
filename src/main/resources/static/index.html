@@ -72,6 +72,15 @@ header .logo{display:block;grid-row:1/3;width:56px;height:auto}
 header .brand h1{align-self:end;margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
 header .brand .subtitulo{align-self:start;margin-top:3px;color:#a1a1aa;font-size:12px;line-height:1.2}
 header .brand h1:before{display:none;content:none}
+
+/* Transições entre abas */
+@keyframes entrar{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+#painelPrincipal.entrando{animation:entrar .28s ease-out both}
+#lista.entrando{animation:entrar .32s ease-out .05s both}
+#operacao.entrando,#form.entrando,#novoRegistroTreino.entrando{animation:entrar .25s ease-out both}
+#acoes button,.matricula-nav button,nav button{transition:background .2s ease,color .2s ease,border-color .2s ease,transform .15s ease}
+#acoes button:active,.matricula-nav button:active{transform:scale(.97)}
+@media (prefers-reduced-motion:reduce){#painelPrincipal.entrando,#lista.entrando,#operacao.entrando,#form.entrando,#novoRegistroTreino.entrando{animation:none}}
 </style>
 <link rel="stylesheet" href="/treino.css">
 <header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1><span class="subtitulo">Gestão de academia</span></div></header>
@@ -536,9 +545,35 @@ const moeda=new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
 const mesVisitas=new Intl.DateTimeFormat('pt-BR',{month:'long',year:'numeric',timeZone:'America/Fortaleza'});
 const horarioVisita=new Intl.DateTimeFormat('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Fortaleza'});
 const renderBase=render;
+// Anima a entrada do conteúdo só quando a tela realmente muda (módulo, aba ou página).
+let telaAnterior='';
+let formularioAnterior=false;
+function reanimar(ids){
+ for(const id of ids){
+  const bloco=$(id);
+  if(!bloco)continue;
+  bloco.classList.remove('entrando');
+  void bloco.offsetWidth;
+  bloco.classList.add('entrando');
+ }
+}
+function animarTroca(){
+ const tela=current+'|'+tipo+'|'+paginaMatriculas+'|'+(editing?'editar':'');
+ const formularioAberto=formularioTreinoAberto;
+ const mudouFormulario=formularioAberto!==formularioAnterior;
+ formularioAnterior=formularioAberto;
+ if(tela!==telaAnterior){
+  telaAnterior=tela;
+  reanimar(['painelPrincipal','lista']);
+ }else if(mudouFormulario){
+  // Abrir "+ Novo …" ou cancelar: anima só o formulário (ou o botão que volta).
+  reanimar(['operacao','form','novoRegistroTreino']);
+ }
+}
 render=function(){
  renderBase();
  aposRenderTreino();
+ animarTroca();
 };
 const moduloInicial=decodeURIComponent(location.hash.slice(1));
 if(Object.hasOwn(modules,moduloInicial))choose(moduloInicial);

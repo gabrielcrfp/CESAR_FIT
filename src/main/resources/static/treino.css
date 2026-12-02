@@ -97,3 +97,10 @@
 .ficha-historico ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .ficha-historico li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
 .ficha-historico li>span:first-child{flex:1 1 220px;font-weight:650}
+
+@keyframes dialogo-entrar{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes fundo-entrar{from{opacity:0}to{opacity:1}}
+#dialogoTreino[open]{animation:dialogo-entrar .22s ease-out}
+#dialogoTreino[open]::backdrop{animation:fundo-entrar .22s ease-out}
+.prescricao-item{animation:dialogo-entrar .2s ease-out}
+@media (prefers-reduced-motion:reduce){#dialogoTreino[open],#dialogoTreino[open]::backdrop,.prescricao-item{animation:none}}
