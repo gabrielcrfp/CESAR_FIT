@@ -24,16 +24,6 @@ import org.springframework.transaction.annotation.Transactional;
   try{if(Integer.parseInt(valor)>=0)return;}catch(NumberFormatException ignored){}
   throw new IllegalArgumentException(erro);
  }
- private static void validarDataExecucao(String valor){
-  try{
-   if(LocalDate.parse(valor).isAfter(LocalDate.now()))throw new IllegalArgumentException("A data da execução não pode estar no futuro");
-  }catch(DateTimeParseException e){throw new IllegalArgumentException("Informe uma data válida para a execução");}
- }
- private static void validarCarga(String valor){
-  if(valor.isBlank())return;
-  try{double carga=Double.parseDouble(valor);if(Double.isFinite(carga)&&carga>=0)return;}catch(NumberFormatException ignored){}
-  throw new IllegalArgumentException("A carga deve ser um número igual ou maior que zero");
- }
  private static boolean nivelValido(String nivel){return Set.of("iniciante","intermediario","avancado").contains(normalizarTexto(nivel));}
  private static int indiceNivel(String nivel){
   return switch(normalizarTexto(nivel)){
@@ -92,18 +82,13 @@ import org.springframework.transaction.annotation.Transactional;
     inteiroPositivoOuZero(campo(c,"descansoSegundos_"+exercicioId),"Informe o descanso de cada exercício");
    }
   }
-  if(t.equals("execucao")){
-   inteiroPositivo(campo(c,"repeticoes"),"Informe a quantidade de repetições realizadas");
-   validarDataExecucao(campo(c,"data"));
-  }
  }
  @Transactional public synchronized Registro salvar(String t,String n,double v,Long ref,String acao,Map<String,String> campos){
   Map<String,String> c=new HashMap<>(campos==null?Map.of():campos);
   validar(t,n,v,c,null);
-  if(t.equals("execucao")&&(acao==null||acao.isBlank()))throw new IllegalArgumentException("Selecione o exercício realizado");
   if(t.equals("plano"))c.remove("permiteConvidados");
   Registro r=executar(t,n,v,ref,acao,c);
-  if(!Set.of("cancelar","aprovar","concluir","cancelarMatricula").contains(t)){
+  if(!Set.of("cancelar","concluir","cancelarMatricula").contains(t)){
    c.forEach(r.campos::putIfAbsent);
    if(t.equals("aluno"))r.estado=campo(c,"situacao");
    if(t.equals("equipamento"))r.estado="DISPONIVEL";
@@ -365,26 +350,9 @@ import org.springframework.transaction.annotation.Transactional;
    String descanso=campo(campos,"descansoSegundos_"+id);
    prescricao.add(exercicio.nome+" — "+series+" séries × "+repeticoes+" repetições, "+descanso+" s de descanso");
   }
-  Registro ficha=criar(t,n,v,ref,"PENDENTE",String.join("; ",prescricao));
+  Registro ficha=criar(t,n,v,ref,"APROVADA",String.join("; ",prescricao));
   ficha.campos.put("exercicioIds",String.join(",",ids.stream().map(String::valueOf).toList()));
   return ficha;
- }
- case "aprovar": {Registro r=obter(ref,"ficha");if(!"PENDENTE".equals(r.estado))throw new IllegalArgumentException("Somente fichas pendentes podem ser aprovadas");r.estado="APROVADA";return repo.save(r);}
- case "execucao": {
-  Registro ficha=obter(ref,"ficha");
-  if(!"APROVADA".equals(ficha.estado))throw new IllegalArgumentException("A ficha precisa estar aprovada antes de registrar a execução");
-  if(v<1||v!=Math.floor(v))throw new IllegalArgumentException("Informe uma quantidade inteira e positiva de séries");
-  Long exercicioId;
-  try{exercicioId=Long.valueOf(acao);}catch(NumberFormatException e){throw new IllegalArgumentException("Exercício inválido");}
-  if(!Arrays.asList(ficha.campos.getOrDefault("exercicioIds","").split(",")).contains(exercicioId.toString()))throw new IllegalArgumentException("O exercício não pertence à ficha selecionada");
-  Registro exercicio=obter(exercicioId,"exercicio");
-  validarCarga(campo(campos,"carga"));
-  String repeticoes=campo(campos,"repeticoes");
-  String data=campo(campos,"data");
-  Registro execucao=criar(t,exercicio.nome,v,ref,"REGISTRADO",data+" | "+v+" séries × "+repeticoes+" repetições");
-  campos.put("exercicioId",exercicio.id.toString());
-  campos.put("alunoId",ficha.referencia.toString());
-  return execucao;
  }
  case "ordem": {Registro d=obter(ref,"defeito");Registro e=obter(d.referencia,"equipamento");if(e.estado.equals("BLOQUEADO"))throw new IllegalArgumentException("Equipamento já bloqueado");e.estado="BLOQUEADO";repo.save(e);return criar(t,n,v,ref,"ABERTA",acao);}
  case "concluir": {Registro o=obter(ref,"ordem");Registro d=obter(o.referencia,"defeito");Registro e=obter(d.referencia,"equipamento");if(!o.estado.equals("ABERTA"))throw new IllegalArgumentException("Ordem já concluída");o.estado="CONCLUIDA";e.estado="DISPONIVEL";repo.save(e);return repo.save(o);}

@@ -31,6 +31,11 @@ class PlanosIniciais implements CommandLineRunner {
                     .filter(plano -> "Premium".equalsIgnoreCase(plano.nome.strip()))
                     .forEach(plano -> plano.campos.put("permiteConvidados", "true"));
         }
+        if (registrarCarga("fichas-aprovadas-na-geracao-v1")) {
+            repositorio.findByTipoOrderByIdAsc("ficha").stream()
+                    .filter(ficha -> "PENDENTE".equals(ficha.estado))
+                    .forEach(ficha -> ficha.estado = "APROVADA");
+        }
     }
 
     private boolean registrarCarga(String codigo) {

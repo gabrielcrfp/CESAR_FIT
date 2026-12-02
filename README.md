@@ -5,12 +5,12 @@ Java 17+, Maven, Spring Boot, JPA e H2 em arquivo. Execute `mvn spring-boot:run`
 1. Matrículas: contratação/renovação (média: valida aluno/plano e muda estado); cadastro de alunos e planos (baixas).
 2. Financeiro: regularização (média: multa, pagamento parcial, saldo e quitação); cupons e despesas (baixas).
 3. Aulas: reserva (média: matrícula, capacidade, duplicidade, fila e promoção); modalidades e salas (baixas).
-4. Treino: ficha prescrita manualmente por exercício, com seleção compatível ao nível, parâmetros individuais e aprovação (média); cadastro de exercícios e registro de execução vinculada à ficha (baixas).
+4. Treino: ficha prescrita manualmente por exercício, com seleção compatível ao nível, parâmetros individuais, gerada e aprovada em uma única operação (média); cadastro de exercícios (baixa).
 5. Avaliação: metas (média pretendida: cálculo de progresso e estado); avaliação e feedback (baixas).
 6. Manutenção: ordem (média: bloqueio, conclusão e liberação); equipamentos e defeitos (baixas).
 
 ## Demonstração
-Cadastre aluno (incluindo nível de treino) e plano; use os IDs exibidos para contratar matrícula. Cadastre exercícios com grupo muscular e nível. Ao gerar uma ficha, selecione os exercícios compatíveis com o nível do aluno e defina séries, repetições e descanso para cada um; aprove a ficha e registre a execução por exercício. Para os demais módulos, cadastre modalidade e crie aula com capacidade 1; matricule dois alunos, reserve para ambos, cancele a primeira reserva e confira a promoção. Abra dívida e faça pagamentos parciais. Em Alunos, use o botão Avaliações da linha do aluno (ou o menu Avaliações), registre uma avaliação e um feedback; na aba Metas, crie a meta a partir da avaliação inicial, registre progressos e veja o histórico. Cadastre equipamento, registre defeito, abra ordem e conclua.
+Cadastre aluno (incluindo nível de treino) e plano; use os IDs exibidos para contratar matrícula. Cadastre exercícios com grupo muscular e nível. Ao gerar uma ficha, selecione os exercícios compatíveis com o nível do aluno e defina séries, repetições e descanso para cada um; ao confirmar, a ficha já é registrada como aprovada. Para os demais módulos, cadastre modalidade e crie aula com capacidade 1; matricule dois alunos, reserve para ambos, cancele a primeira reserva e confira a promoção. Abra dívida e faça pagamentos parciais. Em Alunos, use o botão Avaliações da linha do aluno (ou o menu Avaliações), registre uma avaliação e um feedback; na aba Metas, crie a meta a partir da avaliação inicial, registre progressos e veja o histórico. Cadastre equipamento, registre defeito, abra ordem e conclua.
 
 ## Avaliação
 - Documentação DDD em [docs/ddd](docs/ddd): glossário, mapa de histórias, contextos e padrões, protótipo de telas e modelo CML.

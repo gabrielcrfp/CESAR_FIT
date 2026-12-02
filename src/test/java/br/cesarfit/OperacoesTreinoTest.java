@@ -3,7 +3,6 @@ package br.cesarfit;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.time.LocalDate;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -18,7 +17,7 @@ class OperacoesTreinoTest {
  @Autowired Operacoes operacoes;
 
  @Test
- void fichaConsideraNivelEExigeAprovacaoParaExecucao() {
+ void fichaConsideraNivelEJaNasceAprovada() {
   Registro aluno=novo("aluno","Alex",null,"",Map.of(
    "nivelTreino","Iniciante"
   ));
@@ -35,6 +34,13 @@ class OperacoesTreinoTest {
    "nivel","Avançado"
   ));
 
+  assertThatThrownBy(()->operacoes.salvar("aprovar","Aprovar ficha",0,1L,"",Map.of()))
+   .isInstanceOf(IllegalArgumentException.class)
+   .hasMessageContaining("Operação desconhecida");
+  assertThatThrownBy(()->operacoes.salvar("execucao","Registrar execução",3,1L,"1",Map.of()))
+   .isInstanceOf(IllegalArgumentException.class)
+   .hasMessageContaining("Operação desconhecida");
+
   assertThatThrownBy(()->operacoes.salvar("ficha","Treino A",0,aluno.id,"",Map.of()))
    .isInstanceOf(IllegalArgumentException.class)
    .hasMessageContaining("Selecione ao menos um exercício");
@@ -49,7 +55,7 @@ class OperacoesTreinoTest {
    "descansoSegundos_"+segundoExercicioIniciante.id,"120"
   ));
 
-  assertThat(ficha.estado).isEqualTo("PENDENTE");
+  assertThat(ficha.estado).isEqualTo("APROVADA");
   assertThat(ficha.campos.get("exercicioIds").split(","))
    .contains(exercicioPrescrito.id.toString(),segundoExercicioIniciante.id.toString())
    .doesNotContain(exercicioAvancado.id.toString());
@@ -67,30 +73,6 @@ class OperacoesTreinoTest {
    .isInstanceOf(IllegalArgumentException.class)
    .hasMessageContaining("não é compatível com o aluno");
 
-  assertThatThrownBy(()->registrarExecucao(ficha,exercicioPrescrito))
-   .isInstanceOf(IllegalArgumentException.class)
-   .hasMessageContaining("precisa estar aprovada");
-
-  operacoes.salvar("aprovar","Aprovar ficha",0,ficha.id,"",Map.of());
-  assertThatThrownBy(()->registrarExecucao(ficha,exercicioAvancado))
-   .isInstanceOf(IllegalArgumentException.class)
-   .hasMessageContaining("não pertence à ficha");
-
-  Registro execucao=registrarExecucao(ficha,exercicioPrescrito);
-  assertThat(execucao.referencia).isEqualTo(ficha.id);
-  assertThat(execucao.campos).containsEntry("exercicioId",exercicioPrescrito.id.toString())
-   .containsEntry("alunoId",aluno.id.toString())
-   .containsEntry("repeticoes","10")
-   .containsEntry("carga","12.5");
- }
-
- private Registro registrarExecucao(Registro ficha,Registro exercicio) {
-  return operacoes.salvar("execucao","Registrar execução",3,ficha.id,exercicio.id.toString(),Map.of(
-   "data",LocalDate.now().toString(),
-   "repeticoes","10",
-   "carga","12.5",
-   "observacoes","Execução controlada"
-  ));
  }
 
  private Registro novo(String tipo,String nome,Long referencia,String detalhe,Map<String,String> campos) {
