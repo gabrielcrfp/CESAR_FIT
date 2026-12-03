@@ -1,0 +1,818 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Financeiro | CESARFIT</title>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
+body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f4f5;color:#111}
+section{background:white;padding:26px;margin:0 0 24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18181b08}
+main>section:first-of-type{border-top:4px solid var(--orange)}
+h2{font-size:25px;letter-spacing:-.6px;margin:0 0 8px}
+h3{font-size:18px;margin:0 0 14px}
+.ajuda{color:var(--muted);margin:0 0 18px;max-width:80ch}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;font-weight:650;color:#3f3f46}
+input,select,textarea{display:block;width:100%;padding:10px;margin-top:6px;min-height:44px;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;font:inherit}
+button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}
+button:hover{background:#a83d00}
+td button,button.secundario{padding:7px 12px;margin:2px;background:#fff4eb;color:#983900}
+td button.perigo{background:#fdecec;color:#b00020}
+:focus-visible{outline:2px solid #f60;outline-offset:2px}
+.abas{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.abas button{background:#444}
+.abas button[aria-pressed=true]{background:#c94b00}
+.indicadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:16px}
+.indicador{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fafafa}
+.indicador span{display:block;font-size:12px;color:var(--muted);font-weight:650}
+.indicador strong{font-size:22px;font-variant-numeric:tabular-nums}
+.indicador.alerta strong{color:#b00020}
+.indicador.bom strong{color:#0b6b2b}
+.linha-acao{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:16px}
+.linha-acao .ajuda{margin:0}
+.busca:empty{display:none}
+.busca{display:flex;flex-direction:column;gap:6px;margin-top:12px;max-width:640px}
+.busca button{text-align:left;background:#fafafa;color:#18181b;border:1px solid var(--line);font-weight:600;padding:10px 14px}
+.busca button:hover{background:#fff4eb;border-color:#c94b00}
+.busca .detalhe{display:inline;margin-left:6px}
+.escolhido{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#fff4eb;color:#983900;font-weight:650;max-width:640px}
+.ajuda.automatica{background:#f4f4f5;border-radius:8px;padding:10px 12px;color:#3f3f46}
+.recusa{color:#b00020}
+.faixa{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;padding:16px 22px;border-left:4px solid #c94b00}
+.faixa-texto{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;min-width:0;flex:1 1 420px}
+.faixa-titulo{font-weight:800}
+#statusAutomatica{color:#3f3f46}
+button.link{background:none;color:#983900;padding:0;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+button.link:hover{background:none;color:#6b2800}
+.faixa .explicacao{flex:0 0 100%;max-width:none;margin:4px 0 0}
+.cabecalho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.cabecalho h3{margin:0}
+.previa.alerta{color:#b00020}
+.acoes-cabecalho{display:flex;flex-wrap:wrap;gap:10px}
+.repeticoes{display:flex;flex-direction:column;gap:8px}
+.repeticao{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.repeticao .info{display:flex;flex-direction:column;gap:2px;min-width:0}
+.repeticao .info strong{font-size:15px}
+.repeticao .acao{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.repeticao .acao input{width:150px}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.chip.ok{background:#e7f6ec;color:#0b6b2b}
+.chip.pendente{background:#fff4eb;color:#983900}
+.grupo-repetir{display:grid;gap:10px;border:1px dashed var(--line);border-radius:10px;padding:12px}
+.mes-resumo{max-width:220px}
+.lista-copia{display:flex;flex-direction:column;gap:8px}
+.lista-copia .opcao span small{display:block;font-weight:500;color:#71717a}
+.pendente{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:#fdecec;color:#b00020;font-size:12px;font-weight:700}
+.aviso-pendente{background:#fdecec;color:#7f1d1d;border-radius:8px;padding:12px 14px;line-height:1.5}
+.aviso-pendente strong{color:#b00020}
+dialog h4{margin:16px 0 8px;font-size:14px}
+.filtros-linha{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,320px));gap:14px}
+.aviso{background:#f4f4f5;border-radius:8px;padding:10px 12px;color:#3f3f46;font-size:13px}
+.aplicacao{margin-top:16px;border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:14px;max-width:760px}
+.aplicacao h4{margin:0;font-size:16px}
+.opcoes{display:flex;flex-direction:column;gap:8px}
+.opcao{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-weight:600;cursor:pointer}
+.opcao input{width:auto;margin:0}
+.opcao.bloqueada{cursor:default;color:#71717a;background:#fafafa;font-weight:500}
+.previa{font-weight:700;color:#0b6b2b}
+.tabela{overflow:auto}
+.tabela table{min-width:760px}
+.vazio{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e4e4e7;overflow-wrap:anywhere;vertical-align:top}
+th{background:#f4f4f5;font-size:12px}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.detalhe{display:block;font-size:12px;color:var(--muted)}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#e8f0ff;color:#1e429f;white-space:nowrap}
+.badge.VENCIDA,.badge.INADIMPLENTE,.badge.EXPIRADO,.badge.DESATIVADO{background:#fdecec;color:#b00020}
+.badge.PARCIAL,.badge.ESGOTADO{background:#fff4d6;color:#8a5a00}
+.badge.QUITADA,.badge.ATIVO,.badge.EM_DIA{background:#def7e5;color:#0b6b2b}
+#msg{white-space:pre-line;font-weight:600}
+#msg:empty{display:none}
+#msg.erro,#erroDialogo{color:#b00020}
+dialog{border:0;border-radius:14px;padding:24px;width:min(560px,92vw)}
+dialog.largo{width:min(920px,94vw)}
+.troca-plano{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#983900;background:#fff4eb;border-radius:999px;padding:2px 8px;width:max-content}
+.historico-bloco{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.linha-tempo{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.linha-tempo li{border-left:3px solid #c94b00;padding:4px 10px;background:#fafafa;border-radius:0 6px 6px 0}
+.historico-tabela td.sub{padding-left:28px;color:#52525b;font-size:12px}
+dialog::backdrop{background:#0008}
+dialog form{grid-template-columns:1fr}
+.botoes{display:flex;gap:8px;justify-content:flex-end}
+.conta{display:grid;grid-template-columns:1fr auto;gap:4px 16px;margin:0 0 16px;font-variant-numeric:tabular-nums}
+.conta .total{font-weight:800;border-top:1px solid var(--line);padding-top:6px}
+[hidden]{display:none!important}
+/* Barra lateral: mesmas regras do index.html */
+header{position:fixed;inset:0 auto 0 0;width:250px;background:#111;color:#a1a1aa;padding:30px 24px;border-right:1px solid #292929;font-size:12px}main{margin-left:250px;padding:34px clamp(20px,4vw,60px);max-width:1600px}main:before{content:"PAINEL DE GESTÃO  /  CESARFIT";display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#71717a;margin-bottom:24px}nav{position:fixed;left:0;top:158px;width:250px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}nav:before{content:"MÓDULOS";font-size:10px;letter-spacing:1.5px;font-weight:700;color:#a1a1aa;padding:8px 12px}nav button{background:transparent;color:#d4d4d8;text-align:left;font-weight:600;border-left:3px solid transparent;padding:13px 15px}nav button:hover,nav button:focus,nav button[aria-current="page"]{background:#292929;color:white;border-left-color:var(--orange)}nav button:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:760px){header{position:static;width:auto;padding:20px}main{margin:0;padding:18px}nav{position:static;width:auto;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav:before{display:none}nav button{background:#222;color:white;padding:10px 12px}}
+header .brand{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+header .logo{display:block;width:74px;height:auto;flex:0 0 auto}
+header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
+</style>
+</head>
+<body>
+<header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1></div>Gestão de academia</header>
+<main><nav id="nav"></nav>
+<section>
+ <h2>Financeiro</h2>
+ <p class="ajuda">Mensalidades em atraso, cupons de desconto e despesas da academia. Os valores são recalculados pelo servidor a cada consulta.</p>
+ <div class="indicadores" id="indicadores"></div>
+ <p id="msg" role="status"></p>
+</section>
+
+<div class="abas" role="tablist">
+ <button type="button" data-aba="mensalidades" aria-pressed="true">Regularização de mensalidades</button>
+ <button type="button" data-aba="cupons" aria-pressed="false">Cupons de desconto</button>
+ <button type="button" data-aba="despesas" aria-pressed="false">Despesas</button>
+</div>
+
+<div id="mensalidades">
+ <section class="faixa">
+  <div class="faixa-texto">
+   <span class="faixa-titulo">⟳ Geração automática</span>
+   <span id="statusAutomatica">carregando…</span>
+   <button type="button" class="link" id="comoFunciona" aria-expanded="false" aria-controls="explicacaoAutomatica">Como funciona?</button>
+  </div>
+  <button type="button" id="btnGerarAgora">Gerar agora</button>
+  <p class="ajuda explicacao" id="explicacaoAutomatica" hidden>Ninguém precisa gerar mensalidade por mensalidade. Todo dia às 06:00 o sistema gera sozinho as mensalidades que vencem nos próximos 7 dias, para todas as matrículas ativas. Cada aluno vence no mesmo dia do mês em que se matriculou, e quem já tem a mensalidade é pulado: nada é cobrado em dobro. "Gerar agora" faz na hora o mesmo que a rotina faz de madrugada.</p>
+ </section>
+ <section><h3>Mensalidades vencidas</h3>
+  <p class="ajuda">Identificadas automaticamente: vencimento já passou e ainda há saldo. Da mais atrasada para a mais recente.</p>
+  <div class="tabela"><table>
+   <thead><tr><th>Aluno</th><th>Competência</th><th>Vencimento</th><th>Atraso</th><th>Original</th><th>Multa</th><th>Juros</th><th>Saldo devedor</th><th>Ações</th></tr></thead>
+   <tbody id="linhasVencidas"></tbody></table></div>
+ </section>
+ <section>
+  <div class="cabecalho"><h3>Todas as mensalidades</h3><button type="button" id="btnAvulsa">+ Mensalidade avulsa</button></div>
+  <p class="ajuda">Em Editar você troca o plano do aluno (vale a partir da próxima fatura) e, se a mensalidade estiver em aberto, o vencimento. Use "+ Mensalidade avulsa" para um aluno que entrou depois da geração automática ou para simular uma dívida.</p>
+  <div class="filtros-linha">
+   <label>Buscar por nome ou CPF<input type="search" id="filtroNome" placeholder="Nome ou CPF do aluno" autocomplete="off"></label>
+   <label>Situação<select id="filtroSituacao"><option value="">Todas</option><option value="EM_ABERTO">Em aberto</option><option value="VENCIDA">Vencida</option><option value="PARCIAL">Parcial</option><option value="QUITADA">Quitada</option></select></label>
+  </div>
+  <div class="tabela" style="margin-top:14px"><table>
+   <thead><tr><th>Aluno / plano</th><th>Competência</th><th>Vencimento</th><th>Situação</th><th>Original</th><th>Cupom</th><th>Pago</th><th>Saldo devedor</th><th>Ações</th></tr></thead>
+   <tbody id="linhasMensalidades"></tbody></table></div>
+ </section>
+</div>
+
+<div id="cupons" hidden>
+ <section><h3>Aplicar cupom a um aluno</h3>
+  <p class="ajuda">Busque o aluno pelo nome, escolha a mensalidade e o cupom. O cupom só vale para mensalidade ainda no prazo, sem pagamento e sem outro cupom, e o aluno não pode ter mensalidade vencida.</p>
+  <label style="max-width:420px">Aluno<input type="search" id="buscaAlunoCupom" placeholder="Nome ou CPF do aluno" autocomplete="off"></label>
+  <div id="resultadosBuscaCupom" class="busca" role="listbox" aria-label="Alunos encontrados"></div>
+  <div id="aplicacaoCupom" class="aplicacao" hidden></div>
+ </section>
+ <section><h3>Cadastrar cupom</h3>
+  <p class="ajuda">Código de 4 a 20 letras ou números (único), desconto de 1% a 50%, validade a partir de hoje e limite de usos.</p>
+  <form id="formCupom">
+   <label>Código<input name="codigo" required maxlength="20" placeholder="BEMVINDO10"></label>
+   <label>Desconto (%)<input name="percentual" type="number" min="1" max="50" step="1" required></label>
+   <label>Validade<input name="validade" type="date" required></label>
+   <label>Limite de usos<input name="limiteDeUsos" type="number" min="1" step="1" required value="10"></label>
+   <button>Cadastrar cupom</button>
+  </form>
+ </section>
+ <section><h3>Cupons cadastrados</h3><div class="tabela"><table>
+  <thead><tr><th>Código</th><th>Desconto</th><th>Validade</th><th>Usos</th><th>Situação</th><th>Ações</th></tr></thead>
+  <tbody id="linhasCupons"></tbody></table></div></section>
+</div>
+
+<div id="despesas" hidden>
+ <section>
+  <div class="cabecalho"><h3>Resumo do mês</h3><label class="mes-resumo">Mês<input type="month" id="mesResumo"></label></div>
+  <div class="indicadores" id="resumoMes"></div>
+ </section>
+ <section>
+  <div class="cabecalho"><h3>Despesas que se repetem</h3></div>
+  <p class="ajuda">Aluguel, salários e parcelas (valor fixo) são lançados sozinhos todo mês no dia certo. Água e luz (valor que muda) ficam aqui esperando o valor da conta. Para criar uma, marque "Repetir" ao registrar a despesa.</p>
+  <div id="repeticoes" class="repeticoes"></div>
+ </section>
+ <section>
+  <div class="cabecalho"><h3>Despesas do mês</h3>
+   <div class="acoes-cabecalho"><button type="button" id="btnNovaDespesa">+ Nova despesa</button></div>
+  </div>
+  <p class="ajuda">Valor maior que zero, data no mês atual ou no anterior (nunca futura). Manutenção exige o fornecedor. Despesas de meses anteriores ficam com a competência fechada.</p>
+  <div class="filtros-linha">
+   <label>Buscar por descrição ou fornecedor<input type="search" id="filtroDespesa" placeholder="Ex.: luz, TecFit" autocomplete="off"></label>
+   <label>Categoria<select id="filtroCategoria"><option value="">Todas</option></select></label>
+  </div>
+  <div class="tabela" style="margin-top:14px"><table>
+   <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Fornecedor</th><th>Valor</th><th>Ações</th></tr></thead>
+   <tbody id="linhasDespesas"></tbody></table></div>
+ </section>
+</div>
+</main>
+
+<dialog id="dialogo">
+ <h3 id="tituloDialogo"></h3>
+ <div id="corpoDialogo"></div>
+ <p id="erroDialogo" role="alert"></p>
+</dialog>
+
+<script>
+for(const modulo of ['Planos','Alunos','Financeiro','Aulas','Treinos','Manutenção','Avaliações']){
+ const b=document.createElement('button');
+ b.textContent=modulo;
+ if(modulo==='Financeiro')b.setAttribute('aria-current','page');
+ else if(modulo==='Avaliações')b.onclick=()=>{location.href='/avaliacoes.html'};
+ else b.onclick=()=>{location.href='/#'+encodeURIComponent(modulo)};
+ document.getElementById('nav').append(b);
+}
+const $=id=>document.getElementById(id);
+const API='/api/financeiro';
+const NOMES={EM_ABERTO:'Em aberto',VENCIDA:'Vencida',PARCIAL:'Parcial',QUITADA:'Quitada',ATIVO:'Ativo',EXPIRADO:'Expirado',ESGOTADO:'Esgotado',DESATIVADO:'Desativado'};
+let mensalidades=[],cupons=[],despesas=[];
+
+function el(tag,texto,props={}){
+ const no=document.createElement(tag);
+ if(texto!=null)no.textContent=texto;
+ return Object.assign(no,props);
+}
+function td(texto,classe){return el('td',texto,classe?{className:classe}:{})}
+function badge(situacao){const s=el('span',NOMES[situacao]||situacao);s.className='badge '+situacao;return s}
+function dataBR(iso){if(!iso)return '—';const [a,m,d]=String(iso).split('-');return d+'/'+m+'/'+a}
+function competenciaBR(c){const [a,m]=c.split('-');return m+'/'+a}
+function hojeISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function mensagem(texto,erro=false){$('msg').textContent=texto;$('msg').className=erro?'erro':''}
+function vazio(tbody,colunas,texto){tbody.replaceChildren(el('tr',null));tbody.firstChild.append(el('td',texto,{colSpan:colunas,className:'vazio'}))}
+
+async function chamar(metodo,url,corpo){
+ const r=await fetch(url,{method:metodo,headers:corpo?{'Content-Type':'application/json'}:{},body:corpo?JSON.stringify(corpo):undefined});
+ if(r.status===200&&r.headers.get('content-length')==='0')return null;
+ const dados=await r.json().catch(()=>null);
+ if(!r.ok)throw Error(dados?.erro||'Não foi possível concluir a operação.');
+ return dados;
+}
+
+/* ---------- abas ---------- */
+for(const b of document.querySelectorAll('[data-aba]')){
+ b.onclick=()=>{
+  for(const x of document.querySelectorAll('[data-aba]')){x.setAttribute('aria-pressed',String(x===b));$(x.dataset.aba).hidden=x!==b}
+  mensagem('');
+ };
+}
+
+/* ---------- indicadores ---------- */
+async function carregarIndicadores(){
+ const r=await chamar('GET',API+'/resumo');
+ const vencidas=mensalidades.filter(m=>m.situacao==='VENCIDA'||(m.situacao==='PARCIAL'&&m.diasDeAtraso>0)).length;
+ $('indicadores').replaceChildren(
+  indicador('Mensalidades vencidas',String(vencidas),vencidas?'alerta':''),
+  indicador('A receber em atraso',r.aReceberVencido,r.aReceberVencido!=='R$ 0,00'?'alerta':''),
+  indicador('Recebido no mês',r.recebido,''),
+  indicador('Resultado do mês',r.resultado,r.resultado.startsWith('-')?'alerta':'bom'));
+}
+function indicador(rotulo,valor,classe){const d=el('div',null,{className:'indicador '+classe});d.append(el('span',rotulo),el('strong',valor));return d}
+
+/* ---------- mensalidades ---------- */
+async function carregarMatriculas(){
+ matriculasAtivas=await chamar('GET',API+'/matriculas');
+}
+async function carregarMensalidades(){
+ mensalidades=await chamar('GET',API+'/mensalidades');
+ const vencidas=await chamar('GET',API+'/mensalidades/vencidas');
+ const tv=$('linhasVencidas');
+ if(!vencidas.length)vazio(tv,9,'Nenhuma mensalidade vencida. Todos os alunos estão em dia.');
+ else tv.replaceChildren(...vencidas.map(m=>{
+  const tr=el('tr');
+  tr.append(td(m.aluno),td(competenciaBR(m.competencia)),td(dataBR(m.vencimento)),td(m.diasDeAtraso+' dia(s)','num'),
+   td(m.valorOriginal,'num'),td(m.multa,'num'),td(m.juros,'num'),td(m.saldoDevedor,'num'));
+  const acoes=el('td');acoes.append(botao('Receber',()=>abrirPagamento(m)),botao('Detalhes',()=>abrirDetalhes(m)));tr.append(acoes);
+  return tr}));
+ desenharMensalidades();
+}
+function desenharMensalidades(){
+ const filtro=$('filtroSituacao').value;const nome=$('filtroNome').value.trim();
+ const lista=mensalidades.filter(m=>(!filtro||m.situacao===filtro)&&combina(nome,m.aluno,m.alunoCpf));
+ const t=$('linhasMensalidades');
+ if(!lista.length){vazio(t,9,nome||filtro?'Nenhuma mensalidade encontrada com esse filtro.':'Nenhuma mensalidade.');return}
+ const ultimaDaMatricula={};
+ for(const m of mensalidades)if(!ultimaDaMatricula[m.matriculaId]||m.competencia>ultimaDaMatricula[m.matriculaId].competencia)ultimaDaMatricula[m.matriculaId]=m;
+ t.replaceChildren(...lista.map(m=>{
+  const tr=el('tr');
+  const aluno=el('td',m.aluno);
+  aluno.append(el('span',planoDa(m),{className:'detalhe'}));
+  const efetiva=matriculasAtivas.find(x=>x.matriculaId===m.matriculaId);
+  const mudou=efetiva&&ultimaDaMatricula[m.matriculaId]===m&&planoDa(m)!==efetiva.plano;
+  if(mudou)aluno.append(el('span',`Próxima fatura: ${efetiva.plano}`,{className:'troca-plano'}));
+  const sit=el('td');sit.append(badge(m.situacao));if(m.diasDeAtraso>0&&m.situacao!=='QUITADA')sit.append(el('span',m.diasDeAtraso+' dia(s) de atraso',{className:'detalhe'}));
+  const cupom=td(m.cupom?`${m.cupom} (−${m.desconto})`:'—');
+  tr.append(aluno,td(competenciaBR(m.competencia)),td(dataBR(m.vencimento)),sit,td(m.valorOriginal,'num'),cupom,td(m.totalPago,'num'),td(m.saldoDevedor,'num'));
+  const acoes=el('td');
+  if(m.situacao!=='QUITADA')acoes.append(botao('Receber',()=>abrirPagamento(m)));
+  acoes.append(botao('Editar',()=>abrirEdicao(m)));
+  acoes.append(botao('Detalhes',()=>abrirDetalhes(m)));
+  acoes.append(botao('Histórico',()=>abrirHistorico(m.alunoId)));
+  tr.append(acoes);return tr}));
+}
+$('filtroSituacao').onchange=desenharMensalidades;
+$('filtroNome').oninput=desenharMensalidades;
+function botao(texto,acao,classe){const b=el('button',texto,{type:'button'});if(classe)b.className=classe;b.onclick=acao;return b}
+
+/* ---------- geração automática ---------- */
+function resumoLote(r){return `${r.geradas} gerada(s), ${r.jaExistiam} já existia(m), ${r.recusadas.length} recusada(s)`}
+function partesDoLote(r){
+ const ind=el('div',null,{className:'indicadores'});
+ ind.append(indicador('Geradas agora',String(r.geradas),r.geradas?'bom':''),indicador('Já tinham (puladas)',String(r.jaExistiam),''),
+  indicador('Vencem em outro dia',String(r.foraDaJanela),''),indicador('Recusadas',String(r.recusadas.length),r.recusadas.length?'alerta':''));
+ const partes=[el('p',`Vencimentos de ${dataBR(r.de)} a ${dataBR(r.ate)}.`,{className:'ajuda'}),ind];
+ if(r.mensalidades.length){
+  const t=el('table');const h=el('tr');['Aluno','Competência','Vencimento','Valor'].forEach(x=>h.append(el('th',x)));
+  const tb=el('tbody');for(const m of r.mensalidades){const tr=el('tr');tr.append(td(m.aluno),td(competenciaBR(m.competencia)),td(dataBR(m.vencimento)),td(m.saldoDevedor,'num'));tb.append(tr)}
+  t.append(el('thead'),tb);t.tHead.append(h);const d=el('div',null,{className:'tabela'});d.append(t);
+  partes.push(el('h4','Mensalidades geradas'),d);
+ }
+ if(r.recusadas.length){
+  const ul=el('ul');for(const x of r.recusadas){const li=el('li',`${x.aluno} (matrícula #${x.matriculaId}): `);li.append(el('span',x.motivo,{className:'recusa'}));ul.append(li)}
+  partes.push(el('h4','Recusadas'),ul);
+ }
+ return partes;
+}
+function quandoBR(iso){
+ const dia=iso.slice(0,10),hora=iso.slice(11,16);const hoje=hojeISO();
+ const amanha=new Date();amanha.setDate(amanha.getDate()+1);
+ const amanhaISO=amanha.getFullYear()+'-'+String(amanha.getMonth()+1).padStart(2,'0')+'-'+String(amanha.getDate()).padStart(2,'0');
+ return (dia===hoje?'hoje':dia===amanhaISO?'amanhã':dataBR(dia))+' às '+hora;
+}
+async function carregarAutomatica(){
+ const g=await chamar('GET',API+'/mensalidades/geracao-automatica');
+ if(!g.habilitada){$('statusAutomatica').textContent='desligada.';return}
+ let texto=`${g.horario} · hoje entram os vencimentos de ${dataBR(g.de).slice(0,5)} a ${dataBR(g.ate).slice(0,5)}`;
+ if(g.proximaExecucao)texto+=` · próxima: ${quandoBR(g.proximaExecucao)}`;
+ const u=g.ultimaExecucao;
+ if(u)texto+=u.erro?` · última falhou: ${u.erro}`:` · última: ${quandoBR(u.quando)}, ${u.resultado.geradas} gerada(s)`;
+ $('statusAutomatica').textContent=texto;
+}
+$('comoFunciona').onclick=()=>{const p=$('explicacaoAutomatica');p.hidden=!p.hidden;$('comoFunciona').setAttribute('aria-expanded',String(!p.hidden))};
+$('btnGerarAgora').onclick=async()=>{
+ try{
+  const r=await chamar('POST',API+'/mensalidades/proximas');
+  mensagem(`Geração de ${dataBR(r.de)} a ${dataBR(r.ate)}: ${resumoLote(r)}.`);
+  await recarregar();
+  const fechar=el('div',null,{className:'botoes'});fechar.append(botao('Fechar',()=>$('dialogo').close(),'secundario'));
+  abrirDialogo('Resultado da geração',[...partesDoLote(r),fechar]);
+ }catch(err){mensagem(err.message,true)}
+};
+
+/* ---------- busca de aluno pelo nome ---------- */
+let matriculasAtivas=[],escolhida=null;
+const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const soDigitos=t=>(t||'').replace(/\D/g,'');
+const cpfBR=c=>{const d=soDigitos(c);return d.length===11?`${d.slice(0,3)}.${d.slice(3,6)}.${d.slice(6,9)}-${d.slice(9)}`:''};
+function combina(termo,nome,cpf){
+ const t=termo.trim();if(!t)return true;
+ const dig=soDigitos(t);
+ if(dig.length>=3&&dig.length===t.replace(/[.\-\s]/g,'').length)return soDigitos(cpf).includes(dig);
+ return semAcento(nome).includes(semAcento(t));
+}
+const reais=v=>'R$ '+Number(v).toFixed(2).replace('.',',').replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+function buscaDeAluno(campo,caixa,aoEscolher,aoLimpar,marcador){
+ $(campo).oninput=()=>{
+  aoLimpar();
+  const termo=$(campo).value.trim();
+  if(!termo){$(caixa).replaceChildren();return}
+  const achados=matriculasAtivas.filter(m=>combina(termo,m.alunoNome,m.alunoCpf)).slice(0,8);
+  if(!achados.length){$(caixa).replaceChildren(el('p','Nenhum aluno com matrícula ativa encontrado por esse nome ou CPF.',{className:'vazio'}));return}
+  $(caixa).replaceChildren(...achados.map(m=>{
+   const b=el('button',m.alunoNome,{type:'button'});b.setAttribute('role','option');
+   b.append(el('span',`· ${cpfBR(m.alunoCpf)?'CPF '+cpfBR(m.alunoCpf)+' · ':''}${m.plano} · ${reais(m.valorDoPlano)} · matrícula #${m.matriculaId}`,{className:'detalhe'}));
+   const marca=marcador&&marcador(m);if(marca)b.append(marca);
+   b.onclick=()=>{$(campo).value=m.alunoNome;$(caixa).replaceChildren();aoEscolher(m)};return b}));
+ };
+}
+function abrirAvulsa(){
+ escolhida=null;
+ const form=el('form');
+ const busca=el('input',null,{type:'search',id:'buscaAlunoAvulsa',placeholder:'Nome ou CPF do aluno',autocomplete:'off'});
+ const lb=el('label','Aluno');lb.append(busca);
+ const resultados=el('div',null,{className:'busca',id:'resultadosAvulsa'});resultados.setAttribute('role','listbox');
+ const escolhido=el('p',null,{className:'escolhido',hidden:true});
+ const data=el('input',null,{name:'vencimento',type:'date',required:true});
+ const ld=el('label','Vencimento');ld.append(data);
+ const previa=el('p',null,{className:'previa'});
+ const atualizar=()=>{
+  previa.className='previa';
+  if(!escolhida||!data.value){previa.textContent='';return}
+  if(data.value<hojeISO()){previa.className='previa alerta';previa.textContent=`Vence em ${dataBR(data.value)}: já nasce vencida, com multa de 2% e juros de 1% ao mês (simulação de dívida).`}
+  else previa.textContent=`Vence em ${dataBR(data.value)}: em aberto, valor ${reais(escolhida.valorDoPlano)}.`;
+ };
+ data.oninput=atualizar;
+ const botoes=el('div',null,{className:'botoes'});
+ botoes.append(botao('Cancelar',()=>$('dialogo').close(),'secundario'),el('button','Gerar mensalidade'));
+ form.append(el('p','Para um aluno que entrou depois da geração automática, ou para simular uma dívida com vencimento no passado.',{className:'ajuda'}),lb,resultados,escolhido,ld,previa,botoes);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(!escolhida){$('erroDialogo').textContent='Busque o aluno pelo nome e clique nele na lista.';busca.focus();return}
+  try{
+   const m=await chamar('POST',API+'/mensalidades',{matriculaId:escolhida.matriculaId,competencia:data.value.slice(0,7),vencimento:data.value});
+   $('dialogo').close();
+   mensagem(`Mensalidade de ${competenciaBR(m.competencia)} gerada para ${m.aluno}: ${m.situacao==='VENCIDA'?'já vencida, saldo de '+m.saldoDevedor+' com multa e juros':'valor '+m.saldoDevedor}.`);
+   await recarregar();
+  }catch(err){$('erroDialogo').textContent=err.message}
+ };
+ abrirDialogo('Nova mensalidade avulsa',[form]);
+ buscaDeAluno('buscaAlunoAvulsa','resultadosAvulsa',m=>{
+  escolhida=m;escolhido.hidden=false;
+  escolhido.textContent=`${m.alunoNome} · plano ${m.plano} · ${reais(m.valorDoPlano)}`+(m.contratadaEm?` · vence todo dia ${Number(m.contratadaEm.slice(8,10))}`:'');
+  atualizar();
+ },()=>{escolhida=null;escolhido.hidden=true;atualizar()});
+ busca.focus();
+}
+$('btnAvulsa').onclick=abrirAvulsa;
+
+/* ---------- aplicar cupom a um aluno ---------- */
+let alunoDoCupom=null;
+const vencidasDoAluno=alunoId=>mensalidades.filter(m=>m.alunoId===alunoId&&m.diasDeAtraso>0&&m.situacao!=='QUITADA');
+function marcaPendente(m){
+ if(!vencidasDoAluno(m.alunoId).length)return null;
+ return el('span','Pendente: mensalidade vencida, não pode usar cupom',{className:'pendente'});
+}
+function motivoSemCupom(m){
+ if(m.situacao==='QUITADA')return 'quitada';
+ if(m.cupom)return `já usou o cupom ${m.cupom}`;
+ if(m.situacao==='PARCIAL')return 'já tem pagamento';
+ if(m.situacao==='VENCIDA')return 'vencida: regularize antes';
+ return null;
+}
+function desenharAplicacaoCupom(){
+ const caixa=$('aplicacaoCupom');
+ if(!alunoDoCupom){caixa.hidden=true;caixa.replaceChildren();return}
+ const a=alunoDoCupom;caixa.hidden=false;
+ const partes=[el('h4',`${a.alunoNome} · plano ${a.plano}`)];
+ const vencidas=vencidasDoAluno(a.alunoId);
+ if(vencidas.length){
+  const aviso=el('div',null,{className:'aviso-pendente'});
+  aviso.append(el('strong','Aluno pendente: não pode usar cupom.'),
+   el('span',` Tem ${vencidas.length} mensalidade(s) vencida(s): `+vencidas.map(m=>`${competenciaBR(m.competencia)} (${m.diasDeAtraso} dia(s) de atraso, ${m.saldoDevedor})`).join('; ')+'. Regularize na aba Regularização de mensalidades e depois aplique o cupom.'));
+  partes.push(aviso);caixa.replaceChildren(...partes);return;
+ }
+ const doAluno=mensalidades.filter(m=>m.alunoId===a.alunoId).sort((x,y)=>x.vencimento.localeCompare(y.vencimento));
+ if(!doAluno.length){partes.push(el('p','Este aluno ainda não tem mensalidades. Gere a mensalidade na aba Regularização e volte aqui.',{className:'vazio'}));caixa.replaceChildren(...partes);return}
+ const opcoes=el('div',null,{className:'opcoes'});
+ let primeira=true;
+ for(const m of doAluno){
+  const motivo=motivoSemCupom(m);
+  const l=el('label',null,{className:'opcao'+(motivo?' bloqueada':'')});
+  const r=el('input',null,{type:'radio',name:'mensalidadeCupom',value:String(m.id),disabled:!!motivo});
+  if(!motivo&&primeira){r.checked=true;primeira=false}
+  r.onchange=atualizarPrevia;
+  l.append(r,el('span',`${competenciaBR(m.competencia)} · vence ${dataBR(m.vencimento)} · ${m.saldoDevedor}`+(motivo?` — ${motivo}`:'')));
+  opcoes.append(l);
+ }
+ partes.push(el('span','Mensalidade',{className:'detalhe'}),opcoes);
+ const ativos=cupons.filter(c=>c.situacao==='ATIVO');
+ if(primeira){partes.push(el('p','Nenhuma mensalidade deste aluno pode receber cupom agora.',{className:'vazio'}));caixa.replaceChildren(...partes);return}
+ if(!ativos.length){partes.push(el('p','Nenhum cupom ativo. Cadastre um cupom abaixo.',{className:'vazio'}));caixa.replaceChildren(...partes);return}
+ const sel=el('select',null,{id:'cupomEscolhido'});
+ for(const c of ativos)sel.append(new Option(`${c.codigo} · ${c.percentual}% · usado ${c.usos} de ${c.limiteDeUsos} · até ${dataBR(c.validade)}`,c.codigo));
+ sel.onchange=atualizarPrevia;
+ const lc=el('label','Cupom');lc.style.maxWidth='520px';lc.append(sel);
+ const previa=el('p',null,{className:'previa',id:'previaCupom'});
+ const aplicar=botao('Aplicar cupom',aplicarCupomEscolhido);aplicar.style.alignSelf='flex-start';
+ partes.push(lc,previa,aplicar);
+ caixa.replaceChildren(...partes);
+ atualizarPrevia();
+}
+function atualizarPrevia(){
+ const marcada=document.querySelector('input[name=mensalidadeCupom]:checked');const sel=$('cupomEscolhido');
+ if(!marcada||!sel)return;
+ const m=mensalidades.find(x=>String(x.id)===marcada.value);const c=cupons.find(x=>x.codigo===sel.value);
+ const valor=Number(m.saldoDevedor.replace(/[^0-9,]/g,'').replace(',','.'));
+ const desconto=Math.round(valor*c.percentual)/100;
+ $('previaCupom').textContent=`${m.saldoDevedor} − ${reais(desconto)} de desconto = ${reais(valor-desconto)}`;
+}
+async function aplicarCupomEscolhido(){
+ const marcada=document.querySelector('input[name=mensalidadeCupom]:checked');
+ try{
+  const r=await chamar('POST',`${API}/mensalidades/${marcada.value}/cupom`,{codigo:$('cupomEscolhido').value});
+  mensagem(`Cupom ${r.cupom} aplicado na mensalidade de ${competenciaBR(r.competencia)} de ${r.aluno}: desconto de ${r.desconto}. Novo valor: ${r.saldoDevedor}.`);
+  await recarregar();
+ }catch(err){mensagem(err.message,true)}
+}
+buscaDeAluno('buscaAlunoCupom','resultadosBuscaCupom',m=>{alunoDoCupom=m;desenharAplicacaoCupom()},()=>{alunoDoCupom=null;desenharAplicacaoCupom()},marcaPendente);
+
+/* ---------- diálogo ---------- */
+function abrirDialogo(titulo,conteudo,largo=false){
+ $('dialogo').classList.toggle('largo',largo);
+ $('tituloDialogo').textContent=titulo;$('corpoDialogo').replaceChildren(...conteudo);$('erroDialogo').textContent='';$('dialogo').showModal();
+}
+function linhaConta(rotulo,valor,total){return [el('span',rotulo,{className:total?'total':''}),el('span',valor,{className:total?'total':''})]}
+function conta(m){
+ const c=el('div',null,{className:'conta'});
+ c.append(...linhaConta('Valor original',m.valorOriginal));
+ if(m.cupom)c.append(...linhaConta('Desconto do cupom '+m.cupom,'− '+m.desconto));
+ if(m.diasDeAtraso>0)c.append(...linhaConta('Multa (2%)',m.multa),...linhaConta('Juros (1% ao mês · '+m.diasDeAtraso+' dia(s))',m.juros));
+ if(m.totalPago!=='R$ 0,00')c.append(...linhaConta('Já pago','− '+m.totalPago));
+ c.append(...linhaConta('Saldo devedor hoje',m.saldoDevedor,true));
+ return c;
+}
+function abrirPagamento(m){
+ const form=el('form');
+ const valor=el('input',null,{name:'valor',required:true,inputMode:'decimal',value:m.saldoDevedor.replace('R$','').trim()});
+ const data=el('input',null,{name:'data',type:'date',required:true,value:hojeISO(),max:hojeISO()});
+ const lv=el('label','Valor recebido (parcial ou integral)');lv.append(valor);
+ const ld=el('label','Data do pagamento');ld.append(data);
+ const botoes=el('div',null,{className:'botoes'});
+ botoes.append(botao('Cancelar',()=>$('dialogo').close(),'secundario'),el('button','Registrar pagamento'));
+ form.append(el('p',`${m.aluno} · competência ${competenciaBR(m.competencia)} · vencimento ${dataBR(m.vencimento)}`,{className:'ajuda'}),conta(m),lv,ld,
+  el('p','O pagamento abate primeiro a multa e os juros, depois o valor principal.',{className:'ajuda'}),botoes);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  try{
+   const r=await chamar('POST',`${API}/mensalidades/${m.id}/pagamentos`,{valor:valor.value,data:data.value});
+   $('dialogo').close();
+   mensagem(r.situacao==='QUITADA'?`Mensalidade quitada. ${r.aluno} está regularizado nesta competência.`:`Pagamento parcial registrado. Saldo restante: ${r.saldoDevedor}.`);
+   await recarregar();
+  }catch(err){$('erroDialogo').textContent=err.message}
+ };
+ abrirDialogo('Receber mensalidade',[form]);
+}
+let planos=[];
+/** Plano com que a mensalidade foi gerada; nas antigas, sem o nome guardado, deduz pelo valor. */
+function planoDa(m){
+ if(m.plano)return m.plano;
+ const valor=Number(m.valorOriginal.replace(/[^0-9,]/g,'').replace(',','.'));
+ return planos.find(p=>Number(p.valor)===valor)?.nome||'—';
+}
+async function carregarPlanos(){planos=await chamar('GET',API+'/planos')}
+function abrirEdicao(m){
+ const form=el('form');
+ const matricula=matriculasAtivas.find(x=>x.matriculaId===m.matriculaId);
+ const partes=[el('p',`${m.aluno}${cpfBR(m.alunoCpf)?' · CPF '+cpfBR(m.alunoCpf):''} · competência ${competenciaBR(m.competencia)} · ${NOMES[m.situacao]||m.situacao}`,{className:'ajuda'})];
+ // plano
+ let sel=null;
+ partes.push(el('h4','Plano a partir da próxima fatura'));
+ if(matricula){
+  sel=el('select',null,{name:'plano'});
+  for(const p of planos)sel.append(new Option(`${p.nome} · ${reais(p.valor)}`,p.planoId));
+  sel.value=String(matricula.planoId);
+  const lp=el('label',`Plano cobrado hoje: ${matricula.plano} (${reais(matricula.valorDoPlano)})`);lp.append(sel);
+  const nota=el('p',null,{className:'aviso'});
+  const atualizar=()=>{
+   const p=planos.find(x=>String(x.planoId)===sel.value);
+   nota.textContent=String(p.planoId)===String(matricula.planoId)
+    ?'Sem troca de plano.'
+    :`A partir da próxima fatura: ${p.nome} (${reais(p.valor)}). A mensalidade de ${competenciaBR(m.competencia)} e as já geradas continuam como estão.`;
+  };
+  sel.onchange=atualizar;atualizar();
+  partes.push(lp,nota);
+ }else partes.push(el('p','A matrícula deste aluno não está ativa, então não troca de plano.',{className:'aviso'}));
+ // vencimento
+ let data=null;
+ partes.push(el('h4','Vencimento desta mensalidade'));
+ if(m.podeAlterar){
+  const [ano,mes]=m.competencia.split('-').map(Number);
+  const ultimo=new Date(ano,mes,0).getDate();
+  const inicio=hojeISO()>`${m.competencia}-01`?hojeISO():`${m.competencia}-01`;
+  data=el('input',null,{name:'vencimento',type:'date',required:true,value:m.vencimento,min:inicio,max:`${m.competencia}-${String(ultimo).padStart(2,'0')}`});
+  const ld=el('label','Vencimento (dentro de '+competenciaBR(m.competencia)+', a partir de hoje)');ld.append(data);
+  partes.push(ld);
+ }else{
+  const motivo=m.situacao==='QUITADA'?'a mensalidade já está quitada':m.situacao==='PARCIAL'?'já tem pagamento':'está vencida (mudar a data apagaria a multa e os juros)';
+  partes.push(el('p',`Vence em ${dataBR(m.vencimento)}. Não dá para mudar: ${motivo}.`,{className:'aviso'}));
+ }
+ const botoes=el('div',null,{className:'botoes'});
+ botoes.append(botao('Cancelar',()=>$('dialogo').close(),'secundario'),el('button','Salvar alterações'));
+ partes.push(botoes);form.append(...partes);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const trocaPlano=sel&&String(sel.value)!==String(matricula.planoId);
+  const trocaData=data&&data.value!==m.vencimento;
+  if(!trocaPlano&&!trocaData){$('erroDialogo').textContent='Nada foi alterado.';return}
+  try{
+   const feitos=[];
+   if(trocaPlano){const p=await chamar('POST',`${API}/matriculas/${m.matriculaId}/plano`,{planoId:Number(sel.value)});feitos.push(`plano ${p.nome} a partir da próxima fatura`)}
+   if(trocaData){const r=await chamar('PUT',`${API}/mensalidades/${m.id}`,{vencimento:data.value});feitos.push(`vencimento de ${competenciaBR(r.competencia)} em ${dataBR(r.vencimento)}`)}
+   $('dialogo').close();
+   mensagem(`${m.aluno}: ${feitos.join('; ')}. Veja em Histórico.`);
+   await carregarMatriculas();await recarregar();
+  }catch(err){$('erroDialogo').textContent=err.message}
+ };
+ abrirDialogo('Editar',[form]);
+}
+async function abrirHistorico(alunoId){
+ try{
+  const h=await chamar('GET',`${API}/alunos/${alunoId}/historico`);
+  const partes=[el('p',`${h.aluno}${cpfBR(h.cpf)?' · CPF '+cpfBR(h.cpf):''}`,{className:'ajuda'})];
+  const ind=el('div',null,{className:'indicadores'});
+  for(const p of h.planos)ind.append(indicador('Plano das próximas faturas',`${p.plano} · ${p.valor}`,''));
+  ind.append(indicador('Mensalidades',String(h.mensalidades.length),''),indicador('Total pago',h.totalPago,'bom'));
+  partes.push(ind);
+  const bt=el('div',null,{className:'historico-bloco'});bt.append(el('h4','Trocas de plano'));
+  if(h.trocas.length){
+   const ul=el('ul',null,{className:'linha-tempo'});
+   for(const t of h.trocas)ul.append(el('li',`${dataBR(t.data)}: ${t.de} → ${t.para} (${t.valorNovo}), a partir da próxima fatura`));
+   bt.append(ul);
+  }else bt.append(el('p','Nenhuma troca de plano.',{className:'vazio'}));
+  partes.push(bt);
+  const bm=el('div',null,{className:'historico-bloco'});bm.append(el('h4','Mensalidades e pagamentos'));
+  if(h.mensalidades.length){
+   const tab=el('table',null,{className:'historico-tabela'});const head=el('tr');
+   ['Competência','Plano','Vencimento','Situação','Valor','Pago','Saldo'].forEach(x=>head.append(el('th',x)));
+   const tb=el('tbody');
+   for(const m of h.mensalidades){
+    const tr=el('tr');const sit=el('td');sit.append(badge(m.situacao));
+    tr.append(td(competenciaBR(m.competencia)),td(planoDa(m)),td(dataBR(m.vencimento)),sit,td(m.valorOriginal+(m.cupom?` (−${m.desconto} ${m.cupom})`:''),'num'),td(m.totalPago,'num'),td(m.saldoDevedor,'num'));
+    tb.append(tr);
+    for(const p of m.pagamentos){
+     const pr=el('tr');pr.append(el('td',`Pagamento em ${dataBR(p.data)}: ${p.valor} (encargos ${p.abatidoDeEncargos}, principal ${p.abatidoDoPrincipal}, saldo após ${p.saldoApos})`,{className:'sub',colSpan:7}));
+     tb.append(pr);
+    }
+   }
+   tab.append(el('thead'),tb);tab.tHead.append(head);const d=el('div',null,{className:'tabela'});d.append(tab);bm.append(d);
+  }else bm.append(el('p','Nenhuma mensalidade.',{className:'vazio'}));
+  partes.push(bm);
+  const fechar=el('div',null,{className:'botoes'});fechar.append(botao('Fechar',()=>$('dialogo').close(),'secundario'));
+  partes.push(fechar);
+  abrirDialogo('Histórico do aluno',partes,true);
+ }catch(err){mensagem(err.message,true)}
+}
+function abrirDetalhes(m){
+ const partes=[el('p',`${m.aluno} · competência ${competenciaBR(m.competencia)} · vencimento ${dataBR(m.vencimento)}`,{className:'ajuda'}),conta(m)];
+ if(m.pagamentos.length){
+  const tabela=el('table');const head=el('tr');['Data','Valor','Encargos','Principal','Saldo após'].forEach(h=>head.append(el('th',h)));
+  const tb=el('tbody');
+  for(const p of m.pagamentos){const tr=el('tr');tr.append(td(dataBR(p.data)),td(p.valor,'num'),td(p.abatidoDeEncargos,'num'),td(p.abatidoDoPrincipal,'num'),td(p.saldoApos,'num'));tb.append(tr)}
+  tabela.append(el('thead'),tb);tabela.tHead.append(head);
+  partes.push(el('h3','Pagamentos'),tabela);
+ }else partes.push(el('p','Nenhum pagamento registrado.',{className:'vazio'}));
+ if(m.quitadaEm)partes.push(el('p','Quitada em '+dataBR(m.quitadaEm)+'.',{className:'ajuda'}));
+ const fechar=el('div',null,{className:'botoes'});fechar.append(botao('Fechar',()=>$('dialogo').close(),'secundario'));
+ partes.push(fechar);
+ abrirDialogo('Detalhes da mensalidade',partes);
+}
+
+/* ---------- cupons ---------- */
+async function carregarCupons(){
+ cupons=await chamar('GET',API+'/cupons');
+ const t=$('linhasCupons');
+ if(!cupons.length){vazio(t,6,'Nenhum cupom cadastrado.');return}
+ t.replaceChildren(...cupons.map(c=>{
+  const tr=el('tr');const sit=el('td');sit.append(badge(c.situacao));
+  tr.append(td(c.codigo),td(c.percentual+'%','num'),td(dataBR(c.validade)),td(c.usos+' de '+c.limiteDeUsos,'num'),sit);
+  const acoes=el('td');
+  if(c.situacao!=='DESATIVADO')acoes.append(botao('Editar',()=>abrirEdicaoCupom(c)));
+  if(c.usos===0)acoes.append(botao('Excluir',()=>confirmar('Excluir cupom',`Excluir o cupom ${c.codigo}? Ele nunca foi usado, então não há histórico a perder.`,'Excluir',async()=>{
+   await chamar('DELETE',`${API}/cupons/${c.id}`);mensagem(`Cupom ${c.codigo} excluído.`);await recarregar();
+  }),'perigo'));
+  if(c.situacao!=='DESATIVADO')acoes.append(botao('Desativar',async()=>{
+   try{await chamar('POST',`${API}/cupons/${c.id}/desativacao`);mensagem(`Cupom ${c.codigo} desativado.`);await recarregar()}catch(err){mensagem(err.message,true)}
+  },'perigo'));
+  tr.append(acoes);return tr}));
+}
+$('formCupom').onsubmit=async e=>{
+ e.preventDefault();
+ const f=Object.fromEntries(new FormData(e.target));
+ try{
+  const c=await chamar('POST',API+'/cupons',{codigo:f.codigo,percentual:Number(f.percentual),validade:f.validade,limiteDeUsos:Number(f.limiteDeUsos)});
+  mensagem(`Cupom ${c.codigo} cadastrado: ${c.percentual}% até ${dataBR(c.validade)}.`);e.target.reset();await carregarCupons();
+ }catch(err){mensagem(err.message,true)}
+};
+
+function confirmar(titulo,texto,rotulo,acao){
+ const botoes=el('div',null,{className:'botoes'});
+ const ok=botao(rotulo,async()=>{try{await acao();$('dialogo').close()}catch(err){$('erroDialogo').textContent=err.message}},'perigo');
+ botoes.append(botao('Cancelar',()=>$('dialogo').close(),'secundario'),ok);
+ abrirDialogo(titulo,[el('p',texto),botoes]);
+}
+function abrirEdicaoCupom(c){
+ const form=el('form');
+ const perc=el('input',null,{name:'percentual',type:'number',min:1,max:50,step:1,required:true,value:c.percentual,disabled:c.usos>0});
+ const val=el('input',null,{name:'validade',type:'date',required:true,value:c.validade,min:hojeISO()});
+ const lim=el('input',null,{name:'limite',type:'number',min:Math.max(1,c.usos),step:1,required:true,value:c.limiteDeUsos});
+ const lp=el('label','Desconto (%)');lp.append(perc);
+ const lv=el('label','Validade');lv.append(val);
+ const ll=el('label',`Limite de usos (já usado ${c.usos} vez(es))`);ll.append(lim);
+ const partes=[el('p',`Cupom ${c.codigo} · o código não muda.`,{className:'ajuda'}),lp,lv,ll];
+ if(c.usos>0)partes.push(el('p','O desconto não muda porque o cupom já foi usado: mudar agora deixaria alunos com descontos diferentes pelo mesmo cupom.',{className:'aviso'}));
+ const botoes=el('div',null,{className:'botoes'});
+ botoes.append(botao('Cancelar',()=>$('dialogo').close(),'secundario'),el('button','Salvar alterações'));
+ partes.push(botoes);form.append(...partes);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  try{
+   const r=await chamar('PUT',`${API}/cupons/${c.id}`,{percentual:Number(perc.value),validade:val.value,limiteDeUsos:Number(lim.value)});
+   $('dialogo').close();mensagem(`Cupom ${r.codigo} alterado: ${r.percentual}% até ${dataBR(r.validade)}, limite de ${r.limiteDeUsos} uso(s).`);await recarregar();
+  }catch(err){$('erroDialogo').textContent=err.message}
+ };
+ abrirDialogo('Editar cupom',[form]);
+}
+
+/* ---------- despesas ---------- */
+let categorias={};
+async function carregarCategorias(){
+ categorias=await chamar('GET',API+'/categorias');
+ $('filtroCategoria').replaceChildren(new Option('Todas',''),...Object.entries(categorias).map(([k,v])=>new Option(v,k)));
+}
+async function carregarDespesas(){
+ const mes=$('mesResumo').value;
+ despesas=await chamar('GET',API+'/despesas?mes='+encodeURIComponent(mes));
+ const r=await chamar('GET',API+'/resumo?mes='+encodeURIComponent(mes));
+ const caixas=[indicador('Recebido no mês',r.recebido,''),indicador('Despesas do mês',r.despesas,''),indicador('Resultado',r.resultado,r.resultado.startsWith('-')?'alerta':'bom')];
+ for(const [cat,valor] of Object.entries(r.porCategoria))caixas.push(indicador(cat,valor,''));
+ $('resumoMes').replaceChildren(...caixas);
+ desenharDespesas();
+ await carregarRepeticoes();
+}
+function desenharDespesas(){
+ const termo=semAcento($('filtroDespesa').value.trim());const cat=$('filtroCategoria').value;
+ const lista=despesas.filter(d=>(!cat||d.categoria===cat)&&(!termo||semAcento(d.descricao+' '+(d.fornecedor||'')).includes(termo)));
+ const t=$('linhasDespesas');
+ if(!lista.length){vazio(t,6,despesas.length?'Nenhuma despesa com esse filtro.':'Nenhuma despesa neste mês.');return}
+ t.replaceChildren(...lista.map(d=>{
+  const desc=td(d.descricao);if(d.repeticao)desc.append(el('span',d.repeticao,{className:'detalhe'}));
+  const tr=el('tr');tr.append(td(dataBR(d.data)),desc,td(d.categoriaNome),td(d.fornecedor||'—'),td(d.valor,'num'));
+  const acoes=el('td');
+  if(d.podeAlterar){
+   acoes.append(botao('Editar',()=>abrirDespesa(d)),botao('Excluir',()=>confirmar('Excluir despesa',`Excluir "${d.descricao}" (${d.valor}, ${dataBR(d.data)})?`,'Excluir',async()=>{
+    await chamar('DELETE',`${API}/despesas/${d.id}`);mensagem('Despesa excluída.');await recarregar();
+   }),'perigo'));
+  }else acoes.append(el('span','Competência fechada',{className:'detalhe'}));
+  tr.append(acoes);return tr}));
+}
+$('filtroDespesa').oninput=desenharDespesas;
+$('filtroCategoria').onchange=desenharDespesas;
+async function carregarRepeticoes(){
+ const lista=await chamar('GET',API+'/despesas/repeticoes');
+ const caixa=$('repeticoes');
+ if(!lista.length){caixa.replaceChildren(el('p','Nenhuma despesa se repete neste mês. Marque "Repetir" ao registrar uma despesa.',{className:'vazio'}));return}
+ caixa.replaceChildren(...lista.map(r=>{
+  const linha=el('div',null,{className:'repeticao'});
+  const info=el('div',null,{className:'info'});
+  info.append(el('strong',r.descricao),el('span',`${r.categoriaNome} · ${r.repeticao} · dia ${dataBR(r.vencimento).slice(0,2)} · ${r.valorVariavel?'valor muda todo mês'+(r.ultimoValor?' (último: '+r.ultimoValor+')':''):'valor fixo '+r.valor}${r.fornecedor?' · '+r.fornecedor:''}`,{className:'detalhe'}));
+  const acao=el('div',null,{className:'acao'});
+  if(r.lancada){
+   acao.append(el('span',`Lançada em ${dataBR(r.lancadaEm)} · ${r.valorLancado}`,{className:'chip ok'}));
+  }else if(r.valorVariavel){
+   acao.append(el('span',`A lançar · vence ${dataBR(r.vencimento)}`,{className:'chip pendente'}));
+   const v=el('input',null,{inputMode:'decimal',placeholder:'Valor da conta'});v.setAttribute('aria-label','Valor da conta de '+r.descricao);
+   acao.append(v,botao('Lançar',async()=>{
+    try{const d=await chamar('POST',`${API}/despesas/repeticoes/${r.id}/lancamento`,{valor:v.value});mensagem(`${d.descricao} lançada: ${d.valor}.`);await recarregar()}catch(err){mensagem(err.message,true)}
+   }));
+  }else{
+   const diaChegou=r.vencimento<=hojeISO();
+   acao.append(el('span',diaChegou?`Dia ${dataBR(r.vencimento).slice(0,5)} chegou · lança na rotina das 06:00`:`Lança sozinha em ${dataBR(r.vencimento)}`,{className:'chip pendente'}),botao('Lançar agora',async()=>{
+    try{const d=await chamar('POST',`${API}/despesas/repeticoes/${r.id}/lancamento`,{});mensagem(`${d.descricao} lançada: ${d.valor}.`);await recarregar()}catch(err){mensagem(err.message,true)}
+   }));
+  }
+  acao.append(botao('Encerrar',()=>confirmar('Encerrar repetição',`Parar de repetir "${r.descricao}"? O que já foi lançado continua.`,'Encerrar',async()=>{
+   await chamar('POST',`${API}/despesas/repeticoes/${r.id}/encerramento`);mensagem(`"${r.descricao}" não se repete mais.`);await recarregar();
+  }),'perigo'));
+  linha.append(info,acao);return linha}));
+}
+function abrirDespesa(d){
+ const form=el('form');
+ const campo=(rotulo,input)=>{const l=el('label',rotulo);l.append(input);return l};
+ const desc=el('input',null,{name:'descricao',required:true,maxLength:120,placeholder:'Conta de luz',value:d?.descricao||''});
+ const valor=el('input',null,{name:'valor',required:true,inputMode:'decimal',placeholder:'450,00',value:d?d.valor.replace('R$','').trim():''});
+ const cat=el('select',null,{name:'categoria',required:true});
+ cat.append(new Option('Selecione…',''),...Object.entries(categorias).map(([k,v])=>new Option(v,k)));
+ if(d)cat.value=d.categoria;
+ const data=el('input',null,{name:'data',type:'date',required:true,value:d?.data||hojeISO(),max:hojeISO()});
+ const forn=el('input',null,{name:'fornecedor',maxLength:120,value:d?.fornecedor||''});
+ const lf=campo('Fornecedor',forn);
+ const ajustar=()=>{forn.required=cat.value==='MANUTENCAO';forn.placeholder=forn.required?'Obrigatório em manutenção':'Opcional'};
+ cat.onchange=ajustar;ajustar();
+ const botoes=el('div',null,{className:'botoes'});
+ botoes.append(botao('Cancelar',()=>$('dialogo').close(),'secundario'),el('button',d?'Salvar alterações':'Registrar despesa'));
+ const partes=[campo('Descrição',desc),campo('Valor (R$)',valor),campo('Categoria',cat),campo('Data',data),lf];
+ let rep=null,meses=null,tipoValor=null;
+ if(!d){
+  rep=el('select',null,{name:'repetir'});
+  rep.append(new Option('Não repete','NAO'),new Option('Todo mês','MENSAL'),new Option('Por um número de meses (parcelas)','PARCELAS'));
+  meses=el('input',null,{name:'meses',type:'number',min:2,max:60,step:1,placeholder:'Ex.: 10'});
+  tipoValor=el('select',null,{name:'valorVariavel'});
+  tipoValor.append(new Option('Valor fixo: lança sozinho todo mês','false'),new Option('Valor muda todo mês: eu informo quando a conta chegar','true'));
+  const lm=campo('Quantos meses',meses),lt=campo('Valor nos próximos meses',tipoValor);
+  const grupo=el('div',null,{className:'grupo-repetir'});grupo.append(campo('Repetir',rep),lm,lt);
+  const ajustarRep=()=>{lm.hidden=rep.value!=='PARCELAS';meses.required=rep.value==='PARCELAS';lt.hidden=rep.value==='NAO'};
+  rep.onchange=ajustarRep;ajustarRep();
+  partes.push(grupo);
+ }
+ form.append(...partes,botoes);
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const f=Object.fromEntries(new FormData(form));
+  if(!d){f.meses=f.meses?Number(f.meses):null;f.valorVariavel=f.valorVariavel==='true'}
+  try{
+   const r=await chamar(d?'PUT':'POST',API+'/despesas'+(d?'/'+d.id:''),f);
+   $('dialogo').close();mensagem(`${d?'Despesa alterada':'Despesa registrada'}: ${r.descricao}, ${r.valor}${r.repeticao?' · '+r.repeticao.toLowerCase():''}.`);await recarregar();
+  }catch(err){$('erroDialogo').textContent=err.message}
+ };
+ abrirDialogo(d?'Editar despesa':'Nova despesa',[form]);
+ desc.focus();
+}
+$('btnNovaDespesa').onclick=()=>abrirDespesa(null);
+$('mesResumo').onchange=()=>carregarDespesas().catch(err=>mensagem(err.message,true));
+
+async function recarregar(){
+ await carregarMensalidades();await Promise.all([carregarCupons(),carregarDespesas()]);await carregarIndicadores();desenharAplicacaoCupom();
+}
+$('mesResumo').value=hojeISO().slice(0,7);
+Promise.all([carregarMatriculas(),carregarCategorias(),carregarAutomatica(),carregarPlanos()]).then(recarregar).catch(err=>mensagem(err.message,true));
+</script>
+</body>
+</html>

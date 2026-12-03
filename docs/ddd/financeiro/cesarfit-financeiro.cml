@@ -1,0 +1,125 @@
+ContextMap CesarFitFinanceiro {
+	type = SYSTEM_LANDSCAPE
+	state = TO_BE
+
+	contains FinanceiroContext
+	contains MatriculasContext
+
+	FinanceiroContext [D,ACL]<-[U,OHS] MatriculasContext
+}
+
+Domain AcademiaDomain {
+	domainVisionStatement = "Gestão operacional de uma academia: matrículas, treinos, avaliações e finanças."
+
+	Subdomain GestaoFinanceira {
+		type = SUPPORTING_DOMAIN
+		domainVisionStatement = "Mensalidades em atraso, descontos e despesas da academia."
+	}
+	Subdomain Matriculas {
+		type = SUPPORTING_DOMAIN
+	}
+}
+
+BoundedContext FinanceiroContext implements GestaoFinanceira {
+	responsibilities = "Gerar mensalidades, calcular encargos, receber pagamentos, aplicar cupons e registrar despesas"
+	implementationTechnology = "Java, Spring Boot, JPA"
+
+	Aggregate MensalidadeAggregate {
+		Entity Mensalidade {
+			aggregateRoot
+			Long id
+			Long alunoId
+			Long matriculaId
+			String competencia
+			- Dinheiro valorOriginal
+			Date vencimento
+			String cupom
+			- Dinheiro desconto
+			- Dinheiro principalAberto
+			- Dinheiro encargosPendentes
+			- Dinheiro multaCobrada
+			- Dinheiro jurosCobrados
+			Date quitadaEm
+			- List<PagamentoMensalidade> pagamentos
+			- SituacaoMensalidade situacao
+
+			Repository MensalidadeRepository {
+				@Mensalidade salvar(@Mensalidade mensalidade);
+				@Mensalidade porId(Long id);
+				List<@Mensalidade> doAluno(Long alunoId);
+				boolean existe(Long matriculaId, String competencia);
+			}
+		}
+		ValueObject PagamentoMensalidade {
+			Date data
+			- Dinheiro valor
+			- Dinheiro abatidoDeEncargos
+			- Dinheiro abatidoDoPrincipal
+			- Dinheiro saldoApos
+		}
+		ValueObject PrevisaoDeSaldo {
+			Long diasDeAtraso
+			- Dinheiro principal
+			- Dinheiro multa
+			- Dinheiro juros
+			- Dinheiro total
+		}
+		ValueObject Dinheiro {
+			BigDecimal valor
+		}
+		enum SituacaoMensalidade {
+			EM_ABERTO, VENCIDA, PARCIAL, QUITADA
+		}
+		Service PoliticaDeEncargos {
+			@Dinheiro multa(@Dinheiro principal);
+			@Dinheiro juros(@Dinheiro principal, Long dias);
+		}
+	}
+
+	Aggregate CupomAggregate {
+		Entity Cupom {
+			aggregateRoot
+			Long id
+			String codigo
+			int percentual
+			Date validade
+			int limiteDeUsos
+			int usos
+			boolean ativo
+			- SituacaoCupom situacao
+
+			Repository CupomRepository {
+				@Cupom salvar(@Cupom cupom);
+				@Cupom porCodigo(String codigo);
+			}
+		}
+		enum SituacaoCupom {
+			ATIVO, EXPIRADO, ESGOTADO, DESATIVADO
+		}
+	}
+
+	Aggregate DespesaAggregate {
+		Entity Despesa {
+			aggregateRoot
+			Long id
+			String descricao
+			- Dinheiro valor
+			- CategoriaDespesa categoria
+			Date data
+			String fornecedor
+
+			Repository DespesaRepository {
+				@Despesa salvar(@Despesa despesa);
+				List<@Despesa> todas();
+				void excluir(Long id);
+			}
+		}
+		enum CategoriaDespesa {
+			ALUGUEL, ENERGIA, AGUA, PESSOAL, MANUTENCAO, MARKETING, OUTROS
+		}
+	}
+}
+
+BoundedContext MatriculasContext implements Matriculas {
+	responsibilities = "Alunos, planos e matrículas (modelo genérico existente)"
+}

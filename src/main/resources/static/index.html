@@ -575,6 +575,9 @@ render=function(){
  aposRenderTreino();
  animarTroca();
 };
+// O Financeiro tem tela própria (financeiro.html).
+for(const botao of $('nav').children)if(botao.textContent==='Financeiro')botao.onclick=()=>{location.href='/financeiro.html'};
+if(decodeURIComponent(location.hash.slice(1))==='Financeiro')location.replace('/financeiro.html');
 const moduloInicial=decodeURIComponent(location.hash.slice(1));
 if(Object.hasOwn(modules,moduloInicial))choose(moduloInicial);
 else render();
