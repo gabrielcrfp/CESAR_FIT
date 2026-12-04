@@ -282,8 +282,6 @@ import org.springframework.transaction.annotation.Transactional;
  case "divida": {obter(ref,"aluno");if(v<=0)throw new IllegalArgumentException("Valor positivo obrigatório");return criar(t,n,v*1.02,ref,"PENDENTE","Multa de 2% aplicada");}
  case "negociacao": {Registro d=obter(ref,"divida");if(d.estado.equals("QUITADA")||v<=0||v>20||acao==null||acao.isBlank())throw new IllegalArgumentException("Desconto entre 0 e 20% e justificativa obrigatórios");if(repo.findByTipoOrderByIdAsc(t).stream().anyMatch(x->Objects.equals(x.referencia,ref)))throw new IllegalArgumentException("Dívida já negociada");double anterior=d.valor;d.valor=Math.round(anterior*(1-v/100)*100)/100.0;repo.save(d);return criar(t,n,anterior-d.valor,ref,"REGISTRADO",acao+" | Saldo: "+d.valor);}
  case "pagamento": {Registro d=obter(ref,"divida");if(v<=0||v>d.valor||d.estado.equals("QUITADA"))throw new IllegalArgumentException("Pagamento inválido");d.valor=Math.round((d.valor-v)*100)/100.0;d.estado=d.valor==0?"QUITADA":"PARCIAL";repo.save(d);return criar(t,n,v,ref,"REGISTRADO","Saldo: "+d.valor);}
- case "ordem": {Registro d=obter(ref,"defeito");Registro e=obter(d.referencia,"equipamento");if(e.estado.equals("BLOQUEADO"))throw new IllegalArgumentException("Equipamento já bloqueado");e.estado="BLOQUEADO";repo.save(e);return criar(t,n,v,ref,"ABERTA",acao);}
- case "concluir": {Registro o=obter(ref,"ordem");Registro d=obter(o.referencia,"defeito");Registro e=obter(d.referencia,"equipamento");if(!o.estado.equals("ABERTA"))throw new IllegalArgumentException("Ordem já concluída");o.estado="CONCLUIDA";e.estado="DISPONIVEL";repo.save(e);return repo.save(o);}
  default: throw new IllegalArgumentException("Operação desconhecida"); }
  }
 }
