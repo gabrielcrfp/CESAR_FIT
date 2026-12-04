@@ -23,6 +23,8 @@ Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front
 src/main/java/br/cesarfit/
 ├── Api.java, Operacoes.java, Registro.java …   # módulos gerais (modelo genérico "Registro")
 ├── PlanosIniciais.java                          # carga inicial e ajustes de dados
+├── aulas/                                       # módulo Aulas coletivas em camadas (DDD)
+│   └── domain/  application/  infrastructure/  web/  config/
 ├── avaliacao/                                   # módulo Avaliação em camadas (DDD)
 │   └── domain/  application/  infrastructure/  web/  config/
 └── treino/                                      # módulo Treino em camadas (DDD)
@@ -30,8 +32,9 @@ src/main/java/br/cesarfit/
 src/main/resources/static/
 ├── index.html                                   # tela principal (todos os módulos)
 ├── treino.js, treino.css                        # tela do módulo Treinos
+├── aulas.js, aulas.css                          # tela do módulo Aulas (grade de aulas)
 └── avaliacoes.html                              # tela de Avaliações e Metas
-docs/ddd/                                        # documentação DDD (Avaliação e Treino)
+docs/ddd/                                        # documentação DDD (Avaliação, Treino e Aulas)
 ```
 
 ## Funcionalidades
@@ -47,10 +50,10 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | **Financeiro** | Cupons | Baixa |
 | | Despesas | Baixa |
 | | Mensalidade atrasada: multa de 2%, negociação de até 20%, pagamento parcial e quitação | Média |
-| **Aulas** | Modalidades | Baixa |
-| | Salas | Baixa |
-| | Criar aula | Baixa |
-| | Reservas: capacidade, duplicidade, fila de espera e promoção ao cancelar | Média |
+| **Aulas** | Modalidades (nome único, duração) | Baixa |
+| | Salas (nome único, capacidade) | Baixa |
+| | Agendamento de aulas: instrutor ativo que atende a modalidade, choques de instrutor e de sala, vagas até a capacidade da sala, editar e cancelar | Média |
+| | Reservas (justificativa abaixo) | Alta |
 | **Treinos** | Cadastro de exercícios (nome único, grupo muscular, nível, equipamento) | Baixa |
 | | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
 | | Ficha de treino (justificativa abaixo) | Alta |
@@ -62,7 +65,7 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | | Defeitos | Baixa |
 | | Ordem de manutenção: bloqueia o equipamento e o libera ao concluir | Média |
 
-Total: **21 funcionalidades** (14 baixas, 5 médias e 2 altas).
+Total: **21 funcionalidades** (13 baixas, 5 médias e 3 altas).
 
 ### Treinos: funcionalidades e justificativa de complexidade
 
@@ -160,6 +163,89 @@ Cadastrar, editar, ver e excluir um exercício. Tem nome único (a comparação 
 #### 4. Cadastro de instrutores: **Baixa**
 Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/UF` e não pode se repetir. Todo instrutor novo começa **ativo**, e a situação só muda na edição. A exclusão é bloqueada se ele tiver fichas, e nesse caso o sistema orienta a marcar como inativo. É baixa porque só valida campos e um vínculo, sem mudar o estado de outras entidades.
 
+### Aulas: funcionalidades e justificativa de complexidade
+
+O módulo tem **4 funcionalidades**: 1 alta, 1 média e 2 baixas. Os cenários de cada regra estão em [agendamento.feature](src/test/resources/features/aulas/agendamento.feature) e [reservas.feature](src/test/resources/features/aulas/reservas.feature).
+
+#### 1. Reservas: **Alta**
+Reservar vaga, entrar na fila de espera, cancelar a reserva e acompanhar a ocupação de cada aula na grade.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Aula {
+        <<raiz do agregado>>
+        nome
+        data
+        periodo : PeriodoAula
+        capacidade
+        estado : ABERTA | CANCELADA
+    }
+    class Reserva {
+        <<entidade>>
+        alunoId
+        estado : CONFIRMADA | FILA | CANCELADA
+        criadaEm
+        motivoCancelamento
+    }
+    class PeriodoAula {
+        <<objeto de valor>>
+        inicio
+        fim
+        sobrepoe()
+    }
+    class Modalidade {
+        nome
+        duracaoMinutos
+    }
+    class Sala {
+        nome
+        capacidade
+    }
+    class Instrutor {
+        <<contexto Treino>>
+        especialidade
+        ativo
+    }
+    class Aluno {
+        <<contexto Matrículas>>
+        ativo
+        matriculaVigente
+        planoIncluiAulas
+    }
+    Aula "1" *-- "N" Reserva : reservas
+    Aula *-- PeriodoAula
+    Aula "N" --> "1" Modalidade : modalidadeId
+    Aula "N" --> "1" Sala : salaId
+    Aula "N" --> "1" Instrutor : instrutorId
+    Reserva "N" --> "1" Aluno : alunoId
+```
+
+As relações são **por id**. `Aula`, `Reserva`, `PeriodoAula`, `Modalidade` e `Sala` são do domínio de Aulas (`aulas/domain`). **Aluno** (com matrícula e plano) vem do contexto de Matrículas e **Instrutor** vem do contexto de Treino, os dois por camadas anticorrupção.
+
+**Por que é alta:**
+1. **Estado e ciclo de vida.**
+   - A reserva nasce `CONFIRMADA` ou `FILA`, conforme as vagas livres.
+   - Cancelar uma vaga confirmada **promove automaticamente** o primeiro da fila, ou seja, altera **outra reserva do mesmo agregado**. Aumentar as vagas da aula também chama a fila.
+   - Cancelar a aula cancela todas as reservas ativas, com o motivo registrado.
+2. **Regras de tempo.** As reservas encerram quando a aula começa. Uma vaga confirmada só pode ser cancelada até **30 minutos antes**; quem está na fila pode sair até o início. A hora vem de uma porta `Relogio`, que os testes controlam.
+3. **Regras cruzando entidades e contextos.**
+   - **Aluno (Matrículas):** precisa estar **ativo**, ter **matrícula vigente** e o **plano** precisa incluir aulas coletivas (Completo e Premium; o Essencial não).
+   - **Instrutor (Treino):** se for inativado, a aula para de aceitar reservas.
+   - **Outras aulas:** o aluno não pode ter reserva ativa em **duas aulas que se sobrepõem** no mesmo dia (serviço de domínio `GradeDeAulas`).
+4. **Fila de espera ordenada.** A fila segue a ordem de chegada, mostra a posição de cada aluno e não permite reserva duplicada (nem confirmada nem na fila).
+
+#### 2. Agendamento de aulas: **Média**
+Agendar, editar e cancelar aulas. O instrutor precisa estar ativo e ter a modalidade entre as especialidades (sem diferenciar maiúsculas e acentos). O mesmo instrutor e a mesma sala não podem ter duas aulas que se sobrepõem no mesmo dia. As vagas não passam da capacidade da sala nem ficam abaixo das reservas confirmadas, e a aula precisa ser no futuro, com duração de 15 minutos a 4 horas. É média porque valida várias entidades, mas só altera a própria aula (o efeito sobre as reservas é da funcionalidade 1).
+
+#### 3. Modalidades: **Baixa**
+Cadastrar, editar e excluir. Nome único e duração opcional de 15 a 240 minutos, que sugere o término ao agendar. A exclusão é bloqueada se houver aula da modalidade.
+
+#### 4. Salas: **Baixa**
+Cadastrar, editar e excluir. Nome único e capacidade de 1 a 200. A capacidade não pode ficar abaixo das vagas de aulas futuras já agendadas, e a exclusão é bloqueada se houver aula na sala.
+
 ## Roteiro de demonstração
 
 1. **Alunos:** cadastre um aluno (com nível de treino) e matricule-o em um plano.
@@ -167,7 +253,11 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
    - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
    - Na aba **Exercícios**, cadastre exercícios.
    - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver**, **Renovar** e o botão **Ficha** do aluno.
-3. **Aulas:** crie uma aula com capacidade 1, reserve para dois alunos, cancele a primeira reserva e confira a promoção da fila.
+3. **Aulas:**
+   - Cadastre uma modalidade e uma sala. Em **Treinos > Instrutores**, garanta que o instrutor tem a modalidade nas especialidades.
+   - Em **Agendar aula**, crie uma aula com 1 vaga. Tente outra aula no mesmo horário e na mesma sala para ver o choque.
+   - Pelo cartão da aula, reserve para dois alunos de plano Completo: o segundo vai para a fila. Cancele a primeira reserva e confira a promoção da fila.
+   - Tente reservar com um aluno do plano Essencial para ver a recusa.
 4. **Financeiro:** abra uma mensalidade atrasada, negocie e faça pagamentos parciais até quitar.
 5. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
 6. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
@@ -185,6 +275,20 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
   - camadas anticorrupção para Matrículas e Manutenção.
 - **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`. Leitura e escrita passam pelos casos de uso, e a tela não recalcula regras de negócio.
 
+## Módulo Aulas (DDD)
+
+- **Documentação:** [docs/ddd/aulas.md](docs/ddd/aulas.md) traz a linguagem ubíqua, o modelo, o mapa de contexto, as camadas e as decisões.
+- **Domínio (Java puro):**
+  - agregado `Aula`, com as reservas;
+  - entidades `Modalidade` e `Sala`;
+  - objeto de valor `PeriodoAula` e serviço de domínio `GradeDeAulas` (choques de horário e especialidade do instrutor).
+- **Casos de uso:** `ConsultarAulas` (leitura), `AgendarAula`, `CancelarAula`, `ReservarVaga`, `CancelarReserva`, `SalvarModalidade`, `ExcluirModalidade`, `SalvarSala` e `ExcluirSala`.
+- **Portas e adaptadores:**
+  - os repositórios gravam na tabela `registro`, no formato que já existia, por isso não houve migração de dados;
+  - camadas anticorrupção para Matrículas (aluno, matrícula e plano) e Treino (instrutores);
+  - relógio como porta, para os testes controlarem a hora.
+- **REST:** `GET/POST/PUT/DELETE` em `/api/aulas/modalidades` e `/api/aulas/salas`; `GET/POST/PUT` em `/api/aulas/aulas`, mais `POST /api/aulas/aulas/{id}/cancelamento`; `GET/POST` em `/api/aulas/reservas`, mais `POST /api/aulas/reservas/{id}/cancelamento`.
+
 ## Módulo Avaliação (DDD)
 
 - **Documentação:** em [docs/ddd](docs/ddd) estão o glossário, o mapa de histórias, os contextos e o modelo CML.
@@ -194,8 +298,11 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 
 ## Testes
 
-37 testes no total. `mvn test` roda todos:
+`mvn test` roda todos:
 
+- **Aulas:**
+  - [AulaTest](src/test/java/br/cesarfit/aulas/domain/AulaTest.java) e [GradeDeAulasTest](src/test/java/br/cesarfit/aulas/domain/GradeDeAulasTest.java): 22 testes das regras do agregado, da fila e dos choques de horário, sem Spring.
+  - Cucumber: 29 cenários de agendamento e reservas ([features](src/test/resources/features/aulas)), com os adaptadores reais e um relógio fixo.
 - **Treino:**
   - [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java): regras do agregado e dos objetos de valor, sem Spring.
   - [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java): casos de uso com o banco.
@@ -204,11 +311,12 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 ## O que falta / limitações conhecidas
 
 - **Autenticação e perfis:** não há login. Por isso o aluno não consegue ver a própria ficha ou as metas, e o mapa de histórias marca essas histórias como fora desta versão.
-- **Arquitetura:** só os módulos Avaliação e Treino estão em camadas DDD. Matrículas, Financeiro, Aulas e Manutenção usam um modelo genérico (`Registro`, com campos chave-valor) e uma única classe de serviço (`Operacoes`).
+- **Arquitetura:** só os módulos Avaliação, Treino e Aulas estão em camadas DDD. Matrículas, Financeiro e Manutenção usam um modelo genérico (`Registro`, com campos chave-valor) e uma única classe de serviço (`Operacoes`).
 - **Persistência do Treino:** o domínio é independente do banco, mas os adaptadores ainda gravam na tabela genérica `registro`. Tabelas próprias exigiriam mudar só a camada `infrastructure`.
-- **Testes:** Matrículas, Financeiro, Aulas e Manutenção não têm testes automatizados.
-- **Documentação DDD:** cobre os módulos Avaliação e Treino. Não há protótipo formal de telas.
+- **Testes:** Matrículas, Financeiro e Manutenção não têm testes automatizados.
+- **Documentação DDD:** cobre os módulos Avaliação, Treino e Aulas. Não há protótipo formal de telas.
 - **Cupons:** são cadastrados, mas não são aplicados em nenhum pagamento.
 - **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.
 - **Registro de cargas:** não há histórico de cargas por exercício ao longo do tempo. O antigo "registrar execução" foi removido por não fazer sentido no fluxo atual.
 - **Dados antigos:** exercícios com nome repetido cadastrados antes da regra de nome único continuam no banco, e fichas antigas não têm vigência nem objetivo até serem editadas.
+- **Aulas antigas:** aulas criadas antes do módulo Aulas em camadas não têm data, horário, sala nem instrutor. Elas continuam no histórico, mas só aceitam reservas depois de editadas.

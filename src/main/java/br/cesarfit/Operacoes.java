@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Service public class Operacoes {
  final Repositorio repo; final ObjectProvider<VinculosDeAluno> vinculos;
  public Operacoes(Repositorio r,ObjectProvider<VinculosDeAluno> v){repo=r;vinculos=v;}
- static final Set<String> SIMPLES=Set.of("aluno","plano","cupom","despesa","modalidade","sala","equipamento","defeito");
+ static final Set<String> SIMPLES=Set.of("aluno","plano","cupom","despesa","equipamento","defeito");
  Registro obter(Long id,String tipo){if(id==null)throw new IllegalArgumentException("Informe a referência");return repo.findById(id).filter(r->tipo.equals(r.tipo)).orElseThrow(()->new IllegalArgumentException("Referência inválida: "+tipo));}
  Registro criar(String t,String n,double v,Long ref,String e,String d){return repo.save(new Registro(t,n,v,ref,e,d));}
  static String campo(Map<String,String> c,String k){return Objects.toString(c.get(k),"").trim();}
@@ -41,7 +41,7 @@ import org.springframework.transaction.annotation.Transactional;
   validar(t,n,v,c,null);
   if(t.equals("plano"))c.remove("permiteConvidados");
   Registro r=executar(t,n,v,ref,acao,c);
-  if(!Set.of("cancelar","concluir","cancelarMatricula").contains(t)){
+  if(!Set.of("concluir","cancelarMatricula").contains(t)){
    c.forEach(r.campos::putIfAbsent);
    if(t.equals("aluno"))r.estado=campo(c,"situacao");
    if(t.equals("equipamento"))r.estado="DISPONIVEL";
@@ -282,9 +282,6 @@ import org.springframework.transaction.annotation.Transactional;
  case "divida": {obter(ref,"aluno");if(v<=0)throw new IllegalArgumentException("Valor positivo obrigatório");return criar(t,n,v*1.02,ref,"PENDENTE","Multa de 2% aplicada");}
  case "negociacao": {Registro d=obter(ref,"divida");if(d.estado.equals("QUITADA")||v<=0||v>20||acao==null||acao.isBlank())throw new IllegalArgumentException("Desconto entre 0 e 20% e justificativa obrigatórios");if(repo.findByTipoOrderByIdAsc(t).stream().anyMatch(x->Objects.equals(x.referencia,ref)))throw new IllegalArgumentException("Dívida já negociada");double anterior=d.valor;d.valor=Math.round(anterior*(1-v/100)*100)/100.0;repo.save(d);return criar(t,n,anterior-d.valor,ref,"REGISTRADO",acao+" | Saldo: "+d.valor);}
  case "pagamento": {Registro d=obter(ref,"divida");if(v<=0||v>d.valor||d.estado.equals("QUITADA"))throw new IllegalArgumentException("Pagamento inválido");d.valor=Math.round((d.valor-v)*100)/100.0;d.estado=d.valor==0?"QUITADA":"PARCIAL";repo.save(d);return criar(t,n,v,ref,"REGISTRADO","Saldo: "+d.valor);}
- case "aula": {obter(ref,"modalidade");if(v<1||v!=Math.floor(v))throw new IllegalArgumentException("Capacidade inteira positiva");return criar(t,n,v,ref,"ABERTA",acao);}
- case "reserva": {Registro aula=obter(ref,"aula");Registro aluno=obter(Long.valueOf(acao),"aluno");LocalDate hoje=LocalDate.now(); boolean ativo=!"INATIVO".equals(aluno.estado)&&repo.findByTipoOrderByIdAsc("matricula").stream().anyMatch(m->Objects.equals(m.referencia,aluno.id)&&matriculaVigente(m,hoje));if(!ativo)throw new IllegalArgumentException("Aluno sem matrícula ativa");var rs=repo.findByTipoOrderByIdAsc(t);if(rs.stream().anyMatch(r->Objects.equals(r.referencia,ref)&&Objects.equals(r.detalhe,String.valueOf(aluno.id))&&!r.estado.equals("CANCELADA")))throw new IllegalArgumentException("Reserva duplicada");long ocupadas=rs.stream().filter(r->Objects.equals(r.referencia,ref)&&r.estado.equals("CONFIRMADA")).count();return criar(t,aluno.nome,0,ref,ocupadas<aula.valor?"CONFIRMADA":"FILA",String.valueOf(aluno.id));}
- case "cancelar": {Registro r=obter(ref,"reserva");if(r.estado.equals("CANCELADA"))throw new IllegalArgumentException("Reserva já cancelada");boolean vaga=r.estado.equals("CONFIRMADA");r.estado="CANCELADA";repo.save(r);if(vaga)repo.findByTipoOrderByIdAsc("reserva").stream().filter(x->Objects.equals(x.referencia,r.referencia)&&x.estado.equals("FILA")).findFirst().ifPresent(x->{x.estado="CONFIRMADA";repo.save(x);});return r;}
  case "ordem": {Registro d=obter(ref,"defeito");Registro e=obter(d.referencia,"equipamento");if(e.estado.equals("BLOQUEADO"))throw new IllegalArgumentException("Equipamento já bloqueado");e.estado="BLOQUEADO";repo.save(e);return criar(t,n,v,ref,"ABERTA",acao);}
  case "concluir": {Registro o=obter(ref,"ordem");Registro d=obter(o.referencia,"defeito");Registro e=obter(d.referencia,"equipamento");if(!o.estado.equals("ABERTA"))throw new IllegalArgumentException("Ordem já concluída");o.estado="CONCLUIDA";e.estado="DISPONIVEL";repo.save(e);return repo.save(o);}
  default: throw new IllegalArgumentException("Operação desconhecida"); }
