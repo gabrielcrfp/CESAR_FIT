@@ -1,0 +1,48 @@
+BoundedContext Manutencao {
+  Aggregate Equipamentos {
+    Entity Equipamento {
+      aggregateRoot
+      - Patrimonio patrimonio
+      String nome
+      String local
+      - SituacaoEquipamento situacao
+      def void bloquear();
+      def void liberar();
+    }
+    ValueObject Patrimonio { String valor }
+    enum SituacaoEquipamento { DISPONIVEL, BLOQUEADO }
+  }
+  Aggregate Defeitos {
+    Entity Defeito {
+      aggregateRoot
+      - Equipamento equipamento
+      String descricao
+      - Gravidade gravidade
+      - SituacaoDefeito situacao
+    }
+    enum Gravidade { BAIXA, MEDIA, ALTA }
+    enum SituacaoDefeito { REGISTRADO, EM_ORDEM, RESOLVIDO }
+  }
+  Aggregate Ordens {
+    Entity OrdemDeManutencao {
+      aggregateRoot
+      - Defeito defeito
+      String responsavel
+      - Prioridade prioridade
+      - EstadoOrdem estado
+      List<String> historico
+      def void iniciar();
+      def void registrarIntervencao(String descricao);
+      def void concluir();
+    }
+    enum Prioridade { BAIXA, MEDIA, ALTA }
+    enum EstadoOrdem { ABERTA, EM_ANDAMENTO, CONCLUIDA }
+  }
+}
+
+BoundedContext Treino
+
+ContextMap CesarFitManutencao {
+  contains Manutencao, Treino
+  Manutencao [U] -> [D,ACL] Treino
+}

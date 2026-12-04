@@ -58,9 +58,9 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | **Avaliação** | Registrar e consultar avaliações | Baixa |
 | | Feedback do avaliador | Baixa |
 | | Metas e progresso: cálculo, estado ativa/atingida, alerta de regressão, eventos | Alta |
-| **Manutenção** | Equipamentos | Baixa |
-| | Defeitos | Baixa |
-| | Ordem de manutenção: bloqueia o equipamento e o libera ao concluir | Média |
+| **Manutenção** | Cadastro de equipamentos (patrimônio único) | Baixa |
+| | Registro de defeitos (gravidade) | Baixa |
+| | Ordem de manutenção: prioridade, responsável, estados, histórico, bloqueia e libera o equipamento | Média |
 
 Total: **21 funcionalidades** (14 baixas, 5 médias e 2 altas).
 
@@ -191,6 +191,25 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 - **Camadas:** `domain` (Java puro), `application` (casos de uso), `infrastructure` (JPA, eventos, ACL e migração), `web` (REST) e `config`.
 - **Padrões de projeto:** Strategy, Template Method, Observer, Decorator e Iterator.
 - **REST:** `POST /api/avaliacoes`, `GET /api/alunos/{id}/avaliacoes`, `POST /api/avaliacoes/{id}/feedbacks`, `POST /api/metas`, `GET /api/alunos/{id}/metas` e `POST /api/metas/{id}/progressos`.
+
+## Módulo Manutenção (DDD)
+
+Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain`, `application`, `infrastructure`, `web`). Os dados ficam na tabela `registro` (como o Treino), então não há migração e o Treino continua vendo o equipamento bloqueado.
+
+**Funcionalidades e complexidade**
+1. **Cadastro de equipamentos — Baixa:** cadastrar, editar e excluir; patrimônio único; não exclui se tiver defeito ou exercício ligado.
+2. **Registro de defeitos — Baixa:** descrição e gravidade em um equipamento existente.
+3. **Ordens de manutenção — Média:** abre a ordem a partir do defeito com responsável e prioridade; **bloqueia o equipamento**; estados *Aberta → Em andamento → Concluída*; registra intervenções no histórico; ao concluir **libera o equipamento e resolve o defeito**. Muda o estado de outras entidades, por isso é média.
+
+**Padrões de projeto (4):**
+- **State:** `EstadoOrdem` decide as transições permitidas.
+- **Strategy:** `RegraDePrioridade` / `PrioridadePorGravidade`.
+- **Observer:** `OuvinteDaOrdem` / `BloqueioDoEquipamento` reage à abertura e à conclusão.
+- **Template Method:** `AcaoNaOrdem` (carregar → aplicar → salvar → avisar) com `Iniciar`, `RegistrarIntervencao` e `Concluir`.
+
+**REST:** `/api/manutencao/equipamentos`, `/defeitos`, `/ordens`, `/ordens/{id}/iniciar`, `/ordens/{id}/intervencoes`, `/ordens/{id}/concluir`.
+
+**Docs e testes:** [docs/ddd/manutencao](docs/ddd/manutencao) (glossário, mapa de histórias, CML); `OrdemDeManutencaoTest` e cenários Cucumber em `features/manutencao`.
 
 ## Testes
 
