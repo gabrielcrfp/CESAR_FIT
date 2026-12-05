@@ -2,8 +2,6 @@ package br.cesarfit.treino.infrastructure.acl;
 
 import br.cesarfit.Repositorio;
 import br.cesarfit.treino.application.AlunosDoTreino;
-import br.cesarfit.treino.domain.Nivel;
-import java.util.Objects;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
@@ -18,8 +16,6 @@ public class MatriculasDoTreinoAcl implements AlunosDoTreino {
 
     @Override
     public Optional<Aluno> porId(Long id) {
-        return repositorio.findById(id).filter(r -> "aluno".equals(r.tipo)).map(r -> new Aluno(r.id,
-                Nivel.de(Objects.toString(r.campos.get("nivelTreino"), "")).orElse(Nivel.INICIANTE),
-                !"INATIVO".equals(r.estado)));
+        return repositorio.findById(id).filter(r -> "aluno".equals(r.tipo)).map(r -> new Aluno(r.id, !"INATIVO".equals(r.estado)));
     }
 }

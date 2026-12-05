@@ -37,15 +37,14 @@ class TreinoIntegracaoTest {
     @BeforeEach
     void preparar() {
         Registro aluno = new Registro("aluno", "Alex", 0, null, "ATIVO", "");
-        aluno.campos.put("nivelTreino", "Iniciante");
         alunoId = repositorio.save(aluno).id;
         instrutor = salvarInstrutor.executar(null, new InstrutorComando("Carla", "123456-g/pe", "Musculação", null, ""));
-        supino = salvarExercicio.executar(null, new ExercicioComando("Supino reto", "Peitoral", "Iniciante", null, "Pegada média"));
+        supino = salvarExercicio.executar(null, new ExercicioComando("Supino reto", "Peitoral", null, "Pegada média"));
     }
 
     FichaComando comando(String titulo) {
         return new FichaComando(alunoId, titulo, instrutor.id(), "Hipertrofia", null, LocalDate.now(), "8", null,
-                List.of(new FichaComando.Item(supino.id(), "A", "3", "10-12", "60", "20", "")), null);
+                List.of(new FichaComando.Item(supino.id(), "A", "3", "10-12", "60", "20", "")));
     }
 
     @Test
@@ -69,12 +68,12 @@ class TreinoIntegracaoTest {
     @Test
     void exercicioENomeUnicoEExclusaoBloqueadaQuandoEmUso() {
         assertThatThrownBy(() -> salvarExercicio.executar(null,
-                new ExercicioComando(" supino RETO ", "Peitoral", "Iniciante", null, null)))
+                new ExercicioComando(" supino RETO ", "Peitoral", null, null)))
                 .hasMessageContaining("Já existe um exercício");
         assertThat(salvarExercicio.executar(supino.id(),
-                new ExercicioComando("Supino reto", "Peitoral", "Iniciante", null, "Cotovelos a 45°")).detalhes()).isEqualTo("Cotovelos a 45°");
+                new ExercicioComando("Supino reto", "Peitoral", null, "Cotovelos a 45°")).detalhes()).isEqualTo("Cotovelos a 45°");
         assertThatThrownBy(() -> salvarExercicio.executar(null,
-                new ExercicioComando("Leg press", "Quadríceps", "Iniciante", 999_999L, null)))
+                new ExercicioComando("Leg press", "Quadríceps", 999_999L, null)))
                 .hasMessageContaining("Equipamento inválido");
 
         criarFicha.executar(comando("Treino"));
@@ -82,21 +81,20 @@ class TreinoIntegracaoTest {
     }
 
     @Test
-    void consultaCalculaVencidaNivelEManutencao() {
+    void consultaCalculaVencidaEManutencao() {
         Registro equipamento = new Registro("equipamento", "Leg press", 0, null, "BLOQUEADO", "");
         Long equipamentoId = repositorio.save(equipamento).id;
         Exercicio legPress = salvarExercicio.executar(null,
-                new ExercicioComando("Leg press", "Quadríceps", "Avançado", equipamentoId, null));
+                new ExercicioComando("Leg press", "Quadríceps", equipamentoId, null));
         LocalDate passado = LocalDate.now().minusWeeks(10);
         Ficha antiga = Ficha.reconstituir(null, alunoId, "Antiga", instrutor.id(), Objetivo.FORCA, null,
                 new Vigencia(passado, Duracao.QUATRO_SEMANAS, passado.plusWeeks(4)),
                 List.of(new ItemPrescrito(legPress.id(), Divisao.A, 3, Repeticoes.de("10"), 60, null, null)),
-                "Acompanhado", EstadoFicha.VIGENTE);
+                EstadoFicha.VIGENTE);
         fichas.salvar(antiga);
 
         var consultada = consultar.fichas().stream().filter(f -> f.ficha().id().equals(antiga.id())).findFirst().orElseThrow();
         assertThat(consultada.vencida()).isTrue();
-        assertThat(consultada.exerciciosAcimaDoNivel()).containsExactly(legPress.id());
         assertThat(consultar.exercicios()).filteredOn(e -> e.exercicio().id().equals(legPress.id()))
                 .singleElement().extracting(ConsultarTreino.ExercicioConsultado::equipamentoEmManutencao).isEqualTo(true);
     }

@@ -42,8 +42,8 @@ public class TreinoConfig {
 
     @Bean
     public ConsultarTreino consultarTreino(FichaRepository f, ExercicioRepository e, InstrutorRepository i,
-            AlunosDoTreino a, EquipamentosDoTreino eq) {
-        return new ConsultarTreino(f, e, i, a, eq);
+            EquipamentosDoTreino eq) {
+        return new ConsultarTreino(f, e, i, eq);
     }
 
     @Bean

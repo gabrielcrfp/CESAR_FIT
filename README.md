@@ -41,7 +41,7 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | Módulo | Funcionalidade | Nível |
 |---|---|---|
 | **Matrículas** | Cadastro de planos | Baixa |
-| | Cadastro de alunos (CPF validado e único, nível de treino) | Baixa |
+| | Cadastro de alunos (CPF validado e único) | Baixa |
 | | Matrícula: contratar, renovar emendando a vigência, cancelar | Média |
 | | Convidados do plano Premium (até 5 visitas por mês) | Média |
 | **Financeiro** | Cupons | Baixa |
@@ -51,7 +51,7 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | | Salas | Baixa |
 | | Criar aula | Baixa |
 | | Reservas: capacidade, duplicidade, fila de espera e promoção ao cancelar | Média |
-| **Treinos** | Cadastro de exercícios (nome único, grupo muscular, nível, equipamento) | Baixa |
+| **Treinos** | Cadastro de exercícios (nome único, grupo muscular, equipamento) | Baixa |
 | | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
 | | Ficha de treino (justificativa abaixo) | Alta |
 | | Renovar ficha a partir de outra | Baixa |
@@ -89,7 +89,6 @@ classDiagram
         objetivo : Objetivo
         vigencia : Vigencia
         estado : VIGENTE | SUBSTITUIDA
-        justificativaNivel
     }
     class ItemPrescrito {
         <<objeto de valor>>
@@ -103,7 +102,6 @@ classDiagram
     class Exercicio {
         nome
         grupo : GrupoMuscular
-        nivel : Nivel
         equipamentoId
     }
     class Instrutor {
@@ -113,7 +111,6 @@ classDiagram
     }
     class Aluno {
         <<contexto Matrículas>>
-        nivel
         ativo
     }
     class Equipamento {
@@ -130,9 +127,9 @@ classDiagram
 As relações são **por id**: a ficha guarda `alunoId` e `instrutorId`, o item guarda `exercicioId` e o exercício guarda `equipamentoId`. `Ficha`, `ItemPrescrito`, `Exercicio` e `Instrutor` são classes do domínio do Treino (`treino/domain`). **Aluno** e **Equipamento** pertencem a outros contextos e são acessados pelas portas `AlunosDoTreino` e `EquipamentosDoTreino`.
 
 - **`Ficha`** é a raiz do agregado. Contém os **itens prescritos** e os objetos de valor **`Vigencia`**, **`Repeticoes`**, **`Divisao`** e **`Objetivo`**.
-- **Aluno:** vem do contexto de Matrículas, por uma camada anticorrupção. A ficha precisa do **nível** e da **situação** dele.
+- **Aluno:** vem do contexto de Matrículas, por uma camada anticorrupção. A ficha precisa da **situação** dele (ativo/inativo).
 - **Instrutor:** precisa estar **ativo** para receber uma ficha nova.
-- **Exercício:** traz o **nível** e o **equipamento**. O equipamento vem do contexto de Manutenção, que informa se está em manutenção.
+- **Exercício:** traz o **grupo muscular** e o **equipamento**. O equipamento vem do contexto de Manutenção, que informa se está em manutenção.
 
 **Por que é alta:**
 1. **Estado e ciclo de vida.**
@@ -142,7 +139,6 @@ As relações são **por id**: a ficha guarda `alunoId` e `instrutorId`, o item 
    - Uma ficha substituída não pode ser editada, e a vigente não pode ser excluída.
 2. **Vigência com regras próprias.** A duração pode ser de 4, 6, 8 ou 12 semanas, numa data escolhida (no máximo 180 dias) ou sem prazo. A validade é calculada pelo domínio e não pode estar no passado.
 3. **Regras cruzando entidades.**
-   - **Nível:** o exercício precisa ser compatível com o nível do **aluno**. Se estiver acima, é obrigatória uma **justificativa**.
    - **Instrutor:** precisa estar **ativo**. Na edição, pode continuar o atual mesmo que tenha ficado inativo.
    - **Aluno:** se estiver **inativo**, não recebe ficha.
    - **Equipamento:** se estiver em **manutenção**, a ficha mostra um aviso (integração com outro contexto).
@@ -155,14 +151,14 @@ As relações são **por id**: a ficha guarda `alunoId` e `instrutorId`, o item 
 Cria a próxima ficha copiando uma existente: exercícios, divisões, parâmetros, objetivo e duração. A vigência é recalculada a partir de hoje. É baixa porque não tem regra própria: só preenche o formulário e reutiliza o caso de uso `CriarFicha`, com todas as regras da funcionalidade 1.
 
 #### 3. Cadastro de exercícios: **Baixa**
-Cadastrar, editar, ver e excluir um exercício. Tem nome único (a comparação ignora maiúsculas e acentos), grupo muscular de uma lista fixa, nível, equipamento opcional e detalhes. A única regra de vínculo é que a exclusão fica bloqueada se o exercício estiver em alguma ficha. É baixa porque não altera nenhuma outra entidade.
+Cadastrar, editar, ver e excluir um exercício. Tem nome único (a comparação ignora maiúsculas e acentos), grupo muscular de uma lista fixa, equipamento opcional e detalhes. A única regra de vínculo é que a exclusão fica bloqueada se o exercício estiver em alguma ficha. É baixa porque não altera nenhuma outra entidade.
 
 #### 4. Cadastro de instrutores: **Baixa**
 Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/UF` e não pode se repetir. Todo instrutor novo começa **ativo**, e a situação só muda na edição. A exclusão é bloqueada se ele tiver fichas, e nesse caso o sistema orienta a marcar como inativo. É baixa porque só valida campos e um vínculo, sem mudar o estado de outras entidades.
 
 ## Roteiro de demonstração
 
-1. **Alunos:** cadastre um aluno (com nível de treino) e matricule-o em um plano.
+1. **Alunos:** cadastre um aluno e matricule-o em um plano.
 2. **Treinos:**
    - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
    - Na aba **Exercícios**, cadastre exercícios.

@@ -79,7 +79,6 @@ public class RegistroFichaRepository implements FichaRepository {
             Campos.definir(c, "obs_" + id, item.observacao());
         }
         Campos.definir(c, "exercicioIds", String.join(",", ids));
-        Campos.definir(c, "justificativaNivel", ficha.justificativaNivel());
         ficha.identificar(repositorio.save(r).id);
         return ficha;
     }
@@ -108,7 +107,6 @@ public class RegistroFichaRepository implements FichaRepository {
         return Ficha.reconstituir(r.id, r.referencia, r.nome, Campos.id(c, "instrutorId"),
                 Objetivo.de(Campos.texto(c, "objetivo")).orElse(null),
                 Campos.nuloSeVazio(Campos.texto(c, "observacoes")), vigencia(c), itens,
-                Campos.nuloSeVazio(Campos.texto(c, "justificativaNivel")),
                 "SUBSTITUIDA".equals(r.estado) ? EstadoFicha.SUBSTITUIDA : EstadoFicha.VIGENTE);
     }
 

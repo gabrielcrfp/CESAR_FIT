@@ -22,10 +22,10 @@ public class SalvarExercicio {
             }
             Exercicio exercicio;
             if (id == null) {
-                exercicio = Exercicio.cadastrar(c.nome(), c.grupoMuscular(), c.nivel(), c.equipamentoId(), c.detalhes());
+                exercicio = Exercicio.cadastrar(c.nome(), c.grupoMuscular(), c.equipamentoId(), c.detalhes());
             } else {
                 exercicio = exercicios.porId(id).orElseThrow(() -> new RegraDeTreinoViolada("Exercício não encontrado"));
-                exercicio.alterar(c.nome(), c.grupoMuscular(), c.nivel(), c.equipamentoId(), c.detalhes());
+                exercicio.alterar(c.nome(), c.grupoMuscular(), c.equipamentoId(), c.detalhes());
             }
             boolean repetido = exercicios.todos().stream()
                     .anyMatch(outro -> !outro.id().equals(id) && outro.temMesmoNomeQue(exercicio));

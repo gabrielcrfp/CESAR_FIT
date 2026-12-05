@@ -15,7 +15,6 @@ import org.springframework.transaction.annotation.Transactional;
  Registro obter(Long id,String tipo){if(id==null)throw new IllegalArgumentException("Informe a referência");return repo.findById(id).filter(r->tipo.equals(r.tipo)).orElseThrow(()->new IllegalArgumentException("Referência inválida: "+tipo));}
  Registro criar(String t,String n,double v,Long ref,String e,String d){return repo.save(new Registro(t,n,v,ref,e,d));}
  static String campo(Map<String,String> c,String k){return Objects.toString(c.get(k),"").trim();}
- private static boolean nivelValido(String nivel){return br.cesarfit.treino.domain.Nivel.de(nivel).isPresent();}
  static String normalizarCpf(String informado) {
   if (!informado.matches("[0-9]{3}[.]?[0-9]{3}[.]?[0-9]{3}-?[0-9]{2}")) {
    throw new IllegalArgumentException("Informe o CPF com 11 dígitos ou no formato 000.000.000-00");
@@ -31,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
   if(t.equals("aluno")){
    String cpf=normalizarCpf(campo(c,"cpf"));c.put("cpf",cpf);validarContatoENascimento(c);
    if(repo.findByTipoOrderByIdAsc(t).stream().anyMatch(x->!Objects.equals(x.id,id)&&cpf.equals(x.campos.get("cpf"))))throw new IllegalArgumentException("CPF já cadastrado");
-   if(!campo(c,"nivelTreino").isBlank()&&!nivelValido(campo(c,"nivelTreino")))throw new IllegalArgumentException("Selecione um nível de treino válido");
   }
   if(t.equals("plano"))validarPlano(v,campo(c,"duracao"));
   if(t.equals("cupom")&&(v<=0||v>100))throw new IllegalArgumentException("Desconto entre 0 e 100");

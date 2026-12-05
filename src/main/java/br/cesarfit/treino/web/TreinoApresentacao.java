@@ -18,7 +18,6 @@ final class TreinoApresentacao {
         Exercicio e = consulta.exercicio();
         Map<String, String> c = new LinkedHashMap<>();
         definir(c, "musculo", e.grupo() == null ? null : e.grupo().rotulo());
-        definir(c, "nivel", e.nivel() == null ? null : e.nivel().rotulo());
         definir(c, "equipamentoId", e.equipamentoId());
         if (consulta.equipamentoEmManutencao()) c.put("emManutencao", "true");
         return new Item(e.id(), "exercicio", e.nome(), "REGISTRADO", null, e.detalhes() == null ? "" : e.detalhes(), c);
@@ -56,10 +55,8 @@ final class TreinoApresentacao {
             definir(c, "carga_" + id, item.carga() == null ? null
                     : item.carga() == Math.floor(item.carga()) ? String.valueOf(item.carga().longValue()) : String.valueOf(item.carga()));
             definir(c, "obs_" + id, item.observacao());
-            if (consulta.exerciciosAcimaDoNivel().contains(id)) c.put("acimaNivel_" + id, "true");
         }
         c.put("exercicioIds", String.join(",", ids));
-        definir(c, "justificativaNivel", f.justificativaNivel());
         String estado = consulta.vencida() ? "VENCIDA" : f.estado().name();
         return new Item(f.id(), "ficha", f.titulo(), estado, f.alunoId(), f.resumo(), c);
     }

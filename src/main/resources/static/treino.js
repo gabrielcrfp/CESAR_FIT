@@ -4,7 +4,6 @@
 const TREINO={
  grupos:['Peitoral','Costas','Ombros','Bíceps','Tríceps','Antebraço','Abdômen','Quadríceps','Posteriores de coxa','Glúteos','Panturrilha','Corpo inteiro','Cardio'],
  objetivos:['Hipertrofia','Emagrecimento','Condicionamento','Força','Resistência muscular','Saúde e mobilidade'],
- niveis:['Iniciante','Intermediário','Avançado'],
  divisoes:['A','B','C','D','E'],
  maximoPorDivisao:10,
  semanasPadrao:8,
@@ -21,7 +20,7 @@ let ultimaAbaTreino=null;
 
 function configurarTreino() {
  specs.exercicio=['Exercícios',N('Exercício'),A('Detalhes')];
- extras.exercicio=[['musculo','Grupo muscular',TREINO.grupos,true],['nivel','Nível',TREINO.niveis,true]];
+ extras.exercicio=[['musculo','Grupo muscular',TREINO.grupos,true]];
  specs.instrutor=['Instrutores',N('Nome completo')];
  extras.instrutor=[['cref','CREF','text',true],['especialidade','Especialidade'],['telefone','Telefone','tel'],['situacao','Situação',['ATIVO','INATIVO'],true]];
  specs.ficha=['Fichas',R('Aluno','aluno'),N('Título da ficha')];
@@ -86,11 +85,6 @@ function somarDias(iso,dias){const d=new Date(iso+'T12:00:00');d.setDate(d.getDa
 function diasEntre(inicio,fim){return Math.round((new Date(fim+'T12:00:00')-new Date(inicio+'T12:00:00'))/86400000)}
 function dataBR(iso){if(!iso)return '—';const [a,m,d]=iso.split('-');return d+'/'+m+'/'+a}
 function registroPorId(tipoRegistro,id){return data.find(x=>x.tipo===tipoRegistro&&String(x.id)===String(id))}
-function indiceNivelTreino(nivel){
- const normalizado=String(nivel||'Iniciante').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
- return {iniciante:0,intermediario:1,avancado:2}[normalizado]??-1;
-}
-function nivelDoAluno(aluno){return aluno?.campos?.nivelTreino||'Iniciante'}
 function selo(texto,classe){const s=el('span',texto);s.className='selo selo-'+classe;return s}
 function botao(texto,acao,classe=''){
  const b=el('button',texto);
@@ -236,8 +230,6 @@ function configurarFormExercicio() {
   musculo.insertBefore(new Option('Selecione…',''),musculo.firstChild);
   if(!editing||!TREINO.grupos.includes(editing.campos?.musculo))musculo.value='';
  }
- const nivel=form.elements.extra_nivel;
- if(nivel&&!editing)nivel.value='Iniciante';
  const equipamentos=data.filter(x=>x.tipo==='equipamento')
   .map(x=>[String(x.id),x.nome+(x.estado==='BLOQUEADO'?' (em manutenção)':'')]);
  const equipamento=criarSelect('extra_equipamentoId',equipamentos,editing?.campos?.equipamentoId||'','Nenhum / peso livre');
@@ -264,12 +256,12 @@ function configurarFormFicha() {
  $('operacao').textContent=emEdicao?'Editar ficha':renovando?'Renovar ficha':'Nova ficha de treino';
  if(renovando)salvar.textContent='Salvar nova ficha';
 
- // Aluno: nome e nível; inativos ficam indisponíveis.
+ // Aluno: inativos ficam indisponíveis.
  for(const opcao of alunoSelect.options){
   if(!opcao.value)continue;
   const aluno=registroPorId('aluno',opcao.value);
   const inativo=aluno?.estado==='INATIVO';
-  opcao.textContent=aluno.nome+' · '+nivelDoAluno(aluno)+(inativo?' · inativo':'');
+  opcao.textContent=aluno.nome+(inativo?' · inativo':'');
   opcao.disabled=inativo&&!emEdicao;
  }
  if(!emEdicao){
@@ -406,24 +398,11 @@ function criarConstrutorExercicios(alunoSelect,modelo) {
  colunas.className='ficha-colunas';
  colunas.append(catalogo,prescricao);
 
- const justificativa=document.createElement('textarea');
- justificativa.name='extra_justificativaNivel';
- justificativa.maxLength=200;
- justificativa.placeholder='Ex.: aluno com experiência prévia, execução acompanhada pelo instrutor';
- justificativa.value=modelo?.campos?.justificativaNivel||'';
- const rotuloJustificativa=rotulado('Justificativa para exercícios acima do nível do aluno',justificativa);
+ grupo.append(ajuda,ids,colunas);
 
- grupo.append(ajuda,ids,colunas,rotuloJustificativa);
-
- const alunoAtual=()=>registroPorId('aluno',alunoSelect.value);
- const acimaDoNivel=exercicio=>{
-  const aluno=alunoAtual();
-  return !!aluno&&indiceNivelTreino(exercicio?.campos?.nivel)>indiceNivelTreino(nivelDoAluno(aluno));
- };
  const selos=exercicio=>{
   const lista=el('span','');
   lista.className='selos';
-  if(acimaDoNivel(exercicio))lista.append(selo('Acima do nível do aluno','alerta'));
   const equipamento=equipamentoEmManutencao(exercicio);
   if(equipamento)lista.append(selo(equipamento.nome+' em manutenção','manutencao'));
   return lista;
@@ -447,7 +426,7 @@ function criarConstrutorExercicios(alunoSelect,modelo) {
    const texto=el('div','');
    const equipamento=registroPorId('equipamento',exercicio.campos?.equipamentoId);
    texto.append(el('strong',exercicio.nome),
-    el('small',[exercicio.campos?.musculo,exercicio.campos?.nivel,equipamento?.nome].filter(Boolean).join(' · ')),
+    el('small',[exercicio.campos?.musculo,equipamento?.nome].filter(Boolean).join(' · ')),
     selos(exercicio));
    const jaAdicionado=itens.some(x=>x.id===String(exercicio.id));
    const adicionar=botao(jaAdicionado?'Adicionado':'Adicionar',()=>{
@@ -509,10 +488,6 @@ function criarConstrutorExercicios(alunoSelect,modelo) {
    listaPrescricao.append(linha);
   });
   renderResumo();
-  const precisaJustificar=itens.some(x=>acimaDoNivel(registroPorId('exercicio',x.id)));
-  rotuloJustificativa.hidden=!precisaJustificar;
-  justificativa.required=precisaJustificar;
-  justificativa.disabled=!precisaJustificar;
  }
 
  function renderResumo() {
@@ -588,7 +563,6 @@ const COLUNAS_TREINO={
  exercicio:[
   ['Exercício',x=>x.nome],
   ['Grupo muscular',x=>x.campos?.musculo||'—'],
-  ['Nível',x=>x.campos?.nivel||'—'],
   ['Equipamento',x=>{
    const equipamento=registroPorId('equipamento',x.campos?.equipamentoId);
    if(!equipamento)return 'Peso livre / nenhum';
@@ -607,14 +581,7 @@ const COLUNAS_TREINO={
  ],
  ficha:[
   ['Ficha',x=>x.nome],
-  ['Aluno',x=>{
-   const aluno=registroPorId('aluno',x.referencia);
-   const celula=el('span',aluno?.nome||'#'+x.referencia);
-   const nivel=el('span',nivelDoAluno(aluno));
-   nivel.className='celula-secundaria';
-   celula.append(nivel);
-   return celula;
-  }],
+  ['Aluno',x=>registroPorId('aluno',x.referencia)?.nome||'#'+x.referencia],
   ['Instrutor',x=>registroPorId('instrutor',x.campos?.instrutorId)?.nome||'Não informado'],
   ['Objetivo',x=>x.campos?.objetivo||'—'],
   ['Vigência',x=>textoVigencia(x)],
@@ -762,7 +729,6 @@ function verRegistroTreino(registro) {
   return abrirDialogoTreino(registro.nome,'Exercício',[
    listaDeDados([
     ['Grupo muscular',registro.campos?.musculo],
-    ['Nível',registro.campos?.nivel],
     ['Equipamento',equipamentoCelula],
     ['Em fichas vigentes',emFichas]
    ]),
@@ -795,7 +761,7 @@ function verFicha(ficha) {
  const instrutor=registroPorId('instrutor',ficha.campos?.instrutorId);
  const exercicios=exerciciosDaFicha(ficha);
  const conteudo=[listaDeDados([
-  ['Aluno',(aluno?.nome||'#'+ficha.referencia)+' · '+nivelDoAluno(aluno)],
+  ['Aluno',aluno?.nome||'#'+ficha.referencia],
   ['Instrutor',instrutor?instrutor.nome+' · CREF '+(instrutor.campos?.cref||''):'Não informado'],
   ['Objetivo',ficha.campos?.objetivo||'—'],
   ['Vigência',textoVigencia(ficha)],
@@ -805,7 +771,6 @@ function verFicha(ficha) {
  const manutencao=[...new Set(exercicios.map(x=>equipamentoEmManutencao(x.exercicio)?.nome).filter(Boolean))];
  if(manutencao.length)conteudo.push(notaFicha('Equipamento em manutenção: '+manutencao.join(', ')+'. Combine uma alternativa com o instrutor.','alerta'));
  if(ficha.campos?.observacoes)conteudo.push(notaFicha('Observações: '+ficha.campos.observacoes));
- if(ficha.campos?.justificativaNivel)conteudo.push(notaFicha('Exercício acima do nível do aluno — justificativa: '+ficha.campos.justificativaNivel,'alerta'));
 
  for(const divisao of divisoesDaFicha(ficha)){
   const secao=el('div','');
@@ -826,7 +791,6 @@ function verFicha(ficha) {
    nome.append(grupo);
    const equipamento=equipamentoEmManutencao(item.exercicio);
    if(equipamento)nome.append(' ',selo('Em manutenção','manutencao'));
-   if(ficha.campos?.['acimaNivel_'+item.id]==='true')nome.append(' ',selo('Acima do nível','alerta'));
    const celulas=[String(indice+1),nome,item.series,item.repeticoes,item.descanso?item.descanso+' s':'—',item.carga?item.carga+' kg':'—',item.obs||'—'];
    for(const celula of celulas){const td=document.createElement('td');td.append(celula);tr.append(td)}
    tbody.append(tr);
@@ -874,7 +838,7 @@ function abrirFichaDoAluno(aluno) {
  const atual=fichaAtualDoAluno(aluno.id);
  if(atual)return verFicha(atual);
  const historico=historicoDeFichas(aluno.id);
- abrirDialogoTreino('Ficha de treino',aluno.nome+' · '+nivelDoAluno(aluno),[
+ abrirDialogoTreino('Ficha de treino',aluno.nome,[
   el('p','Este aluno ainda não tem ficha vigente.'),
   ...(historico?[historico]:[])
  ],[botao('Nova ficha',()=>irParaNovaFicha({alunoId:aluno.id}))]);

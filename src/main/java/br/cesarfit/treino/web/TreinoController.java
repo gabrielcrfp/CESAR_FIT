@@ -112,7 +112,7 @@ public class TreinoController {
     }
 
     private static ExercicioComando exercicio(Pedido p) {
-        return new ExercicioComando(p.nome(), p.campo("musculo"), p.campo("nivel"), id(p.campo("equipamentoId")),
+        return new ExercicioComando(p.nome(), p.campo("musculo"), id(p.campo("equipamentoId")),
                 p.detalhes());
     }
 
@@ -132,8 +132,7 @@ public class TreinoController {
                     p.campo("obs_" + id)));
         }
         return new FichaComando(p.referencia(), p.nome(), id(p.campo("instrutorId")), p.campo("objetivo"),
-                p.campo("observacoes"), data(p.campo("inicio")), p.campo("duracao"), data(p.campo("validade")), itens,
-                p.campo("justificativaNivel"));
+                p.campo("observacoes"), data(p.campo("inicio")), p.campo("duracao"), data(p.campo("validade")), itens);
     }
 
     private static Long id(String texto) {

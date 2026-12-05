@@ -34,7 +34,6 @@ public class RegistroExercicioRepository implements ExercicioRepository {
         r.nome = exercicio.nome();
         r.detalhe = exercicio.detalhes() == null ? "" : exercicio.detalhes();
         Campos.definir(r.campos, "musculo", exercicio.grupo() == null ? null : exercicio.grupo().rotulo());
-        Campos.definir(r.campos, "nivel", exercicio.nivel() == null ? null : exercicio.nivel().rotulo());
         Campos.definir(r.campos, "equipamentoId", exercicio.equipamentoId());
         exercicio.identificar(repositorio.save(r).id);
         return exercicio;
@@ -46,10 +45,8 @@ public class RegistroExercicioRepository implements ExercicioRepository {
     }
 
     private Exercicio paraDominio(Registro r) {
-        String nivel = Campos.texto(r.campos, "nivel");
         return Exercicio.reconstituir(r.id, r.nome,
                 GrupoMuscular.de(Campos.texto(r.campos, "musculo")).orElse(null),
-                nivel.isEmpty() ? Nivel.INICIANTE : Nivel.de(nivel).orElse(null),
                 Campos.id(r.campos, "equipamentoId"), Campos.nuloSeVazio(r.detalhe));
     }
 }
