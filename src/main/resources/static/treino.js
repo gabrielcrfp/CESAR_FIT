@@ -31,6 +31,7 @@ function configurarTreino() {
  extras.ficha=[];
  const atualizarBase=atualizarResultados;
  atualizarResultados=function(){
+  restaurarCabecalhoAoSairDoTreino();
   atualizarBase();
   renderizarTabelaTreino();
  };
@@ -599,14 +600,23 @@ const COLUNAS_TREINO={
 
 function textoDaCelula(valor){return typeof valor==='string'?valor:valor.textContent}
 
+// Ao voltar das abas de Treinos, devolve o cabeçalho padrão antes de a tela principal ajustá-lo.
+function restaurarCabecalhoAoSairDoTreino() {
+ const tabela=$('tabelaRegistros');
+ if(current==='Treinos'&&COLUNAS_TREINO[tipo])return;
+ if(cabecalhoOriginalTabela===null)cabecalhoOriginalTabela=tabela.tHead.innerHTML;
+ if(tabela.classList.contains('tabela-treino')){
+  tabela.tHead.innerHTML=cabecalhoOriginalTabela;
+  tabela.classList.remove('tabela-treino');
+ }
+}
+
 function renderizarTabelaTreino() {
  const tabela=$('tabelaRegistros');
  const cabecalho=tabela.tHead;
  if(cabecalhoOriginalTabela===null)cabecalhoOriginalTabela=cabecalho.innerHTML;
  const colunas=current==='Treinos'?COLUNAS_TREINO[tipo]:null;
  if(!colunas){
-  if(cabecalho.innerHTML!==cabecalhoOriginalTabela)cabecalho.innerHTML=cabecalhoOriginalTabela;
-  tabela.classList.remove('tabela-treino');
   const paginacao=document.getElementById('paginacaoTreino');
   if(paginacao)paginacao.style.display='none';
   return;
