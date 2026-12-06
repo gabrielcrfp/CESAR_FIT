@@ -13,6 +13,18 @@ mvn test                 # testes unitários, de integração e cenários Cucumb
 
 Os dados ficam em um banco H2 em arquivo (`data/cesarfit`). Para começar do zero, apague a pasta `data/` com o app parado. Na primeira execução, o app cadastra três planos (Essencial, Completo e Premium) e ajusta automaticamente os dados de versões anteriores.
 
+## Acesso (login único)
+
+Ao abrir o sistema, a tela `login.html` pede só o **usuário**; o tipo de conta é reconhecido pelo que foi digitado:
+
+| Conta | Usuário | Telas |
+|---|---|---|
+| **Aluno** | CPF cadastrado na matrícula | Minha área (`aluno.html`): ficha de treino vigente, avaliações e metas |
+| **Professor** | CREF de um instrutor **ativo** | Treinos (Exercícios e Fichas) e Avaliações |
+| **Gestão** | Usuário `gestao` e senha `gestao123` (em `application.properties`) | Todos os módulos |
+
+É um protótipo: aluno e professor ainda não têm senha, e a separação é feita nas telas (`sessao.js`); a API ainda não exige login. Código em `br.cesarfit.acesso` (`EntrarNoSistema`, `POST /api/login`).
+
 ## Tecnologias
 
 Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front-end, JUnit 5, AssertJ e Cucumber 7.
@@ -162,7 +174,7 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 2. **Treinos:**
    - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
    - Na aba **Exercícios**, cadastre exercícios.
-   - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver**, **Renovar** e o botão **Ficha** do aluno.
+   - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver** e **Renovar**.
 3. **Aulas:** crie uma aula com capacidade 1, reserve para dois alunos, cancele a primeira reserva e confira a promoção da fila.
 4. **Financeiro:** abra uma mensalidade atrasada, negocie e faça pagamentos parciais até quitar.
 5. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.

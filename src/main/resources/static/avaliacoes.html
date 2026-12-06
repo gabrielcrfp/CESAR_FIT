@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<link rel="icon" type="image/png" href="/images/favicon.png"><title>Avaliações | CESARFIT</title>
+<link rel="icon" type="image/png" href="/images/favicon.png"><title>Avaliações | CESARFIT</title><script src="/sessao.js"></script><script>CesarSessao.exigir(['GESTAO','PROFESSOR']);</script>
 <style>
 *{box-sizing:border-box}
 :root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
@@ -100,13 +100,7 @@ header .brand h1:before{display:none;content:none}
 </dialog>
 </main>
 <script>
-for(const modulo of ['Planos','Alunos','Financeiro','Aulas','Treinos','Manutenção','Avaliações']){
- const b=document.createElement('button');
- b.textContent=modulo;
- if(modulo==='Avaliações')b.setAttribute('aria-current','page');
- else b.onclick=()=>{location.href='/#'+encodeURIComponent(modulo)};
- document.getElementById('nav').append(b);
-}
+CesarSessao.montarNav('Avaliações');
 const $=id=>document.getElementById(id);
 let avaliacoes=[],metas=[],consulta=0;
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Financeiro | CESARFIT</title>
+<title>Financeiro | CESARFIT</title><script src="/sessao.js"></script><script>CesarSessao.exigir(['GESTAO']);</script>
 <style>
 *{box-sizing:border-box}
 :root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
@@ -213,14 +213,7 @@ header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spac
 </dialog>
 
 <script>
-for(const modulo of ['Planos','Alunos','Financeiro','Aulas','Treinos','Manutenção','Avaliações']){
- const b=document.createElement('button');
- b.textContent=modulo;
- if(modulo==='Financeiro')b.setAttribute('aria-current','page');
- else if(modulo==='Avaliações')b.onclick=()=>{location.href='/avaliacoes.html'};
- else b.onclick=()=>{location.href='/#'+encodeURIComponent(modulo)};
- document.getElementById('nav').append(b);
-}
+CesarSessao.montarNav('Financeiro');
 const $=id=>document.getElementById(id);
 const API='/api/financeiro';
 const NOMES={EM_ABERTO:'Em aberto',VENCIDA:'Vencida',PARCIAL:'Parcial',QUITADA:'Quitada',ATIVO:'Ativo',EXPIRADO:'Expirado',ESGOTADO:'Esgotado',DESATIVADO:'Desativado'};

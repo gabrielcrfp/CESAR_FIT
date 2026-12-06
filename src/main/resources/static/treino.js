@@ -17,6 +17,10 @@ let cabecalhoOriginalTabela=null;
 // Nas abas de Treinos a lista vem primeiro; o formulário de criação só abre sob demanda.
 let formularioTreinoAberto=false;
 let ultimaAbaTreino=null;
+// Paginação de Exercícios e Fichas: 10 por página; volta à primeira ao trocar de aba ou de busca.
+const POR_PAGINA_TREINO=10;
+let paginaTreino=0;
+let chavePaginaTreino='';
 
 function configurarTreino() {
  specs.exercicio=['Exercícios',N('Exercício'),A('Detalhes')];
@@ -603,6 +607,8 @@ function renderizarTabelaTreino() {
  if(!colunas){
   if(cabecalho.innerHTML!==cabecalhoOriginalTabela)cabecalho.innerHTML=cabecalhoOriginalTabela;
   tabela.classList.remove('tabela-treino');
+  const paginacao=document.getElementById('paginacaoTreino');
+  if(paginacao)paginacao.style.display='none';
   return;
  }
  tabela.classList.add('tabela-treino');
@@ -614,6 +620,17 @@ function renderizarTabelaTreino() {
    :a.nome.localeCompare(b.nome,'pt-BR'))
   .map(x=>({x,celulas:colunas.map(([,valor])=>valor(x))}))
   .filter(({celulas})=>!consulta||celulas.map(textoDaCelula).join(' ').toLowerCase().includes(consulta));
+ // Instrutores: como em Alunos, mostra só os 10 primeiros; a busca encontra os demais.
+ const cortado=tipo==='instrutor'&&linhas.length>10;
+ if(cortado)linhas.length=10;
+ const paginado=tipo==='exercicio'||tipo==='ficha';
+ const total=linhas.length;
+ const totalPaginas=Math.max(1,Math.ceil(total/POR_PAGINA_TREINO));
+ if(chavePaginaTreino!==tipo+'|'+consulta){chavePaginaTreino=tipo+'|'+consulta;paginaTreino=0}
+ paginaTreino=Math.min(paginaTreino,totalPaginas-1);
+ if(paginado)linhas.splice(0,paginaTreino*POR_PAGINA_TREINO);
+ if(paginado&&linhas.length>POR_PAGINA_TREINO)linhas.length=POR_PAGINA_TREINO;
+ renderizarPaginacaoTreino(tabela,paginado&&total>POR_PAGINA_TREINO,totalPaginas,total);
 
  const tr=document.createElement('tr');
  for(const [titulo] of colunas)tr.append(el('th',titulo));
@@ -651,8 +668,31 @@ function renderizarTabelaTreino() {
  $('tituloLista').textContent=textos.titulo;
  $('rotuloBusca').textContent=textos.busca;
  $('busca').placeholder=textos.dica;
- $('estadoBusca').textContent=linhas.length?'':consulta?textos.semResultado:textos.vazio;
+ $('estadoBusca').textContent=cortado?'Exibindo até 10 resultados. Refine a busca se precisar.'
+  :linhas.length?'':consulta?textos.semResultado:textos.vazio;
  $('indicadores').replaceChildren(...indicadoresTreino().map(([rotulo,valor])=>el('strong',rotulo+': '+valor)));
+}
+
+function renderizarPaginacaoTreino(tabela,visivel,totalPaginas,total) {
+ let paginacao=document.getElementById('paginacaoTreino');
+ if(!paginacao){
+  paginacao=el('div','');
+  paginacao.id='paginacaoTreino';
+  paginacao.className='paginacao-treino';
+  paginacao.style.cssText='gap:12px;align-items:center;margin-top:12px';
+  tabela.parentElement.insertAdjacentElement('afterend',paginacao);
+ }
+ paginacao.style.display=visivel?'flex':'none';
+ if(!visivel){paginacao.replaceChildren();return}
+ const inicio=paginaTreino*POR_PAGINA_TREINO+1;
+ const fim=Math.min(total,inicio+POR_PAGINA_TREINO-1);
+ const anterior=botao('Anterior',()=>{paginaTreino--;renderizarTabelaTreino()},'botao-secundario');
+ anterior.disabled=paginaTreino===0;
+ const proxima=botao('Próxima',()=>{paginaTreino++;renderizarTabelaTreino()},'botao-secundario');
+ proxima.disabled=paginaTreino>=totalPaginas-1;
+ const info=el('span','Página '+(paginaTreino+1)+' de '+totalPaginas+' · '+inicio+'–'+fim+' de '+total);
+ info.setAttribute('aria-live','polite');
+ paginacao.replaceChildren(anterior,info,proxima);
 }
 
 function indicadoresTreino() {
@@ -832,14 +872,4 @@ function historicoDeFichas(alunoId,excetoId=null) {
  }
  secao.append(lista);
  return secao;
-}
-
-function abrirFichaDoAluno(aluno) {
- const atual=fichaAtualDoAluno(aluno.id);
- if(atual)return verFicha(atual);
- const historico=historicoDeFichas(aluno.id);
- abrirDialogoTreino('Ficha de treino',aluno.nome,[
-  el('p','Este aluno ainda não tem ficha vigente.'),
-  ...(historico?[historico]:[])
- ],[botao('Nova ficha',()=>irParaNovaFicha({alunoId:aluno.id}))]);
 }

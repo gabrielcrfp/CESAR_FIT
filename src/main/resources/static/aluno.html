@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" type="image/png" href="/images/favicon.png"><title>Minha área | CESARFIT</title>
+<script src="/sessao.js"></script>
+<script>CesarSessao.exigir(['ALUNO']);</script>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
+body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f4f5;color:#111}
+section{background:white;padding:26px;margin:0 0 24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18181b08}
+main>section:first-of-type{border-top:4px solid var(--orange)}
+h2{font-size:25px;letter-spacing:-.6px;margin:0 0 22px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;font-weight:650;color:#3f3f46}
+input,select,textarea{display:block;width:100%;padding:10px;margin-top:6px;min-height:44px;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;font:inherit}
+button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}
+button:hover{background:#a83d00}
+td button,button.secundario{padding:7px 12px;margin:2px;background:#fff4eb;color:#983900}
+:focus-visible{outline:2px solid #f60;outline-offset:2px}
+.abas{display:flex;gap:8px;margin-bottom:20px}
+.abas button{background:#444}
+.abas button[aria-pressed=true]{background:#c94b00}
+.tabela{overflow:auto}
+.tabela table{min-width:680px}
+.vazio{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e4e4e7;overflow-wrap:anywhere}
+th{background:#f4f4f5;font-size:12px}
+td ul{margin:0;padding-left:18px}
+progress{width:110px;accent-color:#c94b00}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#e8f0ff;color:#1e429f}
+.badge.ATINGIDA{background:#def7e5;color:#0b6b2b}
+#msg{white-space:pre-line;font-weight:600}
+#msg:empty{display:none}
+#msg.erro,#erroDialogo{color:#b00020}
+dialog{border:0;border-radius:14px;padding:24px;width:min(520px,92vw)}
+dialog::backdrop{background:#0008}
+dialog form{grid-template-columns:1fr}
+.botoes{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none!important}
+/* Barra lateral: mesmas regras do index.html */
+header{position:fixed;inset:0 auto 0 0;width:250px;background:#111;color:#a1a1aa;padding:30px 24px;border-right:1px solid #292929;font-size:12px}header h1{color:white;font-size:27px;letter-spacing:-1.2px;margin:0 0 8px;font-weight:850}header h1:before{content:"";display:block;width:38px;height:13px;margin-bottom:19px;border-radius:3px;background:linear-gradient(90deg,#ff6600 0 20%,#fff 20% 80%,#ff6600 80%)}main{margin-left:250px;padding:34px clamp(20px,4vw,60px);max-width:1600px}main:before{content:"PAINEL DE GESTÃO  /  CESARFIT";display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#71717a;margin-bottom:24px}nav{position:fixed;left:0;top:158px;width:250px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}nav:before{content:"MÓDULOS";font-size:10px;letter-spacing:1.5px;font-weight:700;color:#a1a1aa;padding:8px 12px}button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}button:hover{background:#a83d00}nav button{background:transparent;color:#d4d4d8;text-align:left;font-weight:600;border-left:3px solid transparent;padding:13px 15px}nav button:hover,nav button:focus,nav button[aria-current="page"]{background:#292929;color:white;border-left-color:var(--orange)}nav button:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:760px){header{position:static;width:auto;padding:20px}header h1:before{display:inline-block;margin:0 10px 0 0}main{margin:0;padding:18px}nav{position:static;width:auto;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav:before{display:none}nav button{background:#222;color:white;padding:10px 12px}}
+header .brand{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;margin:0 0 8px}
+header .logo{display:block;grid-row:1/3;width:56px;height:auto}
+header .brand h1{align-self:end;margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
+header .brand .subtitulo{align-self:start;margin-top:3px;color:#a1a1aa;font-size:12px;line-height:1.2}
+header .brand h1:before{display:none;content:none}
+.divisao h3{margin:18px 0 8px}
+.resumo{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 8px;color:#3f3f46}
+.resumo strong{color:#111}
+.aviso{padding:10px 12px;border-radius:8px;background:#fff4eb;color:#983900;font-weight:600}
+.em-breve{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.em-breve div{padding:14px;border:1px dashed #d4d4d8;border-radius:10px;color:var(--muted)}
+.em-breve strong{display:block;color:#3f3f46}
+</style>
+</head>
+<body>
+<header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1><span class="subtitulo">Área do aluno</span></div></header>
+<main><nav id="nav"></nav>
+<section><h2 id="saudacao">Minha ficha de treino</h2><div id="ficha"><p class="vazio">Carregando…</p></div></section>
+<section><h2>Minhas avaliações</h2><div id="avaliacoes" class="tabela"><p class="vazio">Carregando…</p></div></section>
+<section><h2>Minhas metas</h2><div id="metas" class="tabela"><p class="vazio">Carregando…</p></div></section>
+<section><h2>Em breve</h2><div class="em-breve">
+ <div><strong>Mensalidades</strong>Consultar pagamentos e valores em aberto.</div>
+ <div><strong>Aulas</strong>Reservar vagas e acompanhar a fila de espera.</div>
+ <div><strong>Plano</strong>Ver a vigência da matrícula e renovar.</div>
+</div></section>
+</main>
+<script>
+const sessao=CesarSessao.atual();
+CesarSessao.montarNav('Minha área');
+const $=id=>document.getElementById(id);
+const el=(tag,texto)=>{const x=document.createElement(tag);if(texto!==undefined)x.textContent=texto;return x};
+const dataBR=iso=>{if(!iso)return '—';const [a,m,d]=String(iso).slice(0,10).split('-');return d+'/'+m+'/'+a};
+$('saudacao').textContent='Olá, '+sessao.nome.split(' ')[0]+'! Esta é sua ficha de treino';
+
+async function obter(url){const r=await fetch(url);if(!r.ok)throw Error('Falha ao carregar '+url);return r.json()}
+
+function tabela(cabecalho,linhas){
+ const t=el('table'),thead=el('thead'),tr=el('tr'),tbody=el('tbody');
+ for(const c of cabecalho)tr.append(el('th',c));
+ thead.append(tr);
+ for(const linha of linhas){const l=el('tr');for(const c of linha){const td=el('td');td.append(c??'—');l.append(td)}tbody.append(l)}
+ t.append(thead,tbody);
+ return t;
+}
+
+async function carregarFicha(){
+ const [fichas,exercicios,instrutores]=await Promise.all(['fichas','exercicios','instrutores'].map(r=>obter('/api/treino/'+r)));
+ const ficha=fichas.find(f=>f.referencia===sessao.id&&f.estado!=='SUBSTITUIDA');
+ const alvo=$('ficha');
+ if(!ficha){alvo.replaceChildren(el('p','Você ainda não tem uma ficha vigente. Procure um professor.'));return}
+ const c=ficha.campos||{};
+ const instrutor=instrutores.find(i=>String(i.id)===c.instrutorId);
+ const resumo=el('div');resumo.className='resumo';
+ for(const [rotulo,valor] of [['Ficha',ficha.nome],['Objetivo',c.objetivo||'—'],['Professor',instrutor?.nome||'—'],['Início',dataBR(c.inicio)],['Validade',c.validade?dataBR(c.validade):'Sem prazo']]){
+  const s=el('span',rotulo+': ');s.append(el('strong',valor));resumo.append(s);
+ }
+ const partes=[resumo];
+ if(ficha.estado==='VENCIDA')partes.push(el('p','Sua ficha está vencida. Peça ao professor para renová-la.'));
+ if(c.observacoes)partes.push(el('p','Observações: '+c.observacoes));
+ const itens=(c.exercicioIds||'').split(',').filter(Boolean).map(id=>({id,exercicio:exercicios.find(e=>String(e.id)===id),
+  divisao:c['divisao_'+id]||'A',series:c['series_'+id],repeticoes:c['repeticoes_'+id],descanso:c['descansoSegundos_'+id],carga:c['carga_'+id],obs:c['obs_'+id]}));
+ for(const divisao of [...new Set(itens.map(i=>i.divisao))].sort()){
+  const bloco=el('div');bloco.className='divisao';
+  const doTreino=itens.filter(i=>i.divisao===divisao);
+  bloco.append(el('h3','Treino '+divisao+' · '+doTreino.length+' exercício(s)'));
+  const rolagem=el('div');rolagem.className='tabela';
+  rolagem.append(tabela(['#','Exercício','Séries','Repetições','Descanso','Carga','Observação'],
+   doTreino.map((i,n)=>[String(n+1),(i.exercicio?.nome||'Exercício removido')+(i.exercicio?.campos?.emManutencao?' (equipamento em manutenção)':''),
+    i.series,i.repeticoes,i.descanso?i.descanso+' s':'—',i.carga?i.carga+' kg':'—',i.obs||'—'])));
+  bloco.append(rolagem);
+  partes.push(bloco);
+ }
+ if(ficha.estado==='VENCIDA')partes[1].className='aviso';
+ alvo.replaceChildren(...partes);
+}
+
+async function carregarAvaliacoes(){
+ const avaliacoes=await obter('/api/alunos/'+sessao.id+'/avaliacoes');
+ $('avaliacoes').replaceChildren(avaliacoes.length?tabela(['Data','Medida','Valor','Feedback do professor'],
+  avaliacoes.map(a=>[dataBR(a.registradaEm),a.medida,a.valor+' '+a.unidade,a.feedbacks.map(f=>f.texto).join(' | ')||'—'])):el('p','Nenhuma avaliação registrada ainda.'));
+}
+
+async function carregarMetas(){
+ const metas=await obter('/api/alunos/'+sessao.id+'/metas');
+ $('metas').replaceChildren(metas.length?tabela(['Medida','Início','Alvo','Progresso','Situação'],
+  metas.map(m=>{const p=el('progress');p.max=100;p.value=Math.max(0,Math.min(100,m.progresso));
+   const progresso=el('span');progresso.append(p,' '+Math.round(m.progresso)+'%');
+   const estado=el('span',m.estado==='ATINGIDA'?'Atingida':'Ativa');estado.className='badge '+m.estado;
+   return [m.medida,m.valorInicial+' '+m.unidade,m.valorAlvo+' '+m.unidade,progresso,estado]})):el('p','Nenhuma meta definida ainda.'));
+}
+
+for(const [fn,alvo] of [[carregarFicha,'ficha'],[carregarAvaliacoes,'avaliacoes'],[carregarMetas,'metas']]){
+ fn().catch(e=>{const p=el('p',e.message);p.className='vazio';$(alvo).replaceChildren(p)});
+}
+</script>
+</body>
+</html>
