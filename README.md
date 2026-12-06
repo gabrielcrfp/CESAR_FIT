@@ -1,6 +1,6 @@
-# CESARFIT 2.0
+# CESARFIT
 
-Sistema de gestão de academia: planos, alunos e matrículas, financeiro, aulas, treinos, avaliações e manutenção de equipamentos. É um protótipo acadêmico para demonstração local e não tem autenticação.
+Sistema de gestão de academia: planos, alunos e matrículas, financeiro, aulas, treinos, avaliações e manutenção de equipamentos. É um protótipo acadêmico para demonstração local, com login simples por tipo de conta (aluno, professor e gestão).
 
 ## Como executar
 
@@ -33,17 +33,22 @@ Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front
 
 ```
 src/main/java/br/cesarfit/
-├── Api.java, Operacoes.java, Registro.java …   # módulos gerais (modelo genérico "Registro")
+├── Api.java, Operacoes.java, Registro.java …   # Matrículas e Aulas (modelo genérico "Registro")
 ├── PlanosIniciais.java                          # carga inicial e ajustes de dados
-├── avaliacao/                                   # módulo Avaliação em camadas (DDD)
-│   └── domain/  application/  infrastructure/  web/  config/
-└── treino/                                      # módulo Treino em camadas (DDD)
-    └── domain/  application/  infrastructure/  web/  config/
+├── acesso/                                      # login único e perfis
+├── avaliacao/                                   # Avaliação em camadas (DDD)
+├── financeiro/                                  # Financeiro em camadas (DDD)
+├── manutencao/                                  # Manutenção em camadas (DDD)
+└── treino/                                      # Treino em camadas (DDD)
 src/main/resources/static/
-├── index.html                                   # tela principal (todos os módulos)
-├── treino.js, treino.css                        # tela do módulo Treinos
-└── avaliacoes.html                              # tela de Avaliações e Metas
-docs/ddd/                                        # documentação DDD (Avaliação e Treino)
+├── login.html                                   # tela de login
+├── sessao.js                                    # sessão, menus por perfil e animações
+├── index.html                                   # tela principal (Planos, Alunos, Aulas, Treinos)
+├── treino.js, treino.css                        # abas de Treinos
+├── financeiro.html, manutencao.html             # telas próprias desses módulos
+├── avaliacoes.html                              # Avaliações e Metas
+└── aluno.html                                   # Minha área (perfil Aluno)
+docs/ddd/                                        # documentação DDD (Avaliação, Treino, Financeiro, Manutenção)
 ```
 
 ## Funcionalidades
@@ -56,9 +61,9 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | | Cadastro de alunos (CPF validado e único) | Baixa |
 | | Matrícula: contratar, renovar emendando a vigência, cancelar | Média |
 | | Convidados do plano Premium (até 5 visitas por mês) | Média |
-| **Financeiro** | Cupons | Baixa |
-| | Despesas | Baixa |
-| | Mensalidade atrasada: multa de 2%, negociação de até 20%, pagamento parcial e quitação | Média |
+| **Financeiro** | Cupons: código único, desconto de 1% a 50%, validade, limite de usos e aplicação na mensalidade | Baixa |
+| | Despesas: por categoria, sem duplicidade, com repetição mensal ou em parcelas | Baixa |
+| | Regularização de mensalidades: geração (automática e avulsa), multa de 2% e juros de 1% ao mês, pagamento parcial, quitação e troca de plano | Média |
 | **Aulas** | Modalidades | Baixa |
 | | Salas | Baixa |
 | | Criar aula | Baixa |
@@ -73,8 +78,9 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | **Manutenção** | Cadastro de equipamentos (patrimônio único) | Baixa |
 | | Registro de defeitos (gravidade) | Baixa |
 | | Ordem de manutenção: prioridade, responsável, estados, histórico, bloqueia e libera o equipamento | Média |
+| **Acesso** | Login único: reconhece aluno (CPF), professor (CREF ativo) ou gestão (usuário e senha) e libera as telas do perfil | Baixa |
 
-Total: **21 funcionalidades** (14 baixas, 5 médias e 2 altas).
+Total: **22 funcionalidades** (15 baixas, 5 médias e 2 altas).
 
 ### Treinos: funcionalidades e justificativa de complexidade
 
@@ -170,15 +176,17 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 
 ## Roteiro de demonstração
 
-1. **Alunos:** cadastre um aluno e matricule-o em um plano.
-2. **Treinos:**
+1. **Login:** entre como **Gestão** (`gestao` / `gestao123`).
+2. **Alunos:** cadastre um aluno e matricule-o em um plano.
+3. **Treinos:**
    - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
    - Na aba **Exercícios**, cadastre exercícios.
    - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver** e **Renovar**.
-3. **Aulas:** crie uma aula com capacidade 1, reserve para dois alunos, cancele a primeira reserva e confira a promoção da fila.
-4. **Financeiro:** abra uma mensalidade atrasada, negocie e faça pagamentos parciais até quitar.
-5. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
-6. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
+4. **Aulas:** crie uma aula com capacidade 1, reserve para dois alunos, cancele a primeira reserva e confira a promoção da fila.
+5. **Financeiro:** gere uma mensalidade avulsa com vencimento no passado, confira multa e juros, faça pagamentos parciais até quitar e aplique um cupom em outra mensalidade.
+6. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
+7. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
+8. **Outros perfis:** clique em **Sair** e entre com o CREF do instrutor (Professor) e depois com o CPF do aluno (Aluno, que vê a própria ficha, avaliações e metas).
 
 ## Módulo Treino (arquitetura limpa e DDD)
 
@@ -192,6 +200,17 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
   - os repositórios gravam na tabela `registro`, por isso não houve migração de dados;
   - camadas anticorrupção para Matrículas e Manutenção.
 - **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`. Leitura e escrita passam pelos casos de uso, e a tela não recalcula regras de negócio.
+- **Telas:** a lista de Instrutores mostra até 10 resultados (a busca encontra os demais); Exercícios e Fichas são paginados de 10 em 10.
+
+## Módulo Financeiro (DDD)
+
+Tela própria em `financeiro.html`. Código em `br.cesarfit.financeiro` (`domain`, `application`, `infrastructure`, `web`, `config`).
+
+- **Documentação:** [docs/ddd/financeiro](docs/ddd/financeiro) (contextos nos quatro níveis do DDD, glossário, mapa de histórias, CML e modelo de classes).
+- **Agregados:** `Mensalidade`, `Cupom`, `PlanoDeCobranca`, `Despesa` e `DespesaRecorrente`.
+- **Rotinas diárias:** geração das mensalidades que vencem nos próximos 7 dias e lançamento das despesas recorrentes de valor fixo.
+- **Padrões:** Strategy (`PoliticaDeEncargos` / `MultaEJurosDeMora`), camada anticorrupção para Matrículas, Repository e Value Objects.
+- **REST:** em `/api/financeiro` (`/mensalidades`, `/mensalidades/{id}/pagamentos`, `/mensalidades/{id}/cupom`, `/cupons`, `/despesas`, `/resumo` e outros).
 
 ## Módulo Avaliação (DDD)
 
@@ -221,21 +240,22 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 
 ## Testes
 
-37 testes no total. `mvn test` roda todos:
+125 testes no total. `mvn test` roda todos:
 
-- **Treino:**
-  - [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java): regras do agregado e dos objetos de valor, sem Spring.
-  - [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java): casos de uso com o banco.
-- **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features](src/test/resources/features/avaliacao)).
+- **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring) e [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco).
+- **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
+- **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
+- **Manutenção:** `OrdemDeManutencaoTest` e cenários Cucumber ([features/manutencao](src/test/resources/features/manutencao)).
+- **Acesso:** [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (login de aluno, professor e gestão).
 
 ## O que falta / limitações conhecidas
 
-- **Autenticação e perfis:** não há login. Por isso o aluno não consegue ver a própria ficha ou as metas, e o mapa de histórias marca essas histórias como fora desta versão.
-- **Arquitetura:** só os módulos Avaliação e Treino estão em camadas DDD. Matrículas, Financeiro, Aulas e Manutenção usam um modelo genérico (`Registro`, com campos chave-valor) e uma única classe de serviço (`Operacoes`).
+- **Login:** aluno e professor entram sem senha (só CPF ou CREF), e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
+- **Área do aluno:** mostra ficha, avaliações e metas. Mensalidades, reservas de aulas e plano aparecem como "em breve".
+- **Arquitetura:** Matrículas e Aulas ainda usam o modelo genérico (`Registro`, com campos chave-valor) e a classe de serviço `Operacoes`; os demais módulos estão em camadas DDD.
 - **Persistência do Treino:** o domínio é independente do banco, mas os adaptadores ainda gravam na tabela genérica `registro`. Tabelas próprias exigiriam mudar só a camada `infrastructure`.
-- **Testes:** Matrículas, Financeiro, Aulas e Manutenção não têm testes automatizados.
-- **Documentação DDD:** cobre os módulos Avaliação e Treino. Não há protótipo formal de telas.
-- **Cupons:** são cadastrados, mas não são aplicados em nenhum pagamento.
+- **Testes:** Matrículas e Aulas não têm testes automatizados.
+- **Documentação DDD:** cobre Avaliação, Treino, Financeiro e Manutenção. Não há protótipo formal de telas.
 - **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.
-- **Registro de cargas:** não há histórico de cargas por exercício ao longo do tempo. O antigo "registrar execução" foi removido por não fazer sentido no fluxo atual.
+- **Registro de cargas:** não há histórico de cargas por exercício ao longo do tempo.
 - **Dados antigos:** exercícios com nome repetido cadastrados antes da regra de nome único continuam no banco, e fichas antigas não têm vigência nem objetivo até serem editadas.
