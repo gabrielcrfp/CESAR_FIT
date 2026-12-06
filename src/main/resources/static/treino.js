@@ -28,6 +28,8 @@ function configurarTreino() {
  specs.instrutor=['Instrutores',N('Nome completo')];
  extras.instrutor=[['cref','CREF','text',true],['especialidade','Especialidade'],['telefone','Telefone','tel'],['situacao','Situação',['ATIVO','INATIVO'],true]];
  specs.ficha=['Fichas',R('Aluno','aluno'),N('Título da ficha')];
+ // Aba só do professor: as fichas que ele prescreveu (não grava nada; o formulário fica na aba Fichas).
+ specs.meusAlunos=['Meus alunos'];
  extras.ficha=[];
  const atualizarBase=atualizarResultados;
  atualizarResultados=function(){
@@ -175,6 +177,7 @@ function fichaAtualDoAluno(alunoId){
 const TEXTOS_TREINO={
  exercicio:{titulo:'Exercícios cadastrados',busca:'Pesquisar exercícios',dica:'Nome, grupo muscular ou equipamento',vazio:'Nenhum exercício cadastrado ainda.',semResultado:'Nenhum exercício encontrado.',salvar:'Salvar exercício',novo:'Novo exercício',editar:'Editar exercício'},
  instrutor:{titulo:'Instrutores cadastrados',busca:'Pesquisar instrutores',dica:'Nome, CREF ou especialidade',vazio:'Nenhum instrutor cadastrado ainda.',semResultado:'Nenhum instrutor encontrado.',salvar:'Salvar instrutor',novo:'Novo instrutor',editar:'Editar instrutor'},
+ meusAlunos:{titulo:'Meus alunos',busca:'Pesquisar meus alunos',dica:'Aluno, ficha, objetivo ou situação',vazio:'Você ainda não prescreveu fichas.',semResultado:'Nenhum aluno encontrado.',novo:'Nova ficha de treino'},
  ficha:{titulo:'Fichas de treino',busca:'Pesquisar fichas',dica:'Aluno, título, instrutor ou situação',vazio:'Nenhuma ficha criada ainda.',semResultado:'Nenhuma ficha encontrada.',salvar:'Salvar ficha',novo:'Nova ficha de treino',editar:'Editar ficha'}
 };
 
@@ -183,6 +186,7 @@ function aposRenderTreino() {
  const textos=current==='Treinos'?TEXTOS_TREINO[tipo]:null;
  if(textos&&ultimaAbaTreino!==tipo&&!fichaPreparada)formularioTreinoAberto=false;
  ultimaAbaTreino=textos?tipo:null;
+ if(tipo==='meusAlunos')formularioTreinoAberto=false;
  if(textos&&!editing&&!formularioTreinoAberto){
   $('form').hidden=true;
   $('form').style.display='none';
@@ -190,7 +194,7 @@ function aposRenderTreino() {
   const novo=el('button','+ '+textos.novo);
   novo.id='novoRegistroTreino';
   novo.type='button';
-  novo.onclick=()=>{formularioTreinoAberto=true;$('msg').textContent='';render()};
+  novo.onclick=tipo==='meusAlunos'?()=>irParaNovaFicha(null):()=>{formularioTreinoAberto=true;$('msg').textContent='';render()};
   $('form').before(novo);
   return;
  }
@@ -244,6 +248,82 @@ function configurarFormExercicio() {
  rotulo.append(dica);
  form.insertBefore(rotulo,$('salvarFormulario'));
  if(detalhes)form.insertBefore(detalhes.closest('label'),$('salvarFormulario'));
+ form.insertBefore(campoDemonstracao(editing?.campos?.demonstracao||''),$('salvarFormulario'));
+}
+
+// Demonstração da execução: enviar um arquivo (vai para o servidor na hora) ou colar um link.
+function campoDemonstracao(atual) {
+ const caixa=el('fieldset','');
+ caixa.className='campo-largo campo-demonstracao';
+ caixa.append(el('legend','Demonstração da execução (opcional)'));
+ const valor=document.createElement('input');
+ valor.type='hidden';
+ valor.name='extra_demonstracao';
+ valor.value=atual;
+ const modos=el('div','');
+ modos.className='modos-demonstracao';
+ const arquivo=document.createElement('input');
+ arquivo.type='file';
+ arquivo.accept='image/gif,image/png,image/jpeg,image/webp';
+ arquivo.setAttribute('aria-label','Arquivo da demonstração');
+ const link=document.createElement('input');
+ link.type='url';
+ link.placeholder='https://… (link direto de um GIF ou imagem)';
+ link.setAttribute('aria-label','Link da demonstração');
+ const situacao=el('span','');
+ situacao.className='dica';
+ situacao.setAttribute('role','status');
+ const previa=el('div','');
+ previa.className='previa-demonstracao';
+ const img=document.createElement('img');
+ img.alt='Prévia da demonstração';
+ const remover=botao('Remover',()=>{valor.value='';link.value='';arquivo.value='';mostrar()},'botao-perigo');
+ previa.append(img,remover);
+ let modo=/^https?:/.test(atual)?'link':'arquivo';
+ if(modo==='link')link.value=atual;
+ const botoes={arquivo:botao('Enviar arquivo',()=>trocar('arquivo')),link:botao('Colar link',()=>trocar('link'))};
+ modos.append(botoes.arquivo,botoes.link);
+ function trocar(novo){modo=novo;situacao.textContent='';desenhar()}
+ function desenhar(){
+  for(const [nome,b] of Object.entries(botoes)){b.setAttribute('aria-pressed',String(nome===modo));b.classList.toggle('botao-secundario',nome!==modo)}
+  arquivo.hidden=modo!=='arquivo';
+  link.hidden=modo!=='link';
+ }
+ function mostrar(){
+  previa.hidden=!valor.value;
+  if(valor.value)img.src=valor.value;else img.removeAttribute('src');
+ }
+ img.onerror=()=>{if(valor.value)situacao.textContent='Não foi possível carregar a imagem. Confira se o link aponta direto para um GIF ou imagem.'};
+ img.onload=()=>{if(situacao.textContent.startsWith('Não foi possível carregar'))situacao.textContent=''};
+ link.oninput=()=>{valor.value=link.value.trim();situacao.textContent='';mostrar()};
+ arquivo.onchange=async()=>{
+  const escolhido=arquivo.files[0];
+  if(!escolhido)return;
+  if(escolhido.size>5*1024*1024){situacao.textContent='A imagem pode ter no máximo 5 MB.';arquivo.value='';return}
+  const salvar=$('salvarFormulario');
+  if(salvar)salvar.disabled=true;
+  situacao.textContent='Enviando…';
+  try{
+   const envio=new FormData();
+   envio.append('arquivo',escolhido);
+   const resposta=await fetch('/api/treino/exercicios/demonstracao',{method:'POST',body:envio});
+   const corpo=await resposta.json().catch(()=>null);
+   if(!resposta.ok||!corpo?.caminho)throw Error(corpo?.erro||'Não foi possível enviar a imagem.');
+   valor.value=corpo.caminho;
+   link.value='';
+   situacao.textContent='Imagem enviada. Salve o exercício para confirmar.';
+   mostrar();
+  }catch(erro){
+   situacao.textContent=erro.message;
+   arquivo.value='';
+  }finally{
+   if(salvar)salvar.disabled=false;
+  }
+ };
+ caixa.append(modos,arquivo,link,situacao,previa,valor);
+ desenhar();
+ mostrar();
+ return caixa;
 }
 
 function configurarFormFicha() {
@@ -285,7 +365,9 @@ function configurarFormFicha() {
  alunoSelect.addEventListener('change',atualizarAvisoAluno);
 
  // Instrutor: só ativos (mantém o atual na edição, mesmo inativo).
- const instrutorAtual=modelo?.campos?.instrutorId||'';
+ // O professor logado já vem como instrutor da ficha nova.
+ const sessaoTreino=window.CesarSessao?.atual();
+ const instrutorAtual=modelo?.campos?.instrutorId||(!emEdicao&&sessaoTreino?.perfil==='PROFESSOR'?String(sessaoTreino.id):'');
  const instrutores=data.filter(x=>x.tipo==='instrutor'&&(x.estado!=='INATIVO'||(emEdicao&&String(x.id)===instrutorAtual)))
   .map(x=>[String(x.id),x.nome+' · CREF '+(x.campos?.cref||'')+(x.estado==='INATIVO'?' (inativo)':'')]);
  const instrutor=criarSelect('extra_instrutorId',instrutores,instrutores.some(([id])=>id===instrutorAtual)?instrutorAtual:'',
@@ -584,6 +666,13 @@ const COLUNAS_TREINO={
   ['Situação',x=>selo(x.estado==='INATIVO'?'INATIVO':'ATIVO',x.estado==='INATIVO'?'inativo':'ativo')],
   ['Fichas vigentes',x=>String(data.filter(f=>f.tipo==='ficha'&&estadoFicha(f)==='VIGENTE'&&f.campos?.instrutorId===String(x.id)).length)]
  ],
+ meusAlunos:[
+  ['Aluno',x=>registroPorId('aluno',x.referencia)?.nome||'#'+x.referencia],
+  ['Ficha',x=>x.nome],
+  ['Objetivo',x=>x.campos?.objetivo||'—'],
+  ['Vigência',x=>textoVigencia(x)],
+  ['Situação',x=>seloFicha(x)]
+ ],
  ficha:[
   ['Ficha',x=>x.nome],
   ['Aluno',x=>registroPorId('aluno',x.referencia)?.nome||'#'+x.referencia],
@@ -624,8 +713,8 @@ function renderizarTabelaTreino() {
  tabela.classList.add('tabela-treino');
  const ordemEstado={VIGENTE:0,VENCIDA:1,'SUBSTITUÍDA':2};
  const consulta=$('busca').value.trim().toLowerCase();
- const linhas=data.filter(x=>x.tipo===tipo)
-  .sort((a,b)=>tipo==='ficha'
+ const linhas=registrosDaAbaTreino()
+  .sort((a,b)=>tipo==='ficha'||tipo==='meusAlunos'
    ?(ordemEstado[estadoFicha(a)]??3)-(ordemEstado[estadoFicha(b)]??3)||b.id-a.id
    :a.nome.localeCompare(b.nome,'pt-BR'))
   .map(x=>({x,celulas:colunas.map(([,valor])=>valor(x))}))
@@ -633,7 +722,7 @@ function renderizarTabelaTreino() {
  // Instrutores: como em Alunos, mostra só os 10 primeiros; a busca encontra os demais.
  const cortado=tipo==='instrutor'&&linhas.length>10;
  if(cortado)linhas.length=10;
- const paginado=tipo==='exercicio'||tipo==='ficha';
+ const paginado=tipo!=='instrutor';
  const total=linhas.length;
  const totalPaginas=Math.max(1,Math.ceil(total/POR_PAGINA_TREINO));
  if(chavePaginaTreino!==tipo+'|'+consulta){chavePaginaTreino=tipo+'|'+consulta;paginaTreino=0}
@@ -683,6 +772,13 @@ function renderizarTabelaTreino() {
  $('indicadores').replaceChildren(...indicadoresTreino().map(([rotulo,valor])=>el('strong',rotulo+': '+valor)));
 }
 
+// Meus alunos: a ficha atual (vigente ou vencida) de cada aluno prescrita pelo professor logado.
+function registrosDaAbaTreino() {
+ if(tipo!=='meusAlunos')return data.filter(x=>x.tipo===tipo);
+ const professor=String(window.CesarSessao?.atual()?.id);
+ return data.filter(x=>x.tipo==='ficha'&&x.estado!=='SUBSTITUIDA'&&x.campos?.instrutorId===professor);
+}
+
 function renderizarPaginacaoTreino(tabela,visivel,totalPaginas,total) {
  let paginacao=document.getElementById('paginacaoTreino');
  if(!paginacao){
@@ -706,6 +802,10 @@ function renderizarPaginacaoTreino(tabela,visivel,totalPaginas,total) {
 }
 
 function indicadoresTreino() {
+ if(tipo==='meusAlunos'){
+  const minhas=registrosDaAbaTreino();
+  return [['Alunos',minhas.length],['Fichas vigentes',minhas.filter(f=>estadoFicha(f)==='VIGENTE').length],['Vencidas (renovar)',minhas.filter(f=>estadoFicha(f)==='VENCIDA').length]];
+ }
  if(tipo==='exercicio'){
   const exercicios=data.filter(x=>x.tipo==='exercicio');
   return [['Exercícios',exercicios.length],['Com equipamento em manutenção',exercicios.filter(equipamentoEmManutencao).length]];
@@ -776,13 +876,15 @@ function verRegistroTreino(registro) {
   const emFichas=data.filter(f=>f.tipo==='ficha'&&estadoFicha(f)==='VIGENTE'&&exerciciosDaFicha(f).some(x=>x.id===String(registro.id))).length;
   const equipamentoCelula=el('span',equipamento?equipamento.nome+' ':'Peso livre / nenhum');
   if(equipamentoEmManutencao(registro))equipamentoCelula.append(selo('Em manutenção','manutencao'));
+  const comAnimacao=CesarExecucao.tem(registro);
   return abrirDialogoTreino(registro.nome,'Exercício',[
+   ...(comAnimacao?[CesarExecucao.figura(registro)]:[]),
    listaDeDados([
     ['Grupo muscular',registro.campos?.musculo],
     ['Equipamento',equipamentoCelula],
     ['Em fichas vigentes',emFichas]
    ]),
-   ...(registro.detalhe?[notaFicha(registro.detalhe)]:[])
+   ...(registro.detalhe&&!comAnimacao?[notaFicha(registro.detalhe)]:[])
   ],[botao('Editar',()=>editarRegistroTreino(registro))]);
  }
  const fichas=data.filter(f=>f.tipo==='ficha'&&estadoFicha(f)==='VIGENTE'&&f.campos?.instrutorId===String(registro.id));
@@ -839,6 +941,7 @@ function verFicha(ficha) {
    const grupo=el('span',item.exercicio?.campos?.musculo||'');
    grupo.className='celula-secundaria';
    nome.append(grupo);
+   if(CesarExecucao.tem(item.exercicio))nome.append(CesarExecucao.botao(item.exercicio));
    const equipamento=equipamentoEmManutencao(item.exercicio);
    if(equipamento)nome.append(' ',selo('Em manutenção','manutencao'));
    const celulas=[String(indice+1),nome,item.series,item.repeticoes,item.descanso?item.descanso+' s':'—',item.carga?item.carga+' kg':'—',item.obs||'—'];

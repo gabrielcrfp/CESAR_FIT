@@ -27,6 +27,7 @@ public class SalvarExercicio {
                 exercicio = exercicios.porId(id).orElseThrow(() -> new RegraDeTreinoViolada("Exercício não encontrado"));
                 exercicio.alterar(c.nome(), c.grupoMuscular(), c.equipamentoId(), c.detalhes());
             }
+            exercicio.demonstrarCom(Demonstracao.de(c.demonstracao()));
             boolean repetido = exercicios.todos().stream()
                     .anyMatch(outro -> !outro.id().equals(id) && outro.temMesmoNomeQue(exercicio));
             if (repetido) throw new RegraDeTreinoViolada("Já existe um exercício com esse nome");

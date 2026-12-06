@@ -20,6 +20,10 @@ final class TreinoApresentacao {
         definir(c, "musculo", e.grupo() == null ? null : e.grupo().rotulo());
         definir(c, "equipamentoId", e.equipamentoId());
         if (consulta.equipamentoEmManutencao()) c.put("emManutencao", "true");
+        if (e.demonstracao() != null) {
+            c.put("demonstracao", e.demonstracao().caminho());
+            if (e.demonstracao().doCatalogo()) c.put("demonstracaoCatalogo", "true");
+        }
         return new Item(e.id(), "exercicio", e.nome(), "REGISTRADO", null, e.detalhes() == null ? "" : e.detalhes(), c);
     }
 

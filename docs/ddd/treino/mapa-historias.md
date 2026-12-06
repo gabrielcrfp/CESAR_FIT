@@ -7,6 +7,8 @@ A jornada vai da esquerda para a direita (atividades). Cada atividade tem as his
 | **Preparar o catálogo** | Como gestor, quero cadastrar exercícios com nome, grupo muscular e equipamento, para montar fichas com eles. | Cadastro de exercícios (baixa) | Entregue |
 | | Como gestor, quero ser impedido de cadastrar um exercício com nome repetido (sem diferenciar maiúsculas e acentos). | Cadastro de exercícios (baixa) | Entregue |
 | | Como gestor, quero ser impedido de excluir um exercício que está em alguma ficha. | Cadastro de exercícios (baixa) | Entregue |
+| | Como gestor, quero que o sistema já comece com um catálogo de exercícios comuns, para não cadastrar tudo do zero. | Cadastro de exercícios (baixa) | Entregue |
+| | Como professor, quero anexar a demonstração da execução (enviando a imagem ou colando um link), para orientar o aluno. | Cadastro de exercícios (baixa) | Entregue |
 | **Gerir os professores** | Como gestor, quero cadastrar instrutores com CREF válido e único. | Cadastro de instrutores (baixa) | Entregue |
 | | Como gestor, quero marcar um instrutor como inativo, para que ele não receba fichas novas sem perder as atuais. | Cadastro de instrutores (baixa) | Entregue |
 | | Como gestor, quero ser impedido de excluir um instrutor que tem fichas. | Cadastro de instrutores (baixa) | Entregue |
@@ -17,10 +19,12 @@ A jornada vai da esquerda para a direita (atividades). Cada atividade tem as his
 | | Como professor, quero ser impedido de prescrever para aluno inativo ou com instrutor inativo. | Ficha de treino (alta) | Entregue |
 | **Acompanhar a ficha** | Como professor, quero ver a ficha por divisão, imprimir e consultar o histórico de fichas do aluno. | Ficha de treino (alta) | Entregue |
 | | Como professor, quero saber quando a ficha venceu e quando um equipamento dela está em manutenção. | Ficha de treino (alta) | Entregue |
+| | Como professor, quero ver em "Meus alunos" a ficha atual de cada aluno que prescrevi e saber quais precisam ser renovadas. | Ficha de treino (alta) | Entregue |
 | | Como professor, quero editar a ficha vigente; a substituída não pode mais ser alterada. | Ficha de treino (alta) | Entregue |
 | | Como gestor, quero excluir fichas substituídas, mas nunca a vigente. | Ficha de treino (alta) | Entregue |
 | **Renovar** | Como professor, quero criar a próxima ficha a partir de uma existente, com a vigência recalculada a partir de hoje. | Renovar ficha (baixa) | Entregue |
 | **Treinar** | Como aluno, quero entrar com meu CPF e ver minha ficha vigente. | Área do aluno | Entregue |
+| | Como aluno, quero ver a animação de cada exercício da ficha, para executar corretamente. | Cadastro de exercícios (baixa) | Entregue |
 | | Como aluno, quero registrar as cargas que usei em cada exercício e ver minha evolução. | — | Próxima versão |
 
 Cenários BDD: [`ficha.feature`](../../../src/test/resources/features/treino/ficha.feature) e [`catalogo.feature`](../../../src/test/resources/features/treino/catalogo.feature).

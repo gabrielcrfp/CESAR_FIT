@@ -94,7 +94,13 @@ BoundedContext Treino implements PrescricaoDeTreino {
       - GrupoMuscular grupo
       Long equipamentoId
       String detalhes
+      - Demonstracao demonstracao
       def boolean temMesmoNomeQue(@Exercicio outro);
+      def void demonstrarCom(@Demonstracao demonstracao);
+    }
+    ValueObject Demonstracao {
+      String caminho
+      def boolean doCatalogo;
     }
     enum GrupoMuscular { PEITORAL, COSTAS, OMBROS, BICEPS, TRICEPS, ANTEBRACO, ABDOMEN, QUADRICEPS, POSTERIORES, GLUTEOS, PANTURRILHA, CORPO_INTEIRO, CARDIO }
 

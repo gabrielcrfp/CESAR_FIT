@@ -32,11 +32,13 @@ public class TreinoSteps {
     @Autowired FichaRepository fichas;
     @Autowired ExercicioRepository exercicios;
     @Autowired ConsultarTreino consultar;
+    @Autowired EnviarDemonstracao enviarDemonstracao;
 
     private final Map<String, Long> alunos = new HashMap<>();
     private final Map<String, Instrutor> instrutores = new HashMap<>();
     private final Map<String, Long> equipamentos = new HashMap<>();
     private String erro;
+    private String demonstracaoEnviada;
 
     @Before
     public void limpar() {
@@ -145,6 +147,31 @@ public class TreinoSteps {
         tentar(() -> salvarExercicio.executar(null, new ExercicioComando(nome, grupo, null, null)));
     }
 
+    @Quando("cadastro o exercício {string} do grupo {string} com a demonstração {string}")
+    public void cadastroComDemonstracao(String nome, String grupo, String demonstracao) {
+        tentar(() -> salvarExercicio.executar(null, new ExercicioComando(nome, grupo, null, null, demonstracao)));
+    }
+
+    @Quando("envio uma imagem GIF como demonstração do exercício {string}")
+    public void envioGif(String nome) {
+        tentar(() -> {
+            demonstracaoEnviada = enviarDemonstracao.executar(new byte[] {'G', 'I', 'F', '8', '9', 'a', 1, 0, 1, 0}).caminho();
+            Exercicio e = exercicioPorNome(nome);
+            salvarExercicio.executar(e.id(), new ExercicioComando(e.nome(), e.grupo().rotulo(), null, null, demonstracaoEnviada));
+        });
+    }
+
+    @Quando("envio um arquivo de texto como demonstração")
+    public void envioTexto() {
+        tentar(() -> enviarDemonstracao.executar("anotações do treino".getBytes()));
+    }
+
+    @Quando("removo a demonstração do exercício {string}")
+    public void removoDemonstracao(String nome) {
+        Exercicio e = exercicioPorNome(nome);
+        tentar(() -> salvarExercicio.executar(e.id(), new ExercicioComando(e.nome(), e.grupo().rotulo(), null, null, "")));
+    }
+
     @Quando("excluo o exercício {string}")
     public void excluoExercicio(String nome) {
         tentar(() -> excluirExercicio.executar(exercicioPorNome(nome).id()));
@@ -206,6 +233,25 @@ public class TreinoSteps {
     public void exercicioEmManutencao(String nome) {
         assertThat(consultar.exercicios()).filteredOn(c -> c.exercicio().nome().equals(nome)).singleElement()
                 .extracting(ConsultarTreino.ExercicioConsultado::equipamentoEmManutencao).isEqualTo(true);
+    }
+
+    @Então("o exercício {string} tem a demonstração {string}")
+    public void temDemonstracao(String nome, String caminho) {
+        assertThat(erro).isNull();
+        assertThat(exercicioPorNome(nome).demonstracao()).isEqualTo(new Demonstracao(caminho));
+    }
+
+    @Então("o exercício {string} mostra a imagem enviada")
+    public void mostraImagemEnviada(String nome) {
+        assertThat(erro).isNull();
+        assertThat(demonstracaoEnviada).startsWith("/midias/exercicios/").endsWith(".gif");
+        assertThat(exercicioPorNome(nome).demonstracao().caminho()).isEqualTo(demonstracaoEnviada);
+    }
+
+    @Então("o exercício {string} fica sem demonstração")
+    public void semDemonstracao(String nome) {
+        assertThat(erro).isNull();
+        assertThat(exercicioPorNome(nome).demonstracao()).isNull();
     }
 
     @Então("vejo o erro contendo {string}")

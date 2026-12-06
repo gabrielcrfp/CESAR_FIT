@@ -25,6 +25,10 @@ public class ExercicioJpa {
     @Column(length = 1000)
     String detalhes;
 
+    /** Caminho da animação de execução (ex.: /exercicios/supino-reto.gif). */
+    @Column(length = 200)
+    String demonstracao;
+
     protected ExercicioJpa() {}
 
     public Long getId() { return id; }

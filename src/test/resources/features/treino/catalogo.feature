@@ -1,7 +1,7 @@
 # language: pt
 Funcionalidade: Cadastro de exercícios e de instrutores
   Como gestor da academia
-  Quero manter o catálogo de exercícios e os instrutores
+  Quero manter o catálogo de exercícios, com a demonstração da execução, e os instrutores
   Para que as fichas sejam montadas com dados válidos
 
   Contexto:
@@ -21,6 +21,28 @@ Funcionalidade: Cadastro de exercícios e de instrutores
   Cenário: Exercício fora de fichas pode ser excluído
     Quando excluo o exercício "Supino reto"
     Então o exercício "Supino reto" não existe mais
+
+  Cenário: Exercício com demonstração por link
+    Quando cadastro o exercício "Rosca Scott" do grupo "Bíceps" com a demonstração "https://site.com/scott.gif"
+    Então o exercício "Rosca Scott" tem a demonstração "https://site.com/scott.gif"
+
+  Cenário: Link de demonstração precisa ser http ou https
+    Quando cadastro o exercício "Rosca Scott" do grupo "Bíceps" com a demonstração "javascript:alert(1)"
+    Então vejo o erro contendo "Demonstração inválida"
+
+  Cenário: Demonstração enviada como arquivo
+    Quando envio uma imagem GIF como demonstração do exercício "Supino reto"
+    Então o exercício "Supino reto" mostra a imagem enviada
+
+  Cenário: Arquivo que não é imagem é recusado
+    Quando envio um arquivo de texto como demonstração
+    Então vejo o erro contendo "Formato não aceito"
+
+  Cenário: Demonstração pode ser removida
+    Dado o exercício "Remada baixa" do grupo "Costas"
+    Quando cadastro o exercício "Puxada" do grupo "Costas" com a demonstração "https://site.com/puxada.gif"
+    E removo a demonstração do exercício "Puxada"
+    Então o exercício "Puxada" fica sem demonstração
 
   Cenário: CREF não pode se repetir
     Quando cadastro o instrutor "Diego" com CREF "123456-g/pe"

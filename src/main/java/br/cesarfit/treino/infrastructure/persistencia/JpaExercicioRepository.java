@@ -1,5 +1,6 @@
 package br.cesarfit.treino.infrastructure.persistencia;
 
+import br.cesarfit.treino.domain.Demonstracao;
 import br.cesarfit.treino.domain.Exercicio;
 import br.cesarfit.treino.domain.ExercicioRepository;
 import java.util.List;
@@ -35,6 +36,7 @@ public class JpaExercicioRepository implements ExercicioRepository {
         linha.grupoMuscular = exercicio.grupo();
         linha.equipamentoId = exercicio.equipamentoId();
         linha.detalhes = exercicio.detalhes();
+        linha.demonstracao = exercicio.demonstracao() == null ? null : exercicio.demonstracao().caminho();
         exercicio.identificar(jpa.save(linha).id);
         return exercicio;
     }
@@ -47,6 +49,7 @@ public class JpaExercicioRepository implements ExercicioRepository {
     private static Exercicio paraDominio(ExercicioJpa linha) {
         // A linha pode ser um proxy (referência criada pela ficha); os campos só são lidos no objeto real.
         linha = (ExercicioJpa) Hibernate.unproxy(linha);
-        return Exercicio.reconstituir(linha.id, linha.nome, linha.grupoMuscular, linha.equipamentoId, linha.detalhes);
+        return Exercicio.reconstituir(linha.id, linha.nome, linha.grupoMuscular, linha.equipamentoId, linha.detalhes,
+                Demonstracao.de(linha.demonstracao));
     }
 }

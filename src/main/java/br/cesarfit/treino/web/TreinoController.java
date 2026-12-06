@@ -3,7 +3,10 @@ package br.cesarfit.treino.web;
 import br.cesarfit.treino.application.*;
 import java.time.LocalDate;
 import java.util.*;
+import java.io.IOException;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
 
 /** Endpoints do Treino. Recebe o formulário da tela e o traduz em comandos dos casos de uso. */
@@ -27,10 +30,12 @@ public class TreinoController {
     private final AlterarFicha alterarFicha;
     private final ExcluirFicha excluirFicha;
     private final ConsultarTreino consultar;
+    private final EnviarDemonstracao enviarDemonstracao;
 
     public TreinoController(SalvarExercicio salvarExercicio, ExcluirExercicio excluirExercicio,
             SalvarInstrutor salvarInstrutor, ExcluirInstrutor excluirInstrutor, CriarFicha criarFicha,
-            AlterarFicha alterarFicha, ExcluirFicha excluirFicha, ConsultarTreino consultar) {
+            AlterarFicha alterarFicha, ExcluirFicha excluirFicha, ConsultarTreino consultar,
+            EnviarDemonstracao enviarDemonstracao) {
         this.salvarExercicio = salvarExercicio;
         this.excluirExercicio = excluirExercicio;
         this.salvarInstrutor = salvarInstrutor;
@@ -39,6 +44,7 @@ public class TreinoController {
         this.alterarFicha = alterarFicha;
         this.excluirFicha = excluirFicha;
         this.consultar = consultar;
+        this.enviarDemonstracao = enviarDemonstracao;
     }
 
     @GetMapping("/exercicios")
@@ -106,6 +112,17 @@ public class TreinoController {
         excluirFicha.executar(id);
     }
 
+    /** Upload da imagem de execução; devolve o caminho a ser gravado no exercício. */
+    @PostMapping("/exercicios/demonstracao")
+    public Map<String, String> enviarDemonstracao(@RequestParam("arquivo") MultipartFile arquivo) throws IOException {
+        return Map.of("caminho", enviarDemonstracao.executar(arquivo.getBytes()).caminho());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, String>> arquivoGrande() {
+        return ResponseEntity.badRequest().body(Map.of("erro", "A imagem pode ter no máximo 5 MB"));
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<Map<String, String>> erro(IllegalArgumentException e) {
         return ResponseEntity.badRequest().body(Map.of("erro", String.valueOf(e.getMessage())));
@@ -113,7 +130,7 @@ public class TreinoController {
 
     private static ExercicioComando exercicio(Pedido p) {
         return new ExercicioComando(p.nome(), p.campo("musculo"), id(p.campo("equipamentoId")),
-                p.detalhes());
+                p.detalhes(), p.campo("demonstracao"));
     }
 
     private static InstrutorComando instrutor(Pedido p) {

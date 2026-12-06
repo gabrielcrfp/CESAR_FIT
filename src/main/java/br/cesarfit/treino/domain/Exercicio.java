@@ -7,6 +7,7 @@ public class Exercicio {
     private GrupoMuscular grupo;
     private Long equipamentoId;
     private String detalhes;
+    private Demonstracao demonstracao;
 
     private Exercicio(Long id) {
         this.id = id;
@@ -30,16 +31,27 @@ public class Exercicio {
     /** Reconstrói um exercício já gravado (dados antigos podem ter o grupo ausente). */
     public static Exercicio reconstituir(Long id, String nome, GrupoMuscular grupo, Long equipamentoId,
             String detalhes) {
+        return reconstituir(id, nome, grupo, equipamentoId, detalhes, null);
+    }
+
+    public static Exercicio reconstituir(Long id, String nome, GrupoMuscular grupo, Long equipamentoId,
+            String detalhes, Demonstracao demonstracao) {
         Exercicio exercicio = new Exercicio(id);
         exercicio.nome = nome;
         exercicio.grupo = grupo;
         exercicio.equipamentoId = equipamentoId;
         exercicio.detalhes = detalhes;
+        exercicio.demonstracao = demonstracao;
         return exercicio;
     }
 
     public boolean temMesmoNomeQue(Exercicio outro) {
         return Texto.normalizar(nome).equals(Texto.normalizar(outro.nome));
+    }
+
+    /** Define (ou remove, com null) a animação de execução. */
+    public void demonstrarCom(Demonstracao demonstracao) {
+        this.demonstracao = demonstracao;
     }
 
     public void identificar(Long id) {
@@ -51,4 +63,5 @@ public class Exercicio {
     public GrupoMuscular grupo() { return grupo; }
     public Long equipamentoId() { return equipamentoId; }
     public String detalhes() { return detalhes; }
+    public Demonstracao demonstracao() { return demonstracao; }
 }

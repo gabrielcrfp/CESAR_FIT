@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <link rel="icon" type="image/png" href="/images/favicon.png"><title>Minha área | CESARFIT</title>
-<script src="/sessao.js"></script>
+<script src="/sessao.js"></script><script src="/execucao.js"></script>
 <script>CesarSessao.exigir(['ALUNO']);</script>
 <style>
 *{box-sizing:border-box}
@@ -89,6 +89,12 @@ function tabela(cabecalho,linhas){
  return t;
 }
 
+function celulaExercicio(exercicio){
+ const celula=el('span',(exercicio?.nome||'Exercício removido')+(exercicio?.campos?.emManutencao?' (equipamento em manutenção)':''));
+ if(CesarExecucao.tem(exercicio))celula.append(CesarExecucao.botao(exercicio));
+ return celula;
+}
+
 async function carregarFicha(){
  const [fichas,exercicios,instrutores]=await Promise.all(['fichas','exercicios','instrutores'].map(r=>obter('/api/treino/'+r)));
  const ficha=fichas.find(f=>f.referencia===sessao.id&&f.estado!=='SUBSTITUIDA');
@@ -111,7 +117,7 @@ async function carregarFicha(){
   bloco.append(el('h3','Treino '+divisao+' · '+doTreino.length+' exercício(s)'));
   const rolagem=el('div');rolagem.className='tabela';
   rolagem.append(tabela(['#','Exercício','Séries','Repetições','Descanso','Carga','Observação'],
-   doTreino.map((i,n)=>[String(n+1),(i.exercicio?.nome||'Exercício removido')+(i.exercicio?.campos?.emManutencao?' (equipamento em manutenção)':''),
+   doTreino.map((i,n)=>[String(n+1),celulaExercicio(i.exercicio),
     i.series,i.repeticoes,i.descanso?i.descanso+' s':'—',i.carga?i.carga+' kg':'—',i.obs||'—'])));
   bloco.append(rolagem);
   partes.push(bloco);

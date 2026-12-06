@@ -19,7 +19,8 @@
 | **Vigente / Substituída / Vencida** | A ficha em uso; a que foi trocada por uma nova; a vigente cuja validade já passou |
 | **Prescrever** | Criar uma ficha nova para o aluno; a vigente anterior passa a substituída |
 | **Renovar** | Criar a próxima ficha a partir de uma existente, com a vigência recontada a partir de hoje |
-| **Exercício** | Item do catálogo da academia, com grupo muscular e, opcionalmente, o equipamento usado |
+| **Exercício** | Item do catálogo da academia, com grupo muscular e, opcionalmente, o equipamento usado e a demonstração |
+| **Demonstração** | Animação que mostra como o exercício é executado: do catálogo, enviada pelo professor ou por link |
 | **Instrutor** | Professor com CREF (`000000-G/UF`); inativo não recebe fichas novas |
 
 ## Estratégico
@@ -49,7 +50,7 @@ O modelo completo está em [treino/cesarfit-treino.cml](treino/cesarfit-treino.c
 | Agregado | Raiz | Entidades / objetos de valor internos | Repositório |
 |---|---|---|---|
 | Fichas | `Ficha` | `ItemPrescrito`, `Vigencia`, `Duracao`, `Repeticoes`, `Divisao`, `Objetivo`, `EstadoFicha` | `FichaRepository` |
-| Exercícios | `Exercicio` | `GrupoMuscular` | `ExercicioRepository` |
+| Exercícios | `Exercicio` | `GrupoMuscular`, `Demonstracao` (animação de execução) | `ExercicioRepository` |
 | Instrutores | `Instrutor` | `Cref` | `InstrutorRepository` |
 
 - As referências entre agregados e contextos são **por id**: a ficha guarda `alunoId` e `instrutorId`, o item guarda `exercicioId` e o exercício guarda `equipamentoId`.
@@ -61,7 +62,7 @@ O modelo completo está em [treino/cesarfit-treino.cml](treino/cesarfit-treino.c
   - ao menos um item, sem repetir exercício, no máximo 10 por divisão;
   - ficha substituída não pode ser alterada, e a vigente não pode ser excluída.
 - **Regras dos outros agregados:** nome de exercício único (sem diferenciar maiúsculas e acentos); exercício em uso não é excluído; CREF único e no formato `000000-G/UF`; instrutor com fichas não é excluído.
-- **Casos de uso (`application`):** `CriarFicha` (também usado para renovar), `AlterarFicha`, `ExcluirFicha`, `SalvarExercicio`, `ExcluirExercicio`, `SalvarInstrutor`, `ExcluirInstrutor` e `ConsultarTreino` (leitura, já com a situação calculada: vencida, equipamento em manutenção).
+- **Casos de uso (`application`):** `CriarFicha` (também usado para renovar), `AlterarFicha`, `ExcluirFicha`, `SalvarExercicio`, `EnviarDemonstracao` (confere tipo pelo conteúdo e tamanho até 5 MB; guarda pela porta `MidiasDoTreino`, adaptador `MidiasEmDisco`), `ExcluirExercicio`, `SalvarInstrutor`, `ExcluirInstrutor` e `ConsultarTreino` (leitura, já com a situação calculada: vencida, equipamento em manutenção).
 
 ## Operacional
 
@@ -81,7 +82,7 @@ Cada agregado tem tabelas próprias, mapeadas com JPA em `infrastructure/persist
 
 ```
 instrutor      (id, nome, cref, especialidade, telefone, ativo)
-exercicio      (id, nome, grupo_muscular, equipamento_id, detalhes)
+exercicio      (id, nome, grupo_muscular, equipamento_id, detalhes, demonstracao)
 ficha          (id, aluno_id, titulo, instrutor_id → instrutor, objetivo, observacoes,
                 inicio, duracao, validade, estado)
 item_prescrito (id, ficha_id → ficha, exercicio_id → exercicio, ordem, divisao, series,
@@ -96,17 +97,19 @@ item_prescrito (id, ficha_id → ficha, exercicio_id → exercicio, ordem, divis
 ### API e telas
 
 - **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`. Leitura e escrita passam pelos casos de uso; a tela não recalcula regras de negócio.
-- **Telas:** abas Exercícios, Instrutores e Fichas em `index.html` + `treino.js` (gestão e professor); a ficha vigente do aluno aparece em `aluno.html`.
+- **Telas:** abas Exercícios, Instrutores e Fichas em `index.html` + `treino.js` (gestão e professor). O professor tem ainda a aba **Meus alunos**, com a ficha atual de cada aluno que ele prescreveu, e já entra como instrutor nas fichas novas. A ficha vigente do aluno aparece em `aluno.html`.
 
 ### Testes
 
 - `FichaTest`: invariantes do agregado e objetos de valor, sem Spring.
 - `TreinoIntegracaoTest`: casos de uso com o banco, gravação nas tabelas e vínculos com Matrículas e Manutenção.
 - `MigracaoTreinoTest`: cópia do formato antigo para as tabelas novas.
-- **BDD (Cucumber):** `CucumberTreinoTest` executa `ficha.feature` e `catalogo.feature` (16 cenários) por meio de `TreinoSteps`.
+- `DemonstracaoTest`: catálogo inicial (uma vez só, sem duplicar nomes), envio de imagem e link colado.
+- **BDD (Cucumber):** `CucumberTreinoTest` executa `ficha.feature` e `catalogo.feature` (21 cenários) por meio de `TreinoSteps`.
 
 ### Decisões
 
 - **VENCIDA não é gravada:** é derivada da validade, sem rotinas de atualização.
 - **Renovar não é um caso de uso separado:** a tela pré-preenche o formulário e reutiliza `CriarFicha`, com todas as regras da prescrição.
+- **Catálogo inicial em vez de cadastro vazio:** `CatalogoInicialDeExercicios` roda após a inicialização (`ApplicationReadyEvent`), uma única vez. Desligado nos testes (`cesarfit.treino.catalogo-inicial=false`).
 - **Sem "nível do aluno":** a compatibilidade entre exercício e aluno é decisão do professor, não uma regra do sistema.

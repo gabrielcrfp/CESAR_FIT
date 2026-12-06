@@ -14,6 +14,11 @@ public class TreinoConfig {
     }
 
     @Bean
+    public EnviarDemonstracao enviarDemonstracao(MidiasDoTreino m) {
+        return new EnviarDemonstracao(m);
+    }
+
+    @Bean
     public ExcluirExercicio excluirExercicio(Transacao t, ExercicioRepository e, FichaRepository f) {
         return new ExcluirExercicio(t, e, f);
     }

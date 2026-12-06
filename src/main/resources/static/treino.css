@@ -104,3 +104,11 @@
 #dialogoTreino[open]::backdrop{animation:fundo-entrar .22s ease-out}
 .prescricao-item{animation:dialogo-entrar .2s ease-out}
 @media (prefers-reduced-motion:reduce){#dialogoTreino[open],#dialogoTreino[open]::backdrop,.prescricao-item{animation:none}}
+
+/* Demonstração da execução no cadastro de exercício */
+.campo-demonstracao{border:1px solid #e4e4e7;border-radius:12px;padding:12px 14px;display:grid;gap:10px;margin:0}
+.campo-demonstracao legend{font-weight:650;padding:0 6px}
+.modos-demonstracao{display:flex;gap:8px;flex-wrap:wrap}
+.previa-demonstracao{display:flex;gap:12px;align-items:flex-end}
+.previa-demonstracao img{width:140px;height:140px;object-fit:contain;border:1px solid #e4e4e7;border-radius:10px;background:#fff}
+.campo-demonstracao [hidden]{display:none!important}

@@ -38,6 +38,8 @@ const CesarSessao=(()=>{
   for(const [nome,abas] of Object.entries(ABAS_OCULTAS[sessao?.perfil]||{})){
    if(modulos[nome])modulos[nome]=modulos[nome].filter(aba=>!abas.includes(aba));
   }
+  // O professor começa pela lista dos próprios alunos.
+  if(sessao?.perfil==='PROFESSOR'&&modulos.Treinos)modulos.Treinos=['meusAlunos',...modulos.Treinos];
   return modulos;
  }
 
