@@ -84,7 +84,9 @@ const CesarSessao=(()=>{
    +'.entrando{animation:entrar .3s ease-out both}'
    +'@media (prefers-reduced-motion:reduce){.entrando{animation:none}}';
   document.head.append(estilo);
-  const blocos=()=>[...document.querySelectorAll('main > section')].filter(b=>!b.hidden&&b.offsetParent!==null);
+  // Blocos = seções e barras de abas visíveis do main, inclusive dentro dos painéis (sem contar o que está dentro de outra seção).
+  const blocos=()=>[...document.querySelectorAll('main section, main .abas, main [role=tablist]')]
+   .filter(b=>!b.parentElement.closest('section')&&b.offsetParent!==null);
   const reanimar=(lista)=>lista.forEach((bloco,i)=>{
    bloco.classList.remove('entrando');
    void bloco.offsetWidth;
@@ -93,11 +95,12 @@ const CesarSessao=(()=>{
   });
   const inicial=blocos();
   reanimar(inicial.length?inicial:[...document.querySelectorAll('main')]);
-  // Troca de aba: botões com aria-pressed; anima os blocos visíveis, menos o que tem as abas.
+  // Troca de aba: botões com aria-pressed; anima os blocos que vêm depois das abas (o conteúdo da aba).
   document.addEventListener('click',evento=>{
    const botao=evento.target.closest('button[aria-pressed]');
    if(!botao)return;
-   setTimeout(()=>reanimar(blocos().filter(b=>!b.contains(botao))));
+   setTimeout(()=>reanimar(blocos().filter(b=>!b.contains(botao)
+    &&(botao.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING))));
   });
  }
  quandoPronto(prepararAnimacoes);

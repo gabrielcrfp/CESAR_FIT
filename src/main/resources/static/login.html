@@ -9,7 +9,8 @@
 :root{--laranja:#ff6600;--laranja-escuro:#c94b00;--tinta:#111;--suave:#71717a;--linha:#e4e4e7}
 body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;color:var(--tinta);
  background:radial-gradient(circle at 15% 20%,#ff66002e,transparent 40%),radial-gradient(circle at 85% 85%,#ff660024,transparent 45%),#0d0d0d}
-main{width:min(880px,100%);display:grid;grid-template-columns:1.05fr 1fr;background:white;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px #000a}
+/* Altura fixa: o cartão já abre do tamanho que fica quando aparecem a senha e o selo. */
+main{width:min(880px,100%);min-height:540px;display:grid;grid-template-columns:1.05fr 1fr;background:white;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px #000a}
 .vitrine{position:relative;padding:44px 40px;color:#e4e4e7;display:flex;flex-direction:column;justify-content:space-between;gap:32px;
  background:linear-gradient(160deg,#1c1c1c 0%,#111 55%,#2a1203 100%);overflow:hidden}
 .vitrine:after{content:"";position:absolute;right:-90px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:38px solid #ff660026}
@@ -44,7 +45,7 @@ button{font:inherit;font-weight:700;background:var(--laranja-escuro);color:white
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid #f60;outline-offset:2px}
 @media(max-width:760px){
- main{grid-template-columns:1fr}
+ main{grid-template-columns:1fr;min-height:0}
  .vitrine{padding:28px 24px;gap:18px}
  .vitrine .chamada{display:none}
  .painel{padding:28px 24px}
