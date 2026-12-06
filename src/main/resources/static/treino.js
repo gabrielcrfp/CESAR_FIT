@@ -21,6 +21,8 @@ let ultimaAbaTreino=null;
 const POR_PAGINA_TREINO=10;
 let paginaTreino=0;
 let chavePaginaTreino='';
+// Filtros escolhidos em cada aba (ao lado da busca); ficam guardados ao trocar de aba.
+const filtrosTreino={exercicio:{},instrutor:{},ficha:{},meusAlunos:{}};
 
 function configurarTreino() {
  specs.exercicio=['Exercícios',N('Exercício'),A('Detalhes')];
@@ -175,10 +177,10 @@ function fichaAtualDoAluno(alunoId){
 /* ---------- formulários ---------- */
 
 const TEXTOS_TREINO={
- exercicio:{titulo:'Exercícios cadastrados',busca:'Pesquisar exercícios',dica:'Nome, grupo muscular ou equipamento',vazio:'Nenhum exercício cadastrado ainda.',semResultado:'Nenhum exercício encontrado.',salvar:'Salvar exercício',novo:'Novo exercício',editar:'Editar exercício'},
- instrutor:{titulo:'Instrutores cadastrados',busca:'Pesquisar instrutores',dica:'Nome, CREF ou especialidade',vazio:'Nenhum instrutor cadastrado ainda.',semResultado:'Nenhum instrutor encontrado.',salvar:'Salvar instrutor',novo:'Novo instrutor',editar:'Editar instrutor'},
- meusAlunos:{titulo:'Meus alunos',busca:'Pesquisar meus alunos',dica:'Aluno, ficha, objetivo ou situação',vazio:'Você ainda não prescreveu fichas.',semResultado:'Nenhum aluno encontrado.',novo:'Nova ficha de treino'},
- ficha:{titulo:'Fichas de treino',busca:'Pesquisar fichas',dica:'Aluno, título, instrutor ou situação',vazio:'Nenhuma ficha criada ainda.',semResultado:'Nenhuma ficha encontrada.',salvar:'Salvar ficha',novo:'Nova ficha de treino',editar:'Editar ficha'}
+ exercicio:{titulo:'Exercícios cadastrados',busca:'Pesquisar exercícios',dica:'Nome do exercício',vazio:'Nenhum exercício cadastrado ainda.',semResultado:'Nenhum exercício encontrado.',salvar:'Salvar exercício',novo:'Novo exercício',editar:'Editar exercício'},
+ instrutor:{titulo:'Instrutores cadastrados',busca:'Pesquisar instrutores',dica:'Nome ou CREF',vazio:'Nenhum instrutor cadastrado ainda.',semResultado:'Nenhum instrutor encontrado.',salvar:'Salvar instrutor',novo:'Novo instrutor',editar:'Editar instrutor'},
+ meusAlunos:{titulo:'Meus alunos',busca:'Pesquisar meus alunos',dica:'Nome do aluno ou da ficha',vazio:'Você ainda não prescreveu fichas.',semResultado:'Nenhum aluno encontrado.',novo:'Nova ficha de treino'},
+ ficha:{titulo:'Fichas de treino',busca:'Pesquisar fichas',dica:'Aluno ou título da ficha',vazio:'Nenhuma ficha criada ainda.',semResultado:'Nenhuma ficha encontrada.',salvar:'Salvar ficha',novo:'Nova ficha de treino',editar:'Editar ficha'}
 };
 
 function aposRenderTreino() {
@@ -732,12 +734,14 @@ function renderizarTabelaTreino() {
  if(!colunas){
   const paginacao=document.getElementById('paginacaoTreino');
   if(paginacao)paginacao.style.display='none';
+  renderizarFiltrosTreino(false);
   return;
  }
+ renderizarFiltrosTreino(Boolean(FILTROS_TREINO[tipo]));
  tabela.classList.add('tabela-treino');
  const ordemEstado={VIGENTE:0,VENCIDA:1,'SUBSTITUÍDA':2};
  const consulta=$('busca').value.trim().toLowerCase();
- const linhas=registrosDaAbaTreino()
+ const linhas=registrosDaAbaTreino().filter(passaNosFiltros)
   .sort((a,b)=>tipo==='ficha'||tipo==='meusAlunos'
    ?(ordemEstado[estadoFicha(a)]??3)-(ordemEstado[estadoFicha(b)]??3)||b.id-a.id
    :a.nome.localeCompare(b.nome,'pt-BR'))
@@ -749,7 +753,8 @@ function renderizarTabelaTreino() {
  const paginado=tipo!=='instrutor';
  const total=linhas.length;
  const totalPaginas=Math.max(1,Math.ceil(total/POR_PAGINA_TREINO));
- if(chavePaginaTreino!==tipo+'|'+consulta){chavePaginaTreino=tipo+'|'+consulta;paginaTreino=0}
+ const chave=[tipo,consulta,JSON.stringify(filtrosTreino[tipo]||{})].join('|');
+ if(chavePaginaTreino!==chave){chavePaginaTreino=chave;paginaTreino=0}
  paginaTreino=Math.min(paginaTreino,totalPaginas-1);
  if(paginado)linhas.splice(0,paginaTreino*POR_PAGINA_TREINO);
  if(paginado&&linhas.length>POR_PAGINA_TREINO)linhas.length=POR_PAGINA_TREINO;
@@ -791,9 +796,87 @@ function renderizarTabelaTreino() {
  $('tituloLista').textContent=textos.titulo;
  $('rotuloBusca').textContent=textos.busca;
  $('busca').placeholder=textos.dica;
+ const filtrando=Object.values(filtrosTreino[tipo]||{}).some(Boolean);
  $('estadoBusca').textContent=cortado?'Exibindo até 10 resultados. Refine a busca se precisar.'
-  :linhas.length?'':consulta?textos.semResultado:textos.vazio;
+  :linhas.length?'':consulta||filtrando?textos.semResultado:textos.vazio;
  $('indicadores').replaceChildren(...indicadoresTreino().map(([rotulo,valor])=>el('strong',rotulo+': '+valor)));
+}
+
+// Filtros de cada aba: rótulo, opções (montadas na hora, a partir dos dados atuais) e o teste de cada registro.
+const situacoesFicha=[['VIGENTE','Vigente'],['VENCIDA','Vencida'],['SUBSTITUIDA','Substituída']];
+const FILTRO_INSTRUTOR_DA_FICHA={chave:'instrutor',rotulo:'Instrutor',
+ opcoes:()=>data.filter(x=>x.tipo==='instrutor').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(i=>[String(i.id),i.nome]),
+ testa:(x,v)=>x.campos?.instrutorId===v};
+const FILTRO_OBJETIVO={chave:'objetivo',rotulo:'Objetivo',opcoes:()=>TREINO.objetivos.map(o=>[o,o]),testa:(x,v)=>x.campos?.objetivo===v};
+const FILTROS_TREINO={
+ exercicio:[
+  {chave:'grupo',rotulo:'Grupo muscular',opcoes:()=>TREINO.grupos.map(g=>[g,g]),testa:(x,v)=>x.campos?.musculo===v},
+  {chave:'equipamento',rotulo:'Equipamento',
+   opcoes:()=>[['nenhum','Peso livre / nenhum'],...data.filter(x=>x.tipo==='equipamento').sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR')).map(e=>[String(e.id),e.nome])],
+   testa:(x,v)=>v==='nenhum'?!x.campos?.equipamentoId:x.campos?.equipamentoId===v}
+ ],
+ instrutor:[
+  {chave:'situacao',rotulo:'Situação',opcoes:()=>[['ATIVO','Ativo'],['INATIVO','Inativo']],testa:(x,v)=>(x.estado==='INATIVO'?'INATIVO':'ATIVO')===v},
+  {chave:'especialidade',rotulo:'Especialidade',
+   opcoes:()=>[...new Set(data.filter(x=>x.tipo==='instrutor').map(x=>x.campos?.especialidade?.trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(e=>[e,e]),
+   testa:(x,v)=>x.campos?.especialidade?.trim()===v}
+ ],
+ ficha:[
+  {chave:'situacao',rotulo:'Situação',opcoes:()=>situacoesFicha,testa:(x,v)=>x.estado===v},
+  FILTRO_INSTRUTOR_DA_FICHA,
+  FILTRO_OBJETIVO
+ ],
+ meusAlunos:[
+  {chave:'situacao',rotulo:'Situação',opcoes:()=>situacoesFicha.slice(0,2),testa:(x,v)=>x.estado===v},
+  FILTRO_OBJETIVO
+ ]
+};
+
+function passaNosFiltros(x) {
+ const escolhidos=filtrosTreino[tipo]||{};
+ return (FILTROS_TREINO[tipo]||[]).every(f=>!escolhidos[f.chave]||f.testa(x,escolhidos[f.chave]));
+}
+
+// Selects ao lado da busca, conforme a aba.
+function renderizarFiltrosTreino(visivel) {
+ let filtros=document.getElementById('filtrosTreino');
+ if(!visivel){
+  if(filtros)filtros.hidden=true;
+  return;
+ }
+ if(!filtros){
+  const rotuloBusca=$('busca').closest('label');
+  const barra=el('div','');
+  barra.className='barra-busca';
+  rotuloBusca.before(barra);
+  filtros=el('div','');
+  filtros.id='filtrosTreino';
+  filtros.className='filtros-treino';
+  barra.append(rotuloBusca,filtros);
+ }
+ filtros.hidden=false;
+ const escolhidos=filtrosTreino[tipo];
+ const selects=FILTROS_TREINO[tipo].map(f=>{
+  const opcoes=f.opcoes();
+  // Uma opção que deixou de existir (ex.: equipamento excluído) volta para "Todos".
+  if(escolhidos[f.chave]&&!opcoes.some(([valor])=>valor===escolhidos[f.chave]))escolhidos[f.chave]='';
+  return criarFiltro(f.rotulo,f.chave,[['','Todos'],...opcoes]);
+ });
+ const limpar=botao('Limpar filtros',()=>{filtrosTreino[tipo]={};renderizarTabelaTreino()},'botao-secundario');
+ limpar.hidden=!Object.values(escolhidos).some(Boolean);
+ filtros.replaceChildren(...selects,limpar);
+}
+
+function criarFiltro(rotulo,chave,opcoes) {
+ const escolhidos=filtrosTreino[tipo];
+ const label=el('label',rotulo);
+ const select=document.createElement('select');
+ for(const [valor,texto] of opcoes)select.append(new Option(texto,valor));
+ select.value=escolhidos[chave]||'';
+ select.onchange=()=>{escolhidos[chave]=select.value;renderizarTabelaTreino()};
+ if(escolhidos[chave])select.classList.add('filtro-ativo');
+ label.append(select);
+ return label;
 }
 
 // Meus alunos: a ficha atual (vigente ou vencida) de cada aluno prescrita pelo professor logado.

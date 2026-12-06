@@ -121,3 +121,11 @@
 .zona-texto strong{font-size:14px;color:#3f3f46;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .zona-texto small{color:#71717a;font-size:12px}
 .entrada-arquivo-oculta{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Busca com filtros (aba Exercícios) */
+.barra-busca{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.barra-busca>label:first-child{flex:1 1 260px}
+.filtros-treino{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.filtros-treino label{min-width:170px}
+.filtros-treino select.filtro-ativo{border-color:#ff6600;background:#fff4eb}
+.filtros-treino[hidden]{display:none!important}
