@@ -6,6 +6,7 @@ import br.cesarfit.treino.domain.InstrutorRepository;
 import java.util.Objects;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Login único: o tipo de conta é reconhecido pelo que a pessoa digita.
@@ -28,6 +29,7 @@ public class EntrarNoSistema {
         this.senhaGestao = senhaGestao;
     }
 
+    @Transactional(readOnly = true)
     public Sessao executar(String identificador, String senha) {
         String informado = Objects.toString(identificador, "").trim();
         if (informado.isEmpty()) throw new IllegalArgumentException("Informe seu usuário");

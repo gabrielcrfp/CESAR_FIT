@@ -11,7 +11,7 @@ mvn spring-boot:run      # abre em http://localhost:8081
 mvn test                 # testes unitários, de integração e cenários Cucumber
 ```
 
-Os dados ficam em um banco H2 em arquivo (`data/cesarfit`). Para começar do zero, apague a pasta `data/` com o app parado. Na primeira execução, o app cadastra três planos (Essencial, Completo e Premium), um catálogo de 46 exercícios com animação de execução e ajusta automaticamente os dados de versões anteriores. Imagens enviadas pela tela ficam em `data/midias/`.
+Os dados ficam em um banco H2 em arquivo (`data/cesarfit`). Para começar do zero, apague a pasta `data/` com o app parado. Na primeira execução, o app cadastra três planos (Essencial, Completo e Premium), um catálogo de 46 exercícios com animação de execução, um professor e um aluno de demonstração, e ajusta automaticamente os dados de versões anteriores. Imagens enviadas pela tela ficam em `data/midias/`.
 
 ## Acesso (login único)
 
@@ -22,6 +22,14 @@ Ao abrir o sistema, a tela `login.html` pede só o **usuário**; o tipo de conta
 | **Aluno** | CPF cadastrado na matrícula | Minha área (`aluno.html`): ficha de treino vigente, avaliações e metas |
 | **Professor** | CREF de um instrutor **ativo** | Treinos (Meus alunos, Exercícios e Fichas) e Avaliações |
 | **Gestão** | Usuário `gestao` e senha `gestao123` (em `application.properties`) | Todos os módulos |
+
+**Contas de demonstração** (criadas na primeira execução, uma vez só):
+
+| Perfil | Usuário |
+|---|---|
+| Professor | `123456-G/PE` (Carla Mendes) |
+| Aluno | `529.982.247-25` (João Silva, matriculado no plano Completo) |
+| Gestão | `gestao` / `gestao123` |
 
 É um protótipo: aluno e professor ainda não têm senha, e a separação é feita nas telas (`sessao.js`); a API ainda não exige login. Código em `br.cesarfit.acesso` (`EntrarNoSistema`, `POST /api/login`).
 
@@ -35,6 +43,7 @@ Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front
 src/main/java/br/cesarfit/
 ├── Api.java, Operacoes.java, Registro.java …   # Matrículas e Aulas (modelo genérico "Registro")
 ├── PlanosIniciais.java                          # carga inicial e ajustes de dados
+├── DadosDeDemonstracao.java                     # professor e aluno de demonstração
 ├── acesso/                                      # login único e perfis
 ├── avaliacao/                                   # Avaliação em camadas (DDD)
 ├── financeiro/                                  # Financeiro em camadas (DDD)
@@ -245,13 +254,13 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 
 ## Testes
 
-152 testes no total. `mvn test` roda todos:
+153 testes no total. `mvn test` roda todos:
 
 - **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring), [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco), [MigracaoTreinoTest](src/test/java/br/cesarfit/treino/integracao/MigracaoTreinoTest.java) (migração dos dados antigos), [DemonstracaoTest](src/test/java/br/cesarfit/treino/integracao/DemonstracaoTest.java) (catálogo inicial, upload e link das animações) e 21 cenários Cucumber ([features/treino](src/test/resources/features/treino)).
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
 - **Manutenção:** `OrdemDeManutencaoTest` e cenários Cucumber ([features/manutencao](src/test/resources/features/manutencao)).
-- **Acesso:** [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (login de aluno, professor e gestão).
+- **Acesso:** [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (login de aluno, professor e gestão) e [DadosDeDemonstracaoTest](src/test/java/br/cesarfit/DadosDeDemonstracaoTest.java) (contas de demonstração).
 
 ## O que falta / limitações conhecidas
 

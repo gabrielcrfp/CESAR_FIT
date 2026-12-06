@@ -266,6 +266,28 @@ function campoDemonstracao(atual) {
  arquivo.type='file';
  arquivo.accept='image/gif,image/png,image/jpeg,image/webp';
  arquivo.setAttribute('aria-label','Arquivo da demonstração');
+ arquivo.className='entrada-arquivo-oculta';
+ // Área de envio: clique ou arraste a imagem (o input nativo fica escondido dentro dela).
+ const zona=document.createElement('label');
+ zona.className='zona-arquivo';
+ const iconeZona=el('span','⬆');
+ iconeZona.className='zona-icone';
+ iconeZona.setAttribute('aria-hidden','true');
+ const textoZona=el('span','');
+ textoZona.className='zona-texto';
+ const tituloZona=el('strong','Clique para escolher ou arraste a imagem aqui');
+ const formatosZona=el('small','GIF, PNG, JPG ou WEBP · até 5 MB');
+ textoZona.append(tituloZona,formatosZona);
+ zona.append(arquivo,iconeZona,textoZona);
+ zona.ondragover=e=>{e.preventDefault();zona.classList.add('arrastando')};
+ zona.ondragleave=()=>zona.classList.remove('arrastando');
+ zona.ondrop=e=>{
+  e.preventDefault();
+  zona.classList.remove('arrastando');
+  if(!e.dataTransfer.files.length)return;
+  arquivo.files=e.dataTransfer.files;
+  arquivo.onchange();
+ };
  const link=document.createElement('input');
  link.type='url';
  link.placeholder='https://… (link direto de um GIF ou imagem)';
@@ -277,7 +299,7 @@ function campoDemonstracao(atual) {
  previa.className='previa-demonstracao';
  const img=document.createElement('img');
  img.alt='Prévia da demonstração';
- const remover=botao('Remover',()=>{valor.value='';link.value='';arquivo.value='';mostrar()},'botao-perigo');
+ const remover=botao('Remover',()=>{valor.value='';link.value='';arquivo.value='';tituloZona.textContent='Clique para escolher ou arraste a imagem aqui';mostrar()},'botao-perigo');
  previa.append(img,remover);
  let modo=/^https?:/.test(atual)?'link':'arquivo';
  if(modo==='link')link.value=atual;
@@ -286,7 +308,7 @@ function campoDemonstracao(atual) {
  function trocar(novo){modo=novo;situacao.textContent='';desenhar()}
  function desenhar(){
   for(const [nome,b] of Object.entries(botoes)){b.setAttribute('aria-pressed',String(nome===modo));b.classList.toggle('botao-secundario',nome!==modo)}
-  arquivo.hidden=modo!=='arquivo';
+  zona.hidden=modo!=='arquivo';
   link.hidden=modo!=='link';
  }
  function mostrar(){
@@ -303,6 +325,7 @@ function campoDemonstracao(atual) {
   const salvar=$('salvarFormulario');
   if(salvar)salvar.disabled=true;
   situacao.textContent='Enviando…';
+  tituloZona.textContent=escolhido.name;
   try{
    const envio=new FormData();
    envio.append('arquivo',escolhido);
@@ -316,11 +339,12 @@ function campoDemonstracao(atual) {
   }catch(erro){
    situacao.textContent=erro.message;
    arquivo.value='';
+   tituloZona.textContent='Clique para escolher ou arraste a imagem aqui';
   }finally{
    if(salvar)salvar.disabled=false;
   }
  };
- caixa.append(modos,arquivo,link,situacao,previa,valor);
+ caixa.append(modos,zona,link,situacao,previa,valor);
  desenhar();
  mostrar();
  return caixa;
