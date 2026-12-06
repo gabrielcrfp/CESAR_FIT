@@ -190,15 +190,15 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 
 ## Módulo Treino (arquitetura limpa e DDD)
 
-- **Documentação:** [docs/ddd/treino.md](docs/ddd/treino.md) traz a linguagem ubíqua, o modelo, o mapa de contexto, as camadas e as decisões.
+- **Documentação:** [docs/ddd/treino.md](docs/ddd/treino.md) organiza o módulo nos quatro níveis do DDD (preliminar, estratégico, tático e operacional), com a linguagem ubíqua. Em [docs/ddd/treino](docs/ddd/treino) estão o [mapa de histórias](docs/ddd/treino/mapa-historias.md) e o [modelo CML](docs/ddd/treino/cesarfit-treino.cml).
 - **Domínio (Java puro):**
   - agregado `Ficha`;
   - entidades `Exercicio` e `Instrutor`;
   - objetos de valor `Vigencia`, `ItemPrescrito`, `Repeticoes`, `Cref` e outros.
 - **Casos de uso:** `ConsultarTreino` (leitura), `CriarFicha`, `AlterarFicha`, `ExcluirFicha`, `SalvarExercicio`, `ExcluirExercicio`, `SalvarInstrutor` e `ExcluirInstrutor`.
-- **Portas e adaptadores:**
-  - os repositórios gravam na tabela `registro`, por isso não houve migração de dados;
-  - camadas anticorrupção para Matrículas e Manutenção.
+- **Persistência (JPA):** tabelas próprias `ficha`, `item_prescrito`, `exercicio` e `instrutor`, com chaves estrangeiras entre ficha, itens, exercícios e instrutor. Os dados antigos (da tabela genérica `registro`) são migrados automaticamente na primeira execução.
+- **Portas e adaptadores:** adaptadores JPA para os repositórios do domínio e camadas anticorrupção para Matrículas e Manutenção.
+- **BDD:** cenários em [features/treino](src/test/resources/features/treino), automatizados com Cucumber.
 - **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`. Leitura e escrita passam pelos casos de uso, e a tela não recalcula regras de negócio.
 - **Telas:** a lista de Instrutores mostra até 10 resultados (a busca encontra os demais); Exercícios e Fichas são paginados de 10 em 10.
 
@@ -221,7 +221,7 @@ Tela própria em `financeiro.html`. Código em `br.cesarfit.financeiro` (`domain
 
 ## Módulo Manutenção (DDD)
 
-Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain`, `application`, `infrastructure`, `web`). Os dados ficam na tabela `registro` (como o Treino), então não há migração e o Treino continua vendo o equipamento bloqueado.
+Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain`, `application`, `infrastructure`, `web`). Os dados ficam na tabela `registro`, então não há migração e o Treino continua vendo o equipamento bloqueado.
 
 **Funcionalidades e complexidade**
 1. **Cadastro de equipamentos — Baixa:** cadastrar, editar e excluir; patrimônio único; não exclui se tiver defeito ou exercício ligado.
@@ -240,9 +240,9 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 
 ## Testes
 
-125 testes no total. `mvn test` roda todos:
+143 testes no total. `mvn test` roda todos:
 
-- **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring) e [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco).
+- **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring), [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco), [MigracaoTreinoTest](src/test/java/br/cesarfit/treino/integracao/MigracaoTreinoTest.java) (migração dos dados antigos) e 16 cenários Cucumber ([features/treino](src/test/resources/features/treino)).
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
 - **Manutenção:** `OrdemDeManutencaoTest` e cenários Cucumber ([features/manutencao](src/test/resources/features/manutencao)).
@@ -253,7 +253,6 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 - **Login:** aluno e professor entram sem senha (só CPF ou CREF), e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
 - **Área do aluno:** mostra ficha, avaliações e metas. Mensalidades, reservas de aulas e plano aparecem como "em breve".
 - **Arquitetura:** Matrículas e Aulas ainda usam o modelo genérico (`Registro`, com campos chave-valor) e a classe de serviço `Operacoes`; os demais módulos estão em camadas DDD.
-- **Persistência do Treino:** o domínio é independente do banco, mas os adaptadores ainda gravam na tabela genérica `registro`. Tabelas próprias exigiriam mudar só a camada `infrastructure`.
 - **Testes:** Matrículas e Aulas não têm testes automatizados.
 - **Documentação DDD:** cobre Avaliação, Treino, Financeiro e Manutenção. Não há protótipo formal de telas.
 - **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.

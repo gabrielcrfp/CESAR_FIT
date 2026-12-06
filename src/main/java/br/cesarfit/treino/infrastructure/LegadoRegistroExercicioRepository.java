@@ -5,15 +5,13 @@ import br.cesarfit.Repositorio;
 import br.cesarfit.treino.domain.*;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 
-/** Adaptador: guarda o exercício na tabela genérica `registro` (tipo "exercicio"). */
-@Component
-public class RegistroExercicioRepository implements ExercicioRepository {
+/** Leitura do formato antigo (tabela genérica `registro`, tipo "exercicio"); usada só pela migração. */
+public class LegadoRegistroExercicioRepository implements ExercicioRepository {
     static final String TIPO = "exercicio";
     private final Repositorio repositorio;
 
-    public RegistroExercicioRepository(Repositorio repositorio) {
+    public LegadoRegistroExercicioRepository(Repositorio repositorio) {
         this.repositorio = repositorio;
     }
 

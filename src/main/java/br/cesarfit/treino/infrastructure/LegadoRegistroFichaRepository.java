@@ -5,18 +5,16 @@ import br.cesarfit.Repositorio;
 import br.cesarfit.treino.domain.*;
 import java.time.LocalDate;
 import java.util.*;
-import org.springframework.stereotype.Component;
 
 /**
- * Adaptador: guarda a ficha na tabela genérica `registro` (tipo "ficha"), mantendo o formato de campos
- * que a tela já lê (exercicioIds, divisao_ID, series_ID…).
+ * Leitura do formato antigo: a ficha na tabela genérica `registro` (tipo "ficha"), com os itens em campos
+ * exercicioIds, divisao_ID, series_ID… Usada só pela migração para as tabelas próprias.
  */
-@Component
-public class RegistroFichaRepository implements FichaRepository {
+public class LegadoRegistroFichaRepository implements FichaRepository {
     static final String TIPO = "ficha";
     private final Repositorio repositorio;
 
-    public RegistroFichaRepository(Repositorio repositorio) {
+    public LegadoRegistroFichaRepository(Repositorio repositorio) {
         this.repositorio = repositorio;
     }
 

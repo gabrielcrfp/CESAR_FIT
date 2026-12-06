@@ -5,15 +5,13 @@ import br.cesarfit.Repositorio;
 import br.cesarfit.treino.domain.*;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 
-/** Adaptador: guarda o instrutor na tabela genérica `registro` (tipo "instrutor"). */
-@Component
-public class RegistroInstrutorRepository implements InstrutorRepository {
+/** Leitura do formato antigo (tabela genérica `registro`, tipo "instrutor"); usada só pela migração. */
+public class LegadoRegistroInstrutorRepository implements InstrutorRepository {
     static final String TIPO = "instrutor";
     private final Repositorio repositorio;
 
-    public RegistroInstrutorRepository(Repositorio repositorio) {
+    public LegadoRegistroInstrutorRepository(Repositorio repositorio) {
         this.repositorio = repositorio;
     }
 

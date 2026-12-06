@@ -2,11 +2,15 @@ package br.cesarfit;
 
 import java.util.Map;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Roda antes das migrações dos módulos, que dependem dos ajustes feitos aqui. */
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class PlanosIniciais implements CommandLineRunner {
     private static final String CARGA = "planos-iniciais-v1";
     private final JdbcTemplate jdbc;

@@ -13,6 +13,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Casos de uso do Treino com os adaptadores reais sobre o banco em memória. */
@@ -29,6 +30,9 @@ class TreinoIntegracaoTest {
     @Autowired ExcluirFicha excluirFicha;
     @Autowired FichaRepository fichas;
     @Autowired ConsultarTreino consultar;
+    @Autowired JdbcTemplate jdbc;
+    @Autowired br.cesarfit.Operacoes operacoes;
+    @Autowired br.cesarfit.manutencao.domain.ManutencaoRepository manutencao;
 
     Long alunoId;
     Instrutor instrutor;
@@ -48,16 +52,19 @@ class TreinoIntegracaoTest {
     }
 
     @Test
-    void novaFichaSubstituiAVigenteEPersisteNoFormatoDaTela() {
+    void novaFichaSubstituiAVigenteEPersisteNasTabelasDoTreino() {
         Ficha primeira = criarFicha.executar(comando("Treino 1"));
         Ficha segunda = criarFicha.executar(comando("Treino 2"));
 
         assertThat(fichas.porId(primeira.id())).get().extracting(Ficha::estado).isEqualTo(EstadoFicha.SUBSTITUIDA);
         assertThat(segunda.estado()).isEqualTo(EstadoFicha.VIGENTE);
-        Registro gravada = repositorio.findById(segunda.id()).orElseThrow();
-        assertThat(gravada.campos).containsEntry("exercicioIds", supino.id().toString())
-                .containsEntry("repeticoes_" + supino.id(), "10-12").containsEntry("carga_" + supino.id(), "20")
-                .containsEntry("duracao", "8").containsEntry("instrutorId", instrutor.id().toString());
+        var ficha = jdbc.queryForMap("SELECT aluno_id, instrutor_id, duracao, estado FROM ficha WHERE id = ?", segunda.id());
+        assertThat(ficha).containsEntry("ALUNO_ID", alunoId).containsEntry("INSTRUTOR_ID", instrutor.id())
+                .containsEntry("DURACAO", "OITO_SEMANAS").containsEntry("ESTADO", "VIGENTE");
+        var item = jdbc.queryForMap("SELECT exercicio_id, divisao, repeticoes, carga FROM item_prescrito WHERE ficha_id = ?",
+                segunda.id());
+        assertThat(item).containsEntry("EXERCICIO_ID", supino.id()).containsEntry("DIVISAO", "A")
+                .containsEntry("REPETICOES", "10-12").containsEntry("CARGA", 20.0);
 
         assertThatThrownBy(() -> excluirFicha.executar(segunda.id())).hasMessageContaining("não pode ser excluída");
         assertThatThrownBy(() -> alterarFicha.executar(primeira.id(), comando("X"))).hasMessageContaining("substituída");
@@ -109,5 +116,15 @@ class TreinoIntegracaoTest {
         assertThatThrownBy(() -> excluirInstrutor.executar(instrutor.id())).hasMessageContaining("INATIVO");
         assertThatThrownBy(() -> salvarInstrutor.executar(null, new InstrutorComando("Outro", "123456-g/PE", null, null, "")))
                 .hasMessageContaining("CREF já cadastrado");
+    }
+
+    @Test
+    void outrosContextosRespeitamOsVinculosDoTreino() {
+        criarFicha.executar(comando("Treino"));
+        assertThatThrownBy(() -> operacoes.excluir(alunoId)).hasMessageContaining("exclusão bloqueada");
+
+        Long equipamentoId = repositorio.save(new Registro("equipamento", "Supino articulado", 0, null, "DISPONIVEL", "")).id;
+        salvarExercicio.executar(null, new ExercicioComando("Supino máquina", "Peitoral", equipamentoId, null));
+        assertThat(manutencao.equipamentoTemHistorico(equipamentoId)).isTrue();
     }
 }
