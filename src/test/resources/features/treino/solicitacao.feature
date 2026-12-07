@@ -1,5 +1,5 @@
 # language: pt
-Funcionalidade: Pedido de treino montado pelo aluno
+Funcionalidade: Ficha de treino — pedido de ficha pelo aluno
   Como aluno
   Quero montar meu treino escolhendo os exercícios
   Para que o professor aprove e transforme em ficha

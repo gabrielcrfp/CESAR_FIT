@@ -1,5 +1,5 @@
 # language: pt
-Funcionalidade: Registro de treino pelo aluno
+Funcionalidade: Ficha de treino — execução do treino pelo aluno
   Como aluno
   Quero registrar o treino que fiz e a carga que usei
   Para acompanhar minha frequência e a evolução das cargas

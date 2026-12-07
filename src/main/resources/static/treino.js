@@ -162,6 +162,20 @@ function exerciciosDaFicha(ficha){
  }));
 }
 // Cardio é prescrito por tempo (minutos), sem séries, repetições nem carga.
+/** Miniatura da animação do exercício (ou a inicial do nome, se não houver). */
+function miniaturaExercicio(exercicio,classe='miniatura-exercicio'){
+ if(CesarExecucao.tem(exercicio)){
+  const imagem=document.createElement('img');
+  imagem.src=exercicio.campos.demonstracao;
+  imagem.alt='';
+  imagem.loading='lazy';
+  imagem.className=classe;
+  return imagem;
+ }
+ const vazio=el('span',(exercicio?.nome||'?').charAt(0).toUpperCase());
+ vazio.className=classe+' sem-animacao';
+ return vazio;
+}
 function ehCardio(exercicio){return exercicio?.campos?.musculo==='Cardio'}
 function duracaoDaFicha(ficha){
  const c=ficha?.campos||{};
@@ -176,6 +190,25 @@ function textoVigencia(ficha){
  if(!c.inicio)return 'Não informada';
  if(!c.validade)return 'Desde '+dataBR(c.inicio)+' · indeterminada';
  return dataBR(c.inicio)+' a '+dataBR(c.validade);
+}
+/** Dias até a ficha vigente vencer, quando faltam 7 ou menos (0 = vence hoje); senão null. */
+function diasParaVencer(ficha){
+ const validade=ficha.campos?.validade;
+ if(ficha.estado!=='VIGENTE'||!validade)return null;
+ const dias=diasEntre(hojeISO(),validade);
+ return dias>=0&&dias<=7?dias:null;
+}
+function seloVencendo(ficha){
+ const dias=diasParaVencer(ficha);
+ return dias==null?null:selo(dias===0?'Vence hoje':dias===1?'Vence amanhã':'Vence em '+dias+' dias','vencendo');
+}
+// Texto da vigência com o selo de "vence em N dias" quando está perto.
+function vigenciaComAviso(ficha,texto=textoVigencia(ficha)){
+ const aviso=seloVencendo(ficha);
+ if(!aviso)return texto;
+ const s=el('span',texto+' ');
+ s.append(aviso);
+ return s;
 }
 function divisoesDaFicha(ficha){return [...new Set(exerciciosDaFicha(ficha).map(x=>x.divisao))].sort()}
 // Informado pelo backend (consulta ao contexto de Manutenção).
@@ -199,8 +232,46 @@ const TEXTOS_TREINO={
  ficha:{titulo:'Fichas de treino',busca:'Pesquisar fichas',dica:'Aluno ou título da ficha',vazio:'Nenhuma ficha criada ainda.',semResultado:'Nenhuma ficha encontrada.',salvar:'Salvar ficha',novo:'Nova ficha de treino',editar:'Editar ficha'}
 };
 
+// Pedidos dos alunos ficam dentro de Fichas, numa subdivisão; o contador aparece na aba Fichas e na subdivisão.
+function pedidosPendentes(){
+ const sessao=CesarSessao.atual();
+ return data.filter(x=>x.tipo==='solicitacao'&&x.estado==='PENDENTE'
+  &&(sessao?.perfil!=='PROFESSOR'||x.campos?.instrutorId===String(sessao.id))).length;
+}
+function contadorDePedidos(quantidade){
+ const contador=el('span',String(quantidade));
+ contador.className='contador-aba';
+ contador.title=quantidade+(quantidade===1?' pedido aguardando':' pedidos aguardando');
+ return contador;
+}
+function marcarPedidosPendentes(){
+ $('subabasFichas')?.remove();
+ if(current!=='Treinos')return;
+ const pendentes=pedidosPendentes();
+ const abaFichas=[...$('acoes').children].find(b=>b.textContent.startsWith(specs.ficha[0]));
+ if(!abaFichas)return;
+ if(tipo==='solicitacao')abaFichas.style.background='#c94b00';
+ if(pendentes)abaFichas.append(contadorDePedidos(pendentes));
+ if(tipo!=='ficha'&&tipo!=='solicitacao')return;
+ const subabas=el('div','');
+ subabas.id='subabasFichas';
+ subabas.className='subabas-fichas';
+ subabas.setAttribute('role','tablist');
+ for(const [chave,rotulo] of [['ficha','Fichas'],['solicitacao','Pedidos dos alunos']]){
+  const b=el('button',rotulo);
+  b.type='button';
+  b.setAttribute('role','tab');
+  b.setAttribute('aria-selected',String(tipo===chave));
+  if(chave==='solicitacao'&&pendentes)b.append(contadorDePedidos(pendentes));
+  b.onclick=()=>{if(tipo===chave||salvando)return;editing=null;tipo=chave;$('msg').textContent='';render()};
+  subabas.append(b);
+ }
+ $('acoes').after(subabas);
+}
+
 function aposRenderTreino() {
  $('novoRegistroTreino')?.remove();
+ marcarPedidosPendentes();
  const textos=current==='Treinos'?TEXTOS_TREINO[tipo]:null;
  if(textos&&ultimaAbaTreino!==tipo&&!fichaPreparada)formularioTreinoAberto=false;
  ultimaAbaTreino=textos?tipo:null;
@@ -425,7 +496,15 @@ function configurarFormFicha() {
   const livres=outras.filter(f=>!conflitos.includes(f));
   const nomes=lista=>lista.map(f=>'"'+f.nome+'" ('+divisoesDaFicha(f).map(d=>'Treino '+d).join(', ')+')').join(', ');
   const partes=[];
-  if(livres.length)partes.push(el('p',(livres.length===1?'Continua vigente: ':'Continuam vigentes: ')+nomes(livres)+'.'));
+  if(livres.length){
+   const um=livres.length===1;
+   const aviso=el('p','');
+   aviso.append(Object.assign(document.createElement('strong'),{textContent:conflitos.length
+    ?(um?'Esta outra ficha continua valendo junto com a nova:':'Estas outras fichas continuam valendo junto com a nova:')
+    :'Este aluno já tem '+(um?'1 ficha vigente, que continua':livres.length+' fichas vigentes, que continuam')+' valendo junto com esta:'}),
+    ' '+livres.map(f=>f.nome.split(' — montado por')[0]+' ('+divisoesDaFicha(f).map(d=>'Treino '+d).join(', ')+')').join(' · '));
+   partes.push(aviso);
+  }
   if(conflitos.length){
    if(emEdicao)partes.push(el('p','Atenção: '+nomes(conflitos)+' já usa o mesmo treino. Mude as divisões para salvar.'));
    else{
@@ -602,7 +681,7 @@ function criarConstrutorExercicios(alunoSelect,modelo) {
    });
    adicionar.disabled=jaAdicionado;
    adicionar.setAttribute('aria-label',(jaAdicionado?'Já adicionado: ':'Adicionar ')+exercicio.nome);
-   item.append(texto,adicionar);
+   item.append(miniaturaExercicio(exercicio),texto,adicionar);
    listaCatalogo.append(item);
   }
  }
@@ -633,7 +712,7 @@ function criarConstrutorExercicios(alunoSelect,modelo) {
    descer.setAttribute('aria-label','Mover '+exercicio.nome+' para baixo');
    const remover=botao('Remover',()=>{itens.splice(indice,1);renderTudo()},'botao-perigo');
    acoes.append(subir,descer,remover);
-   topo.append(ordem,el('strong',exercicio.nome),selos(exercicio),acoes);
+   topo.append(ordem,miniaturaExercicio(exercicio,'miniatura-exercicio pequena'),el('strong',exercicio.nome),selos(exercicio),acoes);
 
    const parametros=el('div','');
    parametros.className='prescricao-parametros';
@@ -694,6 +773,8 @@ function irParaNovaFicha(preparo) {
  fecharDialogoTreino();
  fichaPreparada=preparo;
  formularioTreinoAberto=true;
+ // Vindo de outra aba (ex.: Meus alunos), o formulário não deve ser fechado pela troca de aba.
+ ultimaAbaTreino='ficha';
  current='Treinos';
  abrirPagina('ficha','cadastro');
  window.scrollTo(0,0);
@@ -761,9 +842,12 @@ const COLUNAS_TREINO={
  ],
  meusAlunos:[
   ['Aluno',x=>x.nome],
-  ['Fichas vigentes',x=>x.fichas.map(f=>f.nome+' ('+divisoesDaFicha(f).join(', ')+')').join(' · ')],
+  ['Fichas vigentes',x=>resumoFichasDoAluno(x)],
   ['Objetivo',x=>x.campos.objetivo||'—'],
-  ['Validade',x=>{const v=x.fichas.map(f=>f.campos?.validade).filter(Boolean).sort()[0];return v?'até '+dataBR(v):'Sem prazo'}],
+  ['Validade',x=>{
+   const proxima=x.fichas.filter(f=>f.campos?.validade).sort((a,b)=>a.campos.validade.localeCompare(b.campos.validade))[0];
+   return proxima?vigenciaComAviso(proxima,'até '+dataBR(proxima.campos.validade)):'Sem prazo';
+  }],
   ['Último treino',x=>textoUltimoTreino(x)],
   ['Situação',x=>seloAluno(x)]
  ],
@@ -772,7 +856,7 @@ const COLUNAS_TREINO={
   ['Aluno',x=>registroPorId('aluno',x.referencia)?.nome||'#'+x.referencia],
   ['Instrutor',x=>registroPorId('instrutor',x.campos?.instrutorId)?.nome||'Não informado'],
   ['Objetivo',x=>x.campos?.objetivo||'—'],
-  ['Vigência',x=>textoVigencia(x)],
+  ['Vigência',x=>vigenciaComAviso(x)],
   ['Exercícios',x=>{
    const total=exerciciosDaFicha(x).length;
    return total+' · '+divisoesDaFicha(x).map(d=>'Treino '+d).join(', ');
@@ -847,6 +931,20 @@ const SITUACOES_ALUNO={VENCIDA:['Ficha vencida','vencida'],NUNCA:['Nunca treinou
 const ORDEM_SITUACAO_ALUNO={VENCIDA:0,NUNCA:1,SUMIDO:2,EM_DIA:3};
 function seloAluno(x){const [texto,classe]=SITUACOES_ALUNO[x.estado];return selo(texto,classe)}
 
+// Célula curta: com uma ficha, o nome; com várias, a quantidade e as divisões. Os nomes ficam no Ver.
+function resumoFichasDoAluno(x){
+ const divisoes=[...new Set(x.fichas.flatMap(divisoesDaFicha))].sort();
+ const textoDivisoes=(divisoes.length>1?'Treinos '+divisoes.slice(0,-1).join(', ')+' e '+divisoes.at(-1):'Treino '+divisoes[0]);
+ const celula=el('span',x.fichas.length===1?x.fichas[0].nome:x.fichas.length+' fichas');
+ const detalhe=el('span',textoDivisoes);
+ detalhe.className='celula-secundaria';
+ // Nomes escondidos só para a busca por nome da ficha continuar funcionando.
+ const nomes=el('span',' '+x.fichas.map(f=>f.nome).join(' '));
+ nomes.hidden=true;
+ celula.append(detalhe,nomes);
+ return celula;
+}
+
 /** Alunos com ficha vigente (ou vencida) prescrita pelo professor, agrupando as fichas de cada um. */
 function alunosDoProfessor(professor){
  const porAluno=new Map();
@@ -879,7 +977,7 @@ async function verAlunoDoProfessor(x){
   const detalhe=el('span',divisoesDaFicha(f).map(d=>'Treino '+d).join(', ')+' · '+exerciciosDaFicha(f).length+' exercício(s) · '+textoVigencia(f));
   detalhe.className='celula-secundaria';
   texto.append(detalhe);
-  li.append(texto,seloFicha(f));
+  li.append(texto,seloVencendo(f)||seloFicha(f));
   lista.append(li);
  }
  fichas.append(lista);

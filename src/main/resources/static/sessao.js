@@ -39,9 +39,8 @@ const CesarSessao=(()=>{
    if(modulos[nome])modulos[nome]=modulos[nome].filter(aba=>!abas.includes(aba));
   }
   // O professor começa pela lista dos próprios alunos.
-  if(sessao?.perfil==='PROFESSOR'&&modulos.Treinos)modulos.Treinos=['meusAlunos','solicitacao',...modulos.Treinos];
-  // A gestão também vê os pedidos de treino feitos pelos alunos.
-  else if(modulos.Treinos&&!modulos.Treinos.includes('solicitacao'))modulos.Treinos=[...modulos.Treinos,'solicitacao'];
+  // (Os pedidos de treino dos alunos ficam dentro da aba Fichas.)
+  if(sessao?.perfil==='PROFESSOR'&&modulos.Treinos)modulos.Treinos=['meusAlunos',...modulos.Treinos];
   return modulos;
  }
 
@@ -78,6 +77,9 @@ const CesarSessao=(()=>{
    senha.type='button';
    senha.textContent='Trocar senha';
    senha.style.cssText='padding:8px 12px;background:transparent;color:#d4d4d8;border:1px solid #3f3f46';
+   senha.style.transition='background-color .15s,border-color .15s,color .15s';
+   senha.onmouseenter=()=>{senha.style.background='#27272a';senha.style.borderColor='#ff6600';senha.style.color='#fff'};
+   senha.onmouseleave=()=>{senha.style.background='transparent';senha.style.borderColor='#3f3f46';senha.style.color='#d4d4d8'};
    senha.onclick=()=>abrirTrocaDeSenha(sessao);
    caixa.append(senha);
   }
@@ -105,6 +107,23 @@ const CesarSessao=(()=>{
 #dialogoSenha .acoes-senha{display:flex;gap:8px;justify-content:flex-end}
 #dialogoSenha button{padding:10px 16px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:#c94b00;color:#fff}
 #dialogoSenha button.secundario{background:#e4e4e7;color:#18181b}
+#dialogoSenha button{transition:background-color .15s,transform .1s}
+#dialogoSenha button:hover:not(:disabled){background:#a83d00}
+#dialogoSenha button.secundario:hover{background:#d4d4d8}
+#dialogoSenha button:active{transform:scale(.97)}
+#dialogoSenha button:disabled{opacity:.6;cursor:default}
+#dialogoSenha input{transition:border-color .15s,box-shadow .15s}
+#dialogoSenha input:focus{outline:none;border-color:#ff6600;box-shadow:0 0 0 3px #ff660026}
+#dialogoSenha[open]{animation:senha-entra .28s cubic-bezier(.2,.9,.3,1.2)}
+#dialogoSenha[open]::backdrop{animation:senha-fundo .25s ease-out}
+#dialogoSenha.fechando{animation:senha-sai .18s ease-in forwards}
+#dialogoSenha.fechando::backdrop{animation:senha-fundo .18s ease-in reverse forwards}
+#dialogoSenha.erro form{animation:senha-treme .4s}
+@keyframes senha-entra{from{opacity:0;transform:translateY(16px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes senha-sai{to{opacity:0;transform:translateY(10px) scale(.97)}}
+@keyframes senha-fundo{from{background:#0000}to{background:#0008}}
+@keyframes senha-treme{0%,100%{transform:none}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){#dialogoSenha[open],#dialogoSenha[open]::backdrop,#dialogoSenha.fechando,#dialogoSenha.fechando::backdrop,#dialogoSenha.erro form{animation:none}}
 .acesso-pessoa{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:10px;background:#f4f4f5;font-size:13px}
 .acesso-pessoa strong{color:#3f3f46}`;
   document.head.append(estilo);
@@ -135,7 +154,16 @@ const CesarSessao=(()=>{
   document.body.append(dialogo);
   const form=dialogo.querySelector('form');
   const msg=dialogo.querySelector('.msg-senha');
-  dialogo.querySelector('.secundario').onclick=()=>dialogo.close();
+  // Fecha com animação de saída; Esc também passa por aqui.
+  const fechar=depois=>{
+   if(dialogo.classList.contains('fechando'))return;
+   if(matchMedia('(prefers-reduced-motion:reduce)').matches){dialogo.close();depois?.();return}
+   dialogo.classList.add('fechando');
+   setTimeout(()=>{dialogo.classList.remove('fechando');dialogo.close();depois?.()},180);
+  };
+  dialogo.addEventListener('cancel',evento=>{evento.preventDefault();fechar()});
+  dialogo.addEventListener('click',evento=>{if(evento.target===dialogo)fechar()});
+  dialogo.querySelector('.secundario').onclick=()=>fechar();
   form.onsubmit=async evento=>{
    evento.preventDefault();
    const dados=Object.fromEntries(new FormData(form));
@@ -147,11 +175,11 @@ const CesarSessao=(()=>{
     await enviarJson('/api/conta/senha','PUT',{perfil:sessao.perfil,id:sessao.id,...dados});
     msg.textContent='';
     form.reset();
-    dialogo.close();
-    avisar('Senha alterada','Use a nova senha no próximo login.');
+    fechar(()=>avisar('Senha alterada','Use a nova senha no próximo login.'));
    }catch(erro){
     msg.style.color='#b00020';
     msg.textContent=erro.message;
+    dialogo.classList.remove('erro');void dialogo.offsetWidth;dialogo.classList.add('erro');
    }finally{salvar.disabled=false}
   };
   dialogo.showModal();
