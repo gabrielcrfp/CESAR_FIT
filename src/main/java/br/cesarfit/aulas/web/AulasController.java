@@ -30,10 +30,13 @@ public class AulasController {
     private final ReservarVaga reservarVaga;
     private final CancelarReserva cancelarReserva;
     private final ConsultarAulas consultar;
+    private final RegistrarPresenca registrarPresenca;
+    private final FecharChamada fecharChamada;
 
     public AulasController(SalvarModalidade salvarModalidade, ExcluirModalidade excluirModalidade,
             SalvarSala salvarSala, ExcluirSala excluirSala, AgendarAula agendarAula, CancelarAula cancelarAula,
-            ReservarVaga reservarVaga, CancelarReserva cancelarReserva, ConsultarAulas consultar) {
+            ReservarVaga reservarVaga, CancelarReserva cancelarReserva, ConsultarAulas consultar,
+            RegistrarPresenca registrarPresenca, FecharChamada fecharChamada) {
         this.salvarModalidade = salvarModalidade;
         this.excluirModalidade = excluirModalidade;
         this.salvarSala = salvarSala;
@@ -43,6 +46,8 @@ public class AulasController {
         this.reservarVaga = reservarVaga;
         this.cancelarReserva = cancelarReserva;
         this.consultar = consultar;
+        this.registrarPresenca = registrarPresenca;
+        this.fecharChamada = fecharChamada;
     }
 
     @GetMapping("/modalidades")
@@ -140,6 +145,23 @@ public class AulasController {
         String mensagem = "Reserva de " + r.cancelada().nomeAluno() + " cancelada."
                 + r.promovida().map(p -> " " + p.nomeAluno() + " saiu da fila e ficou com a vaga.").orElse("");
         return new Resposta(r.cancelada().id(), r.cancelada().estado().name(), mensagem);
+    }
+
+    /** Check-in do aluno na aula. */
+    @PostMapping("/reservas/{id}/presenca")
+    public Resposta registrarPresenca(@PathVariable Long id) {
+        var r = registrarPresenca.executar(id);
+        return new Resposta(r.reserva().id(), r.reserva().estado().name(),
+                "Presença de " + r.reserva().nomeAluno() + " registrada em " + r.aula().nome() + ".");
+    }
+
+    /** Fecha a chamada: quem tinha vaga e não fez check-in fica com falta. */
+    @PostMapping("/aulas/{id}/chamada")
+    public Resposta fecharChamada(@PathVariable Long id) {
+        var r = fecharChamada.executar(id);
+        return new Resposta(r.aula().id(), r.aula().estado().name(), "Chamada de " + r.aula().nome() + " fechada: "
+                + r.presentes() + (r.presentes() == 1 ? " presente" : " presentes") + " e " + r.faltas()
+                + (r.faltas() == 1 ? " falta." : " faltas."));
     }
 
     @ExceptionHandler(IllegalArgumentException.class)

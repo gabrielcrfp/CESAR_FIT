@@ -13,8 +13,8 @@ import java.util.Optional;
  * com as reservas dos alunos. As regras de vaga, fila de espera, prazos e cancelamento ficam aqui.
  */
 public class Aula {
-    /** Prazo mínimo, antes do início, para o aluno cancelar uma vaga confirmada. */
-    public static final int PRAZO_CANCELAMENTO_MINUTOS = 30;
+    /** Antecedência, antes do início, a partir da qual o check-in fica liberado. */
+    public static final int CHECKIN_ANTECEDENCIA_MINUTOS = 15;
     private static final DateTimeFormatter DATA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
     private Long id;
@@ -42,6 +42,7 @@ public class Aula {
     /** Altera os dados da aula. A capacidade não pode ficar abaixo das vagas já confirmadas. */
     public void alterar(DadosDaAula dados, LocalDateTime agora) {
         if (estado == EstadoAula.CANCELADA) throw new RegraDeAulaViolada("Uma aula cancelada não pode ser alterada");
+        if (estado == EstadoAula.REALIZADA) throw new RegraDeAulaViolada("Uma aula já realizada não pode ser alterada");
         if (temHorario() && iniciada(agora)) throw new RegraDeAulaViolada("Uma aula que já começou não pode ser alterada");
         int confirmadas = confirmadas().size();
         if (dados.capacidade() < confirmadas) {
@@ -76,19 +77,81 @@ public class Aula {
         this.capacidade = d.capacidade();
     }
 
-    /** A academia cancela a aula: todas as reservas ativas (vagas e fila) são canceladas junto. */
+    /**
+     * A academia cancela a aula. As reservas são canceladas pelos ouvintes da aula
+     * (padrão Observer, ver {@link CancelamentoDasReservas}), avisados pelo caso de uso.
+     */
     public void cancelar(LocalDateTime agora) {
         if (estado == EstadoAula.CANCELADA) throw new RegraDeAulaViolada("A aula já está cancelada");
+        if (estado == EstadoAula.REALIZADA) throw new RegraDeAulaViolada("Uma aula já realizada não pode ser cancelada");
         if (temHorario() && iniciada(agora)) throw new RegraDeAulaViolada("Uma aula que já começou não pode ser cancelada");
         estado = EstadoAula.CANCELADA;
+    }
+
+    /** Cancela todas as reservas ativas (vagas e fila), registrando o motivo. */
+    public int cancelarReservasAtivas(String motivo) {
+        int canceladas = 0;
         for (Reserva reserva : reservas) {
-            if (reserva.ativa()) reserva.cancelar(Reserva.MOTIVO_AULA_CANCELADA);
+            if (reserva.estado() == EstadoReserva.CONFIRMADA || reserva.estado() == EstadoReserva.FILA) {
+                reserva.cancelar(motivo);
+                canceladas++;
+            }
         }
+        return canceladas;
+    }
+
+    /**
+     * Check-in do aluno: liberado de 15 minutos antes do início até a chamada ser fechada.
+     * Só quem tem vaga confirmada faz check-in (o estado da reserva confere).
+     */
+    public Reserva registrarPresenca(Long reservaId, LocalDateTime agora) {
+        Reserva reserva = reserva(reservaId);
+        if (estado == EstadoAula.CANCELADA) throw new RegraDeAulaViolada("Esta aula foi cancelada");
+        if (estado == EstadoAula.REALIZADA) throw new RegraDeAulaViolada("A chamada desta aula já foi fechada");
+        if (!temHorario()) throw new RegraDeAulaViolada("Esta aula não tem data e horário definidos");
+        if (agora.isBefore(inicio().minusMinutes(CHECKIN_ANTECEDENCIA_MINUTOS))) {
+            throw new RegraDeAulaViolada("O check-in só abre " + CHECKIN_ANTECEDENCIA_MINUTOS
+                    + " minutos antes do início da aula");
+        }
+        reserva.registrarPresenca();
+        return reserva;
+    }
+
+    /** O check-in está aberto agora? (usado pela tela para mostrar o botão) */
+    public boolean checkinAberto(LocalDateTime agora) {
+        return estado == EstadoAula.ABERTA && temHorario()
+                && !agora.isBefore(inicio().minusMinutes(CHECKIN_ANTECEDENCIA_MINUTOS));
+    }
+
+    /**
+     * Fecha a chamada depois que a aula começa: quem tinha vaga confirmada e não fez check-in fica com falta,
+     * e quem ainda estava na fila tem a reserva encerrada. A aula passa a REALIZADA.
+     */
+    public void fecharChamada(LocalDateTime agora) {
+        if (estado == EstadoAula.CANCELADA) throw new RegraDeAulaViolada("Esta aula foi cancelada");
+        if (estado == EstadoAula.REALIZADA) throw new RegraDeAulaViolada("A chamada desta aula já foi fechada");
+        if (!iniciada(agora)) throw new RegraDeAulaViolada("A chamada só pode ser fechada depois que a aula começa");
+        for (Reserva reserva : reservas) reserva.fecharChamada();
+        estado = EstadoAula.REALIZADA;
+    }
+
+    public boolean podeFecharChamada(LocalDateTime agora) {
+        return estado == EstadoAula.ABERTA && iniciada(agora);
+    }
+
+    public List<Reserva> comEstado(EstadoReserva situacao) {
+        return reservas.stream().filter(r -> r.estado() == situacao).toList();
+    }
+
+    private Reserva reserva(Long reservaId) {
+        return reservas.stream().filter(r -> r.id() != null && r.id().equals(reservaId)).findFirst()
+                .orElseThrow(() -> new RegraDeAulaViolada("Reserva não encontrada nesta aula"));
     }
 
     /** Confere se a aula ainda aceita reservas neste momento. */
     public void validarReservasAbertas(LocalDateTime agora) {
         if (estado == EstadoAula.CANCELADA) throw new RegraDeAulaViolada("Esta aula foi cancelada");
+        if (estado == EstadoAula.REALIZADA) throw new RegraDeAulaViolada("Esta aula já foi realizada");
         if (!temHorario()) {
             throw new RegraDeAulaViolada("Esta aula não tem data e horário definidos. Edite a aula antes de abrir reservas");
         }
@@ -115,22 +178,14 @@ public class Aula {
     }
 
     /**
-     * Cancela a reserva. Uma vaga confirmada só pode ser cancelada até 30 minutos antes do início,
-     * e a vaga liberada vai para o primeiro aluno da fila, que é devolvido.
+     * Cancela a reserva, se a política de cancelamento permitir (padrão Strategy).
+     * A vaga liberada vai para o primeiro aluno da fila, que é devolvido.
      */
-    public Optional<Reserva> cancelarReserva(Long reservaId, LocalDateTime agora) {
-        Reserva reserva = reservas.stream().filter(r -> r.id() != null && r.id().equals(reservaId)).findFirst()
-                .orElseThrow(() -> new RegraDeAulaViolada("Reserva não encontrada nesta aula"));
-        if (!reserva.ativa()) throw new RegraDeAulaViolada("Esta reserva já está cancelada");
+    public Optional<Reserva> cancelarReserva(Long reservaId, LocalDateTime agora, PoliticaDeCancelamento politica) {
+        Reserva reserva = reserva(reservaId);
+        if (reserva.estado() == EstadoReserva.CANCELADA) throw new RegraDeAulaViolada("Esta reserva já está cancelada");
         if (estado == EstadoAula.CANCELADA) throw new RegraDeAulaViolada("Esta aula foi cancelada");
-        if (temHorario()) {
-            if (iniciada(agora)) throw new RegraDeAulaViolada("A aula já começou; a reserva não pode mais ser cancelada");
-            if (reserva.estado() == EstadoReserva.CONFIRMADA
-                    && agora.isAfter(inicio().minusMinutes(PRAZO_CANCELAMENTO_MINUTOS))) {
-                throw new RegraDeAulaViolada("A vaga confirmada só pode ser cancelada até "
-                        + PRAZO_CANCELAMENTO_MINUTOS + " minutos antes do início da aula");
-            }
-        }
+        if (reserva.ativa()) politica.validar(this, reserva, agora);
         boolean liberouVaga = reserva.estado() == EstadoReserva.CONFIRMADA;
         reserva.cancelar("Cancelada pelo aluno");
         if (!liberouVaga) return Optional.empty();
@@ -171,7 +226,7 @@ public class Aula {
 
     /** Aula que ainda ocupa a agenda (não cancelada e com horário). */
     public boolean ocupaAgenda() {
-        return estado == EstadoAula.ABERTA && temHorario();
+        return estado != EstadoAula.CANCELADA && temHorario();
     }
 
     public boolean sobrepoe(Aula outra) {
@@ -182,12 +237,19 @@ public class Aula {
         return this == outra || (id != null && id.equals(outra.id));
     }
 
+    /** Datas das aulas em que o aluno ficou com falta. */
+    public List<java.time.LocalDate> faltasDo(Long alunoId) {
+        return reservas.stream().filter(r -> r.estado() == EstadoReserva.FALTA && alunoId.equals(r.alunoId()))
+                .map(r -> data).toList();
+    }
+
     public Optional<Reserva> reservaAtivaDo(Long alunoId) {
         return reservas.stream().filter(r -> r.ativa() && alunoId.equals(r.alunoId())).findFirst();
     }
 
+    /** Reservas que ocupam vaga: confirmadas, presentes e faltas. */
     public List<Reserva> confirmadas() {
-        return reservas.stream().filter(r -> r.estado() == EstadoReserva.CONFIRMADA).toList();
+        return reservas.stream().filter(r -> r.estado().ocupaVaga()).toList();
     }
 
     /** Fila de espera em ordem de chegada. */

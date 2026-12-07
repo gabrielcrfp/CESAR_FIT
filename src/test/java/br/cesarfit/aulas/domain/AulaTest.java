@@ -83,7 +83,7 @@ class AulaTest {
         Reserva rafael = reservar(aula, 11, "Rafael");
         reservar(aula, 12, "Júlia");
 
-        Optional<Reserva> promovida = aula.cancelarReserva(mariana.id(), AGORA);
+        Optional<Reserva> promovida = aula.cancelarReserva(mariana.id(), AGORA, PrazoAntesDoInicio.PADRAO);
 
         assertEquals(EstadoReserva.CANCELADA, mariana.estado());
         assertEquals(Optional.of(rafael), promovida);
@@ -96,7 +96,7 @@ class AulaTest {
         Aula aula = Aula.agendar(dados(1), AGORA);
         reservar(aula, 10, "Mariana");
         Reserva rafael = reservar(aula, 11, "Rafael");
-        assertTrue(aula.cancelarReserva(rafael.id(), AGORA).isEmpty());
+        assertTrue(aula.cancelarReserva(rafael.id(), AGORA, PrazoAntesDoInicio.PADRAO).isEmpty());
         assertEquals(0, aula.vagasLivres());
     }
 
@@ -105,9 +105,9 @@ class AulaTest {
         Aula aula = Aula.agendar(dados(5), AGORA);
         Reserva mariana = reservar(aula, 10, "Mariana");
         var erro = assertThrows(RegraDeAulaViolada.class,
-                () -> aula.cancelarReserva(mariana.id(), LocalDateTime.of(2026, 11, 12, 18, 31)));
+                () -> aula.cancelarReserva(mariana.id(), LocalDateTime.of(2026, 11, 12, 18, 31), PrazoAntesDoInicio.PADRAO));
         assertEquals("A vaga confirmada só pode ser cancelada até 30 minutos antes do início da aula", erro.getMessage());
-        assertTrue(aula.cancelarReserva(mariana.id(), LocalDateTime.of(2026, 11, 12, 18, 30)).isEmpty());
+        assertTrue(aula.cancelarReserva(mariana.id(), LocalDateTime.of(2026, 11, 12, 18, 30), PrazoAntesDoInicio.PADRAO).isEmpty());
     }
 
     @Test
@@ -115,7 +115,7 @@ class AulaTest {
         Aula aula = Aula.agendar(dados(1), AGORA);
         reservar(aula, 10, "Mariana");
         Reserva rafael = reservar(aula, 11, "Rafael");
-        aula.cancelarReserva(rafael.id(), LocalDateTime.of(2026, 11, 12, 18, 59));
+        aula.cancelarReserva(rafael.id(), LocalDateTime.of(2026, 11, 12, 18, 59), PrazoAntesDoInicio.PADRAO);
         assertEquals(EstadoReserva.CANCELADA, rafael.estado());
     }
 
@@ -128,11 +128,12 @@ class AulaTest {
     }
 
     @Test
-    void cancelarAulaCancelaVagasEFila() {
+    void cancelarAulaAvisaOOuvinteQueCancelaVagasEFila() {
         Aula aula = Aula.agendar(dados(1), AGORA);
         Reserva mariana = reservar(aula, 10, "Mariana");
         Reserva rafael = reservar(aula, 11, "Rafael");
         aula.cancelar(AGORA);
+        new CancelamentoDasReservas().aulaCancelada(aula);
         assertEquals(EstadoAula.CANCELADA, aula.estado());
         assertEquals(EstadoReserva.CANCELADA, mariana.estado());
         assertEquals(EstadoReserva.CANCELADA, rafael.estado());

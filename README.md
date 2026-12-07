@@ -80,7 +80,7 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | **Aulas** | Modalidades (nome único, duração) | Baixa |
 | | Salas (nome único, capacidade) | Baixa |
 | | Agendamento de aulas: instrutor ativo que atende a modalidade, choques de instrutor e de sala, vagas até a capacidade da sala, editar e cancelar | Média |
-| | Reservas (justificativa abaixo) | Alta |
+| | Reservas, check-in e faltas (justificativa abaixo) | Alta |
 | **Treinos** | Cadastro de exercícios (nome único, grupo muscular, equipamento, demonstração por arquivo ou link, catálogo inicial) | Baixa |
 | | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
 | | Ficha de treino (justificativa abaixo) | Alta |
@@ -192,8 +192,8 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
 
 O módulo tem **4 funcionalidades**: 1 alta, 1 média e 2 baixas. Os cenários de cada regra estão em [agendamento.feature](src/test/resources/features/aulas/agendamento.feature) e [reservas.feature](src/test/resources/features/aulas/reservas.feature).
 
-#### 1. Reservas: **Alta**
-Reservar vaga, entrar na fila de espera, cancelar a reserva e acompanhar a ocupação de cada aula na grade.
+#### 1. Reservas, check-in e faltas: **Alta**
+Reservar vaga, entrar na fila de espera, cancelar a reserva, fazer check-in, fechar a chamada e bloquear quem falta demais, acompanhando a ocupação de cada aula na grade.
 
 **Entidades e relações envolvidas:**
 
@@ -206,12 +206,12 @@ classDiagram
         data
         periodo : PeriodoAula
         capacidade
-        estado : ABERTA | CANCELADA
+        estado : ABERTA | CANCELADA | REALIZADA
     }
     class Reserva {
         <<entidade>>
         alunoId
-        estado : CONFIRMADA | FILA | CANCELADA
+        estado : CONFIRMADA | FILA | PRESENTE | FALTA | CANCELADA
         criadaEm
         motivoCancelamento
     }
@@ -255,12 +255,19 @@ As relações são **por id**. `Aula`, `Reserva`, `PeriodoAula`, `Modalidade` e 
    - A reserva nasce `CONFIRMADA` ou `FILA`, conforme as vagas livres.
    - Cancelar uma vaga confirmada **promove automaticamente** o primeiro da fila, ou seja, altera **outra reserva do mesmo agregado**. Aumentar as vagas da aula também chama a fila.
    - Cancelar a aula cancela todas as reservas ativas, com o motivo registrado.
-2. **Regras de tempo.** As reservas encerram quando a aula começa. Uma vaga confirmada só pode ser cancelada até **30 minutos antes**; quem está na fila pode sair até o início. A hora vem de uma porta `Relogio`, que os testes controlam.
+   - No **check-in**, a vaga confirmada vira `PRESENTE`. Ao **fechar a chamada**, quem tinha vaga e não fez check-in vira `FALTA`, quem ainda estava na fila tem a reserva encerrada, e a aula passa a `REALIZADA`.
+2. **Regras de tempo.**
+   - As reservas encerram quando a aula começa.
+   - Uma vaga confirmada só pode ser cancelada até **30 minutos antes**; quem está na fila pode sair até o início.
+   - O check-in abre **15 minutos antes** do início, e a chamada só fecha depois que a aula começa.
+   - **3 faltas nos últimos 30 dias** bloqueiam novas reservas por **7 dias**, contados da falta mais recente.
+   - A hora vem de uma porta `Relogio`, que os testes controlam.
 3. **Regras cruzando entidades e contextos.**
    - **Aluno (Matrículas):** precisa estar **ativo**, ter **matrícula vigente** e o **plano** precisa incluir aulas coletivas (Completo e Premium; o Essencial não).
    - **Instrutor (Treino):** se for inativado, a aula para de aceitar reservas.
    - **Outras aulas:** o aluno não pode ter reserva ativa em **duas aulas que se sobrepõem** no mesmo dia (serviço de domínio `GradeDeAulas`).
 4. **Fila de espera ordenada.** A fila segue a ordem de chegada, mostra a posição de cada aluno e não permite reserva duplicada (nem confirmada nem na fila).
+5. **Padrões de projeto** (detalhes em [Módulo Aulas](#módulo-aulas-ddd)): State nos estados da reserva, Observer no cancelamento da aula e Strategy nas políticas de cancelamento e de faltas.
 
 #### 2. Agendamento de aulas: **Média**
 Agendar, editar e cancelar aulas. O instrutor precisa estar ativo e ter a modalidade entre as especialidades (sem diferenciar maiúsculas e acentos). O mesmo instrutor e a mesma sala não podem ter duas aulas que se sobrepõem no mesmo dia. As vagas não passam da capacidade da sala nem ficam abaixo das reservas confirmadas, e a aula precisa ser no futuro, com duração de 15 minutos a 4 horas. É média porque valida várias entidades, mas só altera a própria aula (o efeito sobre as reservas é da funcionalidade 1).
@@ -284,6 +291,7 @@ Cadastrar, editar e excluir. Nome único e capacidade de 1 a 200. A capacidade n
    - Em **Agendar aula**, crie uma aula com 1 vaga. Tente outra aula no mesmo horário e na mesma sala para ver o choque.
    - Pelo cartão da aula, reserve para dois alunos de plano Completo: o segundo vai para a fila. Cancele a primeira reserva e confira a promoção da fila.
    - Tente reservar com um aluno do plano Essencial para ver a recusa.
+   - A partir de 15 minutos antes da aula, use **Check-in** no cartão. Depois do início, use **Fechar chamada**: quem não fez check-in fica com falta (os cenários de [presenca.feature](src/test/resources/features/aulas/presenca.feature) mostram o bloqueio por 3 faltas).
 5. **Financeiro:** gere uma mensalidade avulsa com vencimento no passado, confira multa e juros, faça pagamentos parciais até quitar e aplique um cupom em outra mensalidade.
 6. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
 7. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
@@ -327,7 +335,11 @@ Tela própria em `financeiro.html`. Código em `br.cesarfit.financeiro` (`domain
   - os repositórios gravam na tabela `registro`, no formato que já existia, por isso não houve migração de dados;
   - camadas anticorrupção para Matrículas (aluno, matrícula e plano) e Treino (instrutores);
   - relógio como porta, para os testes controlarem a hora.
-- **REST:** `GET/POST/PUT/DELETE` em `/api/aulas/modalidades` e `/api/aulas/salas`; `GET/POST/PUT` em `/api/aulas/aulas`, mais `POST /api/aulas/aulas/{id}/cancelamento`; `GET/POST` em `/api/aulas/reservas`, mais `POST /api/aulas/reservas/{id}/cancelamento`.
+- **Padrões de projeto (3):**
+  - **State:** `EstadoReserva` decide as transições permitidas (fila → confirmada → presente ou falta, e o cancelamento) e recusa as que não fazem sentido, como check-in de quem está na fila.
+  - **Observer:** `OuvinteDaAula` / `CancelamentoDasReservas`; os casos de uso `CancelarAula` e `FecharChamada` avisam os ouvintes da aula.
+  - **Strategy:** `PoliticaDeCancelamento` / `PrazoAntesDoInicio` (prazo de 30 minutos) e `PoliticaDeFaltas` / `LimiteDeFaltasNoPeriodo` (3 faltas em 30 dias bloqueiam 7 dias). Trocar a regra não mexe na `Aula`.
+- **REST:** `GET/POST/PUT/DELETE` em `/api/aulas/modalidades` e `/api/aulas/salas`; `GET/POST/PUT` em `/api/aulas/aulas`, mais `POST /api/aulas/aulas/{id}/cancelamento` e `POST /api/aulas/aulas/{id}/chamada`; `GET/POST` em `/api/aulas/reservas`, mais `POST /api/aulas/reservas/{id}/cancelamento` e `POST /api/aulas/reservas/{id}/presenca` (check-in).
 
 ## Módulo Avaliação (DDD)
 
@@ -359,7 +371,7 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 
 `mvn test` roda todos:
 
-- **Aulas:** [AulaTest](src/test/java/br/cesarfit/aulas/domain/AulaTest.java) e [GradeDeAulasTest](src/test/java/br/cesarfit/aulas/domain/GradeDeAulasTest.java) (22 testes do agregado, da fila e dos choques de horário, sem Spring) e 29 cenários Cucumber de agendamento e reservas ([features/aulas](src/test/resources/features/aulas)), com os adaptadores reais e um relógio fixo.
+- **Aulas:** [AulaTest](src/test/java/br/cesarfit/aulas/domain/AulaTest.java), [GradeDeAulasTest](src/test/java/br/cesarfit/aulas/domain/GradeDeAulasTest.java) e [PresencaEFaltasTest](src/test/java/br/cesarfit/aulas/domain/PresencaEFaltasTest.java) (32 testes do agregado, da fila, dos choques de horário, dos estados e das políticas, sem Spring) e 38 cenários Cucumber de agendamento, reservas e presença ([features/aulas](src/test/resources/features/aulas)), com os adaptadores reais e um relógio fixo.
 - **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring), [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco), [MigracaoTreinoTest](src/test/java/br/cesarfit/treino/integracao/MigracaoTreinoTest.java) (migração dos dados antigos), [DemonstracaoTest](src/test/java/br/cesarfit/treino/integracao/DemonstracaoTest.java) (catálogo inicial, upload e link das animações) e 21 cenários Cucumber ([features/treino](src/test/resources/features/treino)).
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).

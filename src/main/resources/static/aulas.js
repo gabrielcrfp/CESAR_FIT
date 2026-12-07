@@ -4,8 +4,8 @@
 
 const RECURSOS_AULAS={modalidade:'modalidades',sala:'salas',aula:'aulas'};
 const NOMES_TIPOS_AULAS={modalidade:'Modalidade',sala:'Sala',aula:'Aula',reserva:'Reserva'};
-const SITUACOES_AULA={ABERTA:'Aberta',LOTADA:'Lotada',EM_ANDAMENTO:'Em andamento',ENCERRADA:'Encerrada',CANCELADA:'Cancelada'};
-const ESTADOS_RESERVA={CONFIRMADA:'Confirmada',FILA:'Fila de espera',CANCELADA:'Cancelada'};
+const SITUACOES_AULA={ABERTA:'Aberta',LOTADA:'Lotada',EM_ANDAMENTO:'Em andamento',ENCERRADA:'Chamada pendente',REALIZADA:'Realizada',CANCELADA:'Cancelada'};
+const ESTADOS_RESERVA={CONFIRMADA:'Confirmada',FILA:'Fila de espera',PRESENTE:'Presente',FALTA:'Falta',CANCELADA:'Cancelada'};
 const diaDaSemana=new Intl.DateTimeFormat('pt-BR',{weekday:'short'});
 let aulaEscolhida='';
 let tabelaAulasRecolhida=false;
@@ -60,7 +60,7 @@ function registroPorId(id,tipoRegistro){
 function reservasDaAula(aula){
  const reservas=data.filter(x=>x.tipo==='reserva'&&String(x.referencia)===String(aula.id));
  return {
-  confirmadas:reservas.filter(x=>x.estado==='CONFIRMADA').sort((a,b)=>a.id-b.id),
+  confirmadas:reservas.filter(x=>['CONFIRMADA','PRESENTE','FALTA'].includes(x.estado)).sort((a,b)=>a.id-b.id),
   fila:reservas.filter(x=>x.estado==='FILA').sort((a,b)=>Number(a.campos?.posicaoFila||0)-Number(b.campos?.posicaoFila||0))
  };
 }
@@ -92,7 +92,7 @@ function quandoAula(aula){
 
 function ordemAula(aula){
  const c=aula.campos||{};
- const passada=['ENCERRADA','CANCELADA'].includes(situacaoAula(aula))?1:0;
+ const passada=['REALIZADA','CANCELADA'].includes(situacaoAula(aula))?1:0;
  return passada+' '+(c.data||'9999-99-99')+' '+(c.inicio||'99:99');
 }
 
@@ -119,7 +119,8 @@ function indicadoresAulas(){
   ['Próximas aulas',proximas.length],
   ['Reservas confirmadas',reservas.filter(x=>x.estado==='CONFIRMADA'&&proximas.some(a=>a.id===x.referencia)).length],
   ['Fila de espera',reservas.filter(x=>x.estado==='FILA').length],
-  ['Vagas livres',proximas.reduce((total,aula)=>total+vagasLivres(aula),0)]
+  ['Vagas livres',proximas.reduce((total,aula)=>total+vagasLivres(aula),0)],
+  ['Chamadas pendentes',aulas.filter(a=>a.campos?.podeFecharChamada==='true').length]
  ];
 }
 
@@ -293,6 +294,16 @@ function cancelarAulaDaGrade(aula,botao){
  executarAcaoAulas(()=>chamarApiAulas('aulas/'+aula.id+'/cancelamento'),botao);
 }
 
+function registrarPresencaDaReserva(reserva,botao){
+ executarAcaoAulas(()=>chamarApiAulas('reservas/'+reserva.id+'/presenca'),botao);
+}
+
+function fecharChamadaDaAula(aula,botao){
+ const pendentes=reservasDaAula(aula).confirmadas.filter(r=>r.estado==='CONFIRMADA').length;
+ if(!confirm('Fechar a chamada de '+aula.nome+'?'+(pendentes?' '+pendentes+(pendentes===1?' aluno sem check-in vai ficar':' alunos sem check-in vão ficar')+' com falta.':'')))return;
+ executarAcaoAulas(()=>chamarApiAulas('aulas/'+aula.id+'/chamada'),botao);
+}
+
 function cancelarReservaDaAula(reserva,botao){
  if(!confirm('Cancelar a reserva de '+reserva.nome+'?'))return;
  executarAcaoAulas(()=>chamarApiAulas('reservas/'+reserva.id+'/cancelamento'),botao);
@@ -340,7 +351,7 @@ function ajustarFormularioAulas(){
   preencherSelect(form.elements.acao,'Selecione…',alunos.map(aluno=>[aluno.nome+(aluno.campos?.cpf?' · '+aluno.campos.cpf:'')
    +(alunoComMatriculaAtiva(aluno)?'':' · sem matrícula ativa'),aluno.id]));
   ajudaFormulario('Reservam alunos com matrícula vigente em um plano com aulas coletivas (Completo ou Premium). '
-   +'Com a aula lotada, o aluno entra na fila e assume a vaga quando alguém cancelar.');
+   +'Com a aula lotada, o aluno entra na fila e assume a vaga quando alguém cancelar. 3 faltas em 30 dias bloqueiam novas reservas por 7 dias.');
  }
  if(tipo==='cancelar'){
   const reservas=data.filter(x=>x.tipo==='reserva'&&x.campos?.podeCancelar==='true').sort((a,b)=>a.nome.localeCompare(b.nome));
@@ -349,7 +360,7 @@ function ajustarFormularioAulas(){
    return [r.nome+' — '+(aula?aula.nome+' ('+quandoAula(aula)+')':'Aula #'+r.referencia)+' · '+(r.estado==='FILA'?'fila de espera':'confirmada'),r.id];
   }));
   ajudaFormulario('Vagas confirmadas podem ser canceladas até 30 minutos antes do início; quem está na fila pode sair '
-   +'até a aula começar. A vaga liberada vai para o primeiro da fila.');
+   +'até a aula começar. A vaga liberada vai para o primeiro da fila. O check-in abre 15 minutos antes, e quem tinha vaga e não fez check-in leva falta ao fechar a chamada.');
  }
  if(tipo==='modalidade'){
   const duracao=form.elements.extra_duracao;
@@ -459,6 +470,12 @@ function renderizarTabelaAulas(){
   if(x.tipo==='aula'&&['ABERTA','LOTADA'].includes(situacaoAula(x))){
    acoes.append(botaoAulas('Editar',()=>editarRegistroAulas(x)),botaoAulas('Cancelar aula',botao=>cancelarAulaDaGrade(x,botao),'botao-perigo-aula'));
   }
+  if(x.tipo==='aula'&&x.campos?.podeFecharChamada==='true'){
+   acoes.append(botaoAulas('Fechar chamada',botao=>fecharChamadaDaAula(x,botao)));
+  }
+  if(x.tipo==='reserva'&&x.campos?.podeRegistrarPresenca==='true'){
+   acoes.append(botaoAulas('Check-in',botao=>registrarPresencaDaReserva(x,botao)));
+  }
   if(x.tipo==='reserva'&&x.campos?.podeCancelar==='true'){
    acoes.append(botaoAulas('Cancelar',botao=>cancelarReservaDaAula(x,botao),'botao-perigo-aula'));
   }
@@ -477,7 +494,18 @@ function listaReservas(titulo,reservas,vazio,comPosicao){
  const lista=el('ul','');
  reservas.forEach((reserva,indice)=>{
   const item=el('li','');
-  item.append(el('span',(comPosicao?(indice+1)+'º · ':'')+reserva.nome));
+  const nome=el('span',(comPosicao?(indice+1)+'º · ':'')+reserva.nome);
+  if(['PRESENTE','FALTA'].includes(reserva.estado)){
+   const marca=el('b',reserva.estado==='PRESENTE'?' · presente':' · falta');
+   marca.className=reserva.estado==='PRESENTE'?'marca-presente':'marca-falta';
+   nome.append(marca);
+  }
+  item.append(nome);
+  if(reserva.campos?.podeRegistrarPresenca==='true'){
+   const checkin=botaoAulas('Check-in',botao=>registrarPresencaDaReserva(reserva,botao),'botao-checkin');
+   checkin.setAttribute('aria-label','Registrar presença de '+reserva.nome);
+   item.append(checkin);
+  }
   if(reserva.campos?.podeCancelar==='true'){
    const cancelar=botaoAulas('Cancelar',botao=>cancelarReservaDaAula(reserva,botao));
    cancelar.setAttribute('aria-label','Cancelar reserva de '+reserva.nome);
@@ -517,7 +545,7 @@ function renderizarGradeAulas(){
 
  const consulta=normalizarTexto($('busca').value);
  const todas=data.filter(x=>x.tipo==='aula').sort((a,b)=>ordemAula(a).localeCompare(ordemAula(b)));
- const proximas=todas.filter(aula=>['ABERTA','LOTADA','EM_ANDAMENTO'].includes(situacaoAula(aula)));
+ const proximas=todas.filter(aula=>['ABERTA','LOTADA','EM_ANDAMENTO','ENCERRADA'].includes(situacaoAula(aula)));
  const aulas=(consulta?todas:proximas).filter(aula=>{
   if(!consulta)return true;
   const {confirmadas,fila}=reservasDaAula(aula);
@@ -525,7 +553,7 @@ function renderizarGradeAulas(){
  });
  if(!aulas.length){
   const aviso=el('p',consulta?mensagemGradeSemResultado($('busca').value)
-   :todas.length?'Nenhuma aula próxima. As encerradas e canceladas continuam no histórico abaixo.'
+   :todas.length?'Nenhuma aula próxima. As realizadas e canceladas continuam no histórico abaixo.'
    :'Nenhuma aula agendada ainda. Cadastre modalidade e sala e depois use “Agendar aula”.');
   aviso.className='aviso-aulas';
   grade.append(aviso);
@@ -534,7 +562,7 @@ function renderizarGradeAulas(){
  for(const aula of aulas)grade.append(cartaoAula(aula));
  const ocultas=todas.length-proximas.length;
  if(!consulta&&ocultas>0){
-  const aviso=el('p',ocultas+(ocultas===1?' aula encerrada ou cancelada está':' aulas encerradas ou canceladas estão')+' no histórico abaixo.');
+  const aviso=el('p',ocultas+(ocultas===1?' aula realizada ou cancelada está':' aulas realizadas ou canceladas estão')+' no histórico abaixo.');
   aviso.className='aviso-aulas';
   grade.append(aviso);
  }
@@ -544,7 +572,7 @@ function cartaoAula(aula){
  const {confirmadas,fila}=reservasDaAula(aula);
  const situacao=situacaoAula(aula);
  const cartao=el('article','');
- cartao.className='cartao-aula'+(situacao==='LOTADA'?' lotada':'')+(['ENCERRADA','EM_ANDAMENTO'].includes(situacao)?' encerrada':'')
+ cartao.className='cartao-aula'+(situacao==='LOTADA'?' lotada':'')+(situacao==='REALIZADA'?' encerrada':'')
   +(situacao==='CANCELADA'?' encerrada cancelada':'');
 
  const topo=el('div','');
@@ -579,7 +607,18 @@ function cartaoAula(aula){
  corpo.append(ocupacao,listaReservas('Confirmados',confirmadas,'Nenhuma reserva ainda.',false));
  if(fila.length)corpo.append(listaReservas('Fila de espera',fila,'',true));
 
- if(aceitaReservas(aula)){
+ const presentes=Number(aula.campos?.presentes||0);
+ if(presentes||aula.campos?.podeFecharChamada==='true'){
+  const chamada=el('p','Check-in: '+presentes+' de '+confirmadas.length);
+  chamada.className='resumo-chamada';
+  corpo.append(chamada);
+ }
+ if(aula.campos?.podeFecharChamada==='true'){
+  const acoes=el('div','');
+  acoes.className='acoes-cartao-aula';
+  acoes.append(botaoAulas('Fechar chamada',botao=>fecharChamadaDaAula(aula,botao)));
+  corpo.append(acoes);
+ }else if(aceitaReservas(aula)){
   const acoes=el('div','');
   acoes.className='acoes-cartao-aula';
   acoes.append(botaoAulas(vagasLivres(aula)?'Reservar vaga':'Entrar na fila de espera',()=>abrirReserva(aula)),

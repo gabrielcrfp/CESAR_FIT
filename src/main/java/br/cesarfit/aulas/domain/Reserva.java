@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 /** Entidade do agregado Aula: a vaga (ou o lugar na fila) de um aluno em uma aula. */
 public class Reserva {
     public static final String MOTIVO_AULA_CANCELADA = "Aula cancelada pela academia";
+    public static final String MOTIVO_SEM_VAGA = "Ficou na fila: a aula foi realizada sem vaga livre";
 
     private Long id;
     private final Long alunoId;
@@ -32,13 +33,24 @@ public class Reserva {
         return new Reserva(id, alunoId, nomeAluno, estado, criadaEm, motivoCancelamento);
     }
 
+    // Cada mudança pergunta ao estado atual para onde ir (padrão State).
     void confirmar() {
-        estado = EstadoReserva.CONFIRMADA;
+        estado = estado.aoConfirmar();
     }
 
     void cancelar(String motivo) {
-        estado = EstadoReserva.CANCELADA;
+        estado = estado.aoCancelar();
         motivoCancelamento = motivo;
+    }
+
+    void registrarPresenca() {
+        estado = estado.aoRegistrarPresenca();
+    }
+
+    void fecharChamada() {
+        EstadoReserva antes = estado;
+        estado = estado.aoFecharChamada();
+        if (antes == EstadoReserva.FILA) motivoCancelamento = MOTIVO_SEM_VAGA;
     }
 
     public void identificar(Long id) {

@@ -45,7 +45,10 @@ final class AulasApresentacao {
         c.put("confirmadas", String.valueOf(a.confirmadas().size()));
         c.put("fila", String.valueOf(a.fila().size()));
         c.put("vagasLivres", String.valueOf(a.vagasLivres()));
+        c.put("presentes", String.valueOf(a.comEstado(EstadoReserva.PRESENTE).size()));
+        c.put("faltas", String.valueOf(a.comEstado(EstadoReserva.FALTA).size()));
         c.put("situacao", situacao(consulta));
+        c.put("podeFecharChamada", String.valueOf(consulta.podeFecharChamada()));
         if (!consulta.instrutorAtivo()) c.put("instrutorInativo", "true");
         String detalhe = a.temHorario() ? a.descricao() : "Sem data e horário definidos";
         return new Item(a.id(), "aula", a.nome(), a.capacidade(), a.estado().name(), a.modalidadeId(), detalhe, c);
@@ -61,13 +64,18 @@ final class AulasApresentacao {
         definir(c, "motivoCancelamento", r.motivoCancelamento());
         if (consulta.posicaoNaFila() > 0) c.put("posicaoFila", String.valueOf(consulta.posicaoNaFila()));
         c.put("podeCancelar", String.valueOf(consulta.podeCancelar()));
+        c.put("podeRegistrarPresenca", String.valueOf(consulta.podeRegistrarPresenca()));
         return new Item(r.id(), "reserva", r.nomeAluno(), 0, r.estado().name(), a.id(), String.valueOf(r.alunoId()), c);
     }
 
-    /** ABERTA, LOTADA, EM_ANDAMENTO, ENCERRADA ou CANCELADA: como a tela deve mostrar a aula agora. */
+    /**
+     * ABERTA, LOTADA, EM_ANDAMENTO, ENCERRADA (terminou e a chamada ainda está aberta), REALIZADA ou CANCELADA:
+     * como a tela deve mostrar a aula agora.
+     */
     private static String situacao(ConsultarAulas.AulaConsultada consulta) {
         Aula a = consulta.aula();
         if (a.estado() == EstadoAula.CANCELADA) return "CANCELADA";
+        if (a.estado() == EstadoAula.REALIZADA) return "REALIZADA";
         if (consulta.encerrada()) return "ENCERRADA";
         if (consulta.iniciada()) return "EM_ANDAMENTO";
         return a.vagasLivres() == 0 ? "LOTADA" : "ABERTA";

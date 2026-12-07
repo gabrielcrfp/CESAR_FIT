@@ -34,6 +34,8 @@ public class AulasSteps {
     @Autowired private CancelarAula cancelarAula;
     @Autowired private ReservarVaga reservarVaga;
     @Autowired private CancelarReserva cancelarReserva;
+    @Autowired private RegistrarPresenca registrarPresenca;
+    @Autowired private FecharChamada fecharChamada;
     @Autowired private AulaRepository aulas;
     @Autowired private Transacao transacao;
     @Autowired private br.cesarfit.treino.domain.InstrutorRepository equipe;
@@ -160,7 +162,45 @@ public class AulasSteps {
         cancelarAula.executar(aulasPorNome.get(aula));
     }
 
+    @Dado("que {string} fez check-in")
+    public void fezCheckin(String aluno) {
+        registrarPresenca.executar(ultimaReserva(aluno).id);
+    }
+
+    @Dado("que a chamada da aula {string} foi fechada")
+    public void chamadaFechada(String aula) {
+        fecharChamada.executar(aulasPorNome.get(aula));
+    }
+
+    /** Cria uma aula no dia, reserva para o aluno e fecha a chamada sem check-in: uma falta. */
+    @Dado("que {string} ficou com falta numa aula em {string}")
+    public void ficouComFalta(String aluno, String data) {
+        LocalDateTime antes = relogio.agora();
+        LocalDate dia = LocalDate.parse(data, DATA);
+        String nome = "Aula de " + data;
+        relogio.ajustar(dia.minusDays(1).atTime(8, 0));
+        String modalidade = modalidades.keySet().iterator().next();
+        String sala = salas.keySet().iterator().next();
+        String instrutor = instrutores.keySet().iterator().next();
+        agendar(nome, modalidade, sala, instrutor, data, "06:00", "07:00", 10);
+        reservarVaga.executar(aulasPorNome.get(nome), alunos.get(aluno));
+        relogio.ajustar(dia.atTime(8, 0));
+        fecharChamada.executar(aulasPorNome.get(nome));
+        relogio.ajustar(antes);
+    }
+
     // ---------- Ações ----------
+
+    @Quando("{string} faz check-in")
+    public void fazCheckin(String aluno) {
+        Long reservaId = ultimaReserva(aluno).id;
+        tentar(() -> registrarPresenca.executar(reservaId));
+    }
+
+    @Quando("o gestor fecha a chamada da aula {string}")
+    public void gestorFechaChamada(String aula) {
+        tentar(() -> fecharChamada.executar(aulasPorNome.get(aula)));
+    }
 
     @Quando("o gestor agenda a aula {string} de {string} na {string} com {string} em {string} das {string} às {string} com {int} vagas")
     public void gestorAgenda(String nome, String modalidade, String sala, String instrutor, String data, String inicio,
@@ -211,6 +251,12 @@ public class AulasSteps {
     public void vagasLivres(String nome, int vagas) {
         semErro();
         assertEquals(vagas, aulaPorNome(nome).vagasLivres());
+    }
+
+    @Entao("a aula {string} fica realizada")
+    public void aulaRealizada(String nome) {
+        semErro();
+        assertEquals(EstadoAula.REALIZADA, aulaPorNome(nome).estado());
     }
 
     @Entao("a aula {string} fica cancelada")

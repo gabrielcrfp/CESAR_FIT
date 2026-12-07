@@ -102,7 +102,8 @@ public class RegistroAulaRepository implements AulaRepository {
         } catch (RegraDeAulaViolada e) {
             periodo = null;
         }
-        EstadoAula estado = "CANCELADA".equals(r.estado) ? EstadoAula.CANCELADA : EstadoAula.ABERTA;
+        EstadoAula estado = "CANCELADA".equals(r.estado) ? EstadoAula.CANCELADA
+                : "REALIZADA".equals(r.estado) ? EstadoAula.REALIZADA : EstadoAula.ABERTA;
         List<Reserva> doDominio = reservas.stream().map(RegistroAulaRepository::reserva).filter(Objects::nonNull).toList();
         return Aula.reconstituir(r.id, r.nome, r.referencia, Campos.id(r.campos, "salaId"),
                 Campos.id(r.campos, "instrutorId"), data, periodo, (int) r.valor, estado, doDominio);
