@@ -83,9 +83,10 @@ header .brand h1:before{display:none;content:none}
 @media (prefers-reduced-motion:reduce){#painelPrincipal.entrando,#lista.entrando,#operacao.entrando,#form.entrando,#novoRegistroTreino.entrando{animation:none}}
 </style>
 <link rel="stylesheet" href="/treino.css">
+<link rel="stylesheet" href="/aulas.css">
 <header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1><span class="subtitulo">Gestão de academia</span></div></header>
-<main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script src="/execucao.js"></script><script src="/treino.js"></script><script>
-const modules={Planos:['plano'],Alunos:['aluno'], Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['modalidade','sala','aula','reserva','cancelar'],Treinos:['exercicio','instrutor','ficha'],Manutenção:['equipamento','defeito','ordem','concluir']};
+<main><nav id="nav"></nav><section id="painelPrincipal"><h2 id="titulo"></h2><div id="indicadores" style="display:flex;gap:20px;flex-wrap:wrap"></div><div id="menuMatriculas"></div><div id="acoes" style="display:flex;gap:8px;flex-wrap:wrap;margin:20px 0"></div><h3 id="operacao"></h3><form id="form"></form><p id="msg" role="status"></p><div id="historicoAluno" hidden></div><section id="painelConvidados" aria-label="Convidados do aluno" hidden></section></section><section id="lista"><h2 id="tituloLista">Registros do módulo</h2><label><span id="rotuloBusca">Pesquisar registros</span><input id="busca" placeholder="Nome, CPF, estado ou tipo"></label><p id="estadoBusca" role="status"></p><div id="cartoesPlanos" hidden></div><div id="gradeAulas" hidden></div><h3 id="tituloTabela" hidden><button type="button" id="alternarTabela" class="botao-recolher" aria-expanded="true" aria-controls="caixaTabela">Histórico de registros<span class="seta-recolher" aria-hidden="true"></span></button></h3><div id="caixaTabela" style="overflow:auto"><table id="tabelaRegistros"><thead><tr><th>Nome</th><th>Tipo</th><th>Valor</th><th>Estado</th><th>Detalhes</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div></section></main><script src="/execucao.js"></script><script src="/treino.js"></script><script src="/aulas.js"></script><script>
+const modules={Planos:['plano'],Alunos:['aluno'], Financeiro:['cupom','despesa','divida','negociacao','pagamento'],Aulas:['reserva','cancelar','aula','modalidade','sala'],Treinos:['exercicio','instrutor','ficha'],Manutenção:['equipamento','defeito','ordem','concluir']};
 CesarSessao.ajustarModulos(modules);
 const N=(label)=>['nome',label,'text'], V=(label)=>['valor',label,'number'], R=(label,t)=>['referencia',label,t], A=(label,t='text')=>['acao',label,t];
 const specs={aluno:['Cadastrar aluno',N('Nome completo')],plano:['Cadastrar plano',N('Nome do plano'),V('Mensalidade (R$)')],cupom:['Cadastrar cupom',N('Código'),V('Desconto')],despesa:['Registrar despesa',N('Descrição'),V('Valor (R$)')],divida:['Abrir mensalidade atrasada',R('Aluno','aluno'),N('Descrição'),V('Valor original (R$)')],negociacao:['Negociar saldo',R('Mensalidade','divida'),V('Desconto (%) — máximo 20'),A('Justificativa')],pagamento:['Registrar pagamento',R('Mensalidade','divida'),V('Valor pago (R$)')],modalidade:['Cadastrar modalidade',N('Modalidade')],sala:['Cadastrar sala',N('Sala')],aula:['Criar aula',N('Nome da aula'),R('Modalidade','modalidade'),V('Capacidade'),A('Horário / local')],reserva:['Reservar vaga',R('Aula','aula'),A('Aluno','aluno')],cancelar:['Cancelar reserva',R('Reserva','reserva')],exercicio:['Cadastrar exercício',N('Exercício'),A('Objetivo')],ficha:['Gerar ficha',R('Aluno','aluno'),N('Título'),A('Objetivo')],equipamento:['Cadastrar equipamento',N('Equipamento')],defeito:['Registrar defeito',R('Equipamento','equipamento'),N('Descrição')],ordem:['Abrir manutenção',R('Defeito','defeito'),N('Serviço'),V('Prioridade'),A('Responsável')],concluir:['Concluir manutenção',R('Ordem','ordem')]};
@@ -103,6 +104,7 @@ let consultaConvidados=0;
 
 extras.aluno=extras.aluno.filter(([key])=>key!=='restricoes');
 configurarTreino();
+configurarAulas();
 
 function configurarCpf(input) {
  input.inputMode='numeric';
@@ -598,6 +600,8 @@ function animarTroca(){
 render=function(){
  renderBase();
  aposRenderTreino();
+ if(current==='Aulas')ajustarFormularioAulas();
+ renderizarGradeAulas();
  animarTroca();
 };
 // O Financeiro tem tela própria (financeiro.html).

@@ -1,0 +1,45 @@
+/* Módulo Aulas coletivas: grade de aulas em cartões e histórico recolhível. */
+#gradeAulas:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px;margin:18px 0 28px}
+.cartao-aula{display:flex;flex-direction:column;min-width:0;border:1px solid #e6ddd7;border-radius:14px;overflow:hidden;background:white;box-shadow:0 4px 14px #2d180a0c}
+.cartao-aula-topo{padding:18px 20px 16px;background:#fff3e8;color:#a53e00}
+.cartao-aula-topo div{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.etiqueta-aula{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase}
+.selo-aula{font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:white;color:#166534}
+.cartao-aula.lotada .selo-aula{color:#991b1b}
+.cartao-aula h3{margin:10px 0 4px;font-size:1.1rem;color:#21150e;overflow-wrap:anywhere}
+.cartao-aula-quando{margin:0;color:#524943;font-size:13px}
+.cartao-aula-corpo{display:flex;flex:1;flex-direction:column;gap:14px;padding:16px 20px 20px}
+.ocupacao-aula{display:flex;justify-content:space-between;font-size:13px;font-weight:700;color:#3f3f46}
+.barra-aula{height:8px;margin-top:6px;background:#f4f0ed;border-radius:999px;overflow:hidden}
+.barra-aula span{display:block;height:100%;background:var(--orange);border-radius:inherit}
+.cartao-aula.lotada .barra-aula span{background:#a83d00}
+.reservas-aula h4{margin:0 0 6px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#52525b}
+.reservas-aula ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.reservas-aula li{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;font-size:13px}
+.reservas-aula li span{overflow-wrap:anywhere}
+.reservas-aula li button{padding:5px 10px;background:#fff4eb;color:#983900;font-size:12px;flex:0 0 auto}
+.reservas-aula li button:hover{background:#ffeadb}
+.reservas-aula p{margin:0;color:var(--muted);font-size:13px}
+#tituloTabela{margin:0 0 10px}
+.botao-recolher{display:inline-flex;align-items:center;gap:12px;padding:4px 10px 4px 0;background:transparent;color:var(--ink);font:inherit;font-weight:inherit;letter-spacing:inherit;text-align:left}
+.botao-recolher:hover{background:transparent;color:#a83d00}
+.seta-recolher{flex:0 0 auto;width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.botao-recolher[aria-expanded="false"] .seta-recolher{transform:translateY(2px) rotate(-45deg)}
+.cartao-aula.encerrada{opacity:.7}
+.cartao-aula.encerrada .cartao-aula-topo{background:#f4f4f5;color:#52525b}
+.cartao-aula.cancelada .selo-aula,.cartao-aula.encerrada .selo-aula{color:#52525b}
+.acoes-cartao-aula{display:flex;gap:8px;margin-top:auto}
+.acoes-cartao-aula button{flex:1}
+.acoes-cartao-aula .botao-secundario-aula{flex:0 0 auto;background:#fff4eb;color:#983900}
+.acoes-cartao-aula .botao-secundario-aula:hover{background:#ffeadb}
+.aviso-aulas{margin:0;color:var(--muted);grid-column:1/-1}
+#rows .botao-perigo-aula{background:#fff4eb;color:#983900}
+#painelPrincipal.form-aula-recolhido #form{display:none!important}
+#lista.grade-recolhida>label,#lista.grade-recolhida #gradeAulas{display:none!important}
+#lista.cartoes-recolhidos #gradeAulas{display:none!important}
+#lista.grade-recolhida #tituloTabela,#lista.cartoes-recolhidos #tituloTabela{margin-top:22px}
+#lista.aulas>label{position:relative}
+#lista.aulas #busca{padding-right:50px}
+#recolherCartoes{position:absolute;right:6px;bottom:6px;width:36px;height:32px;padding:0;display:flex;align-items:center;justify-content:center;background:transparent;color:#52525b;border-radius:6px}
+#recolherCartoes:hover{background:#fff4eb;color:#a83d00}
+#recolherCartoes[hidden]{display:none}

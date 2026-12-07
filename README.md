@@ -41,10 +41,11 @@ Java 17, Spring Boot 3.4 (Web e Data JPA), H2, HTML/CSS/JavaScript puro no front
 
 ```
 src/main/java/br/cesarfit/
-├── Api.java, Operacoes.java, Registro.java …   # Matrículas e Aulas (modelo genérico "Registro")
+├── Api.java, Operacoes.java, Registro.java …   # Matrículas (modelo genérico "Registro")
 ├── PlanosIniciais.java                          # carga inicial e ajustes de dados
 ├── DadosDeDemonstracao.java                     # professor e aluno de demonstração
 ├── acesso/                                      # login único e perfis
+├── aulas/                                       # Aulas coletivas em camadas (DDD)
 ├── avaliacao/                                   # Avaliação em camadas (DDD)
 ├── financeiro/                                  # Financeiro em camadas (DDD)
 ├── manutencao/                                  # Manutenção em camadas (DDD)
@@ -54,12 +55,13 @@ src/main/resources/static/
 ├── sessao.js                                    # sessão, menus por perfil e animações
 ├── index.html                                   # tela principal (Planos, Alunos, Aulas, Treinos)
 ├── treino.js, treino.css                        # abas de Treinos
+├── aulas.js, aulas.css                          # aba de Aulas (grade de aulas)
 ├── execucao.js                                  # animação de execução dos exercícios
 ├── exercicios/                                  # GIFs do catálogo inicial (© Gym visual)
 ├── financeiro.html, manutencao.html             # telas próprias desses módulos
 ├── avaliacoes.html                              # Avaliações e Metas
 └── aluno.html                                   # Minha área (perfil Aluno)
-docs/ddd/                                        # documentação DDD (Avaliação, Treino, Financeiro, Manutenção)
+docs/ddd/                                        # documentação DDD (Avaliação, Treino, Financeiro, Manutenção, Aulas)
 ```
 
 ## Funcionalidades
@@ -75,10 +77,10 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | **Financeiro** | Cupons: código único, desconto de 1% a 50%, validade, limite de usos e aplicação na mensalidade | Baixa |
 | | Despesas: por categoria, sem duplicidade, com repetição mensal ou em parcelas | Baixa |
 | | Regularização de mensalidades: geração (automática e avulsa), multa de 2% e juros de 1% ao mês, pagamento parcial, quitação e troca de plano | Média |
-| **Aulas** | Modalidades | Baixa |
-| | Salas | Baixa |
-| | Criar aula | Baixa |
-| | Reservas: capacidade, duplicidade, fila de espera e promoção ao cancelar | Média |
+| **Aulas** | Modalidades (nome único, duração) | Baixa |
+| | Salas (nome único, capacidade) | Baixa |
+| | Agendamento de aulas: instrutor ativo que atende a modalidade, choques de instrutor e de sala, vagas até a capacidade da sala, editar e cancelar | Média |
+| | Reservas (justificativa abaixo) | Alta |
 | **Treinos** | Cadastro de exercícios (nome único, grupo muscular, equipamento, demonstração por arquivo ou link, catálogo inicial) | Baixa |
 | | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
 | | Ficha de treino (justificativa abaixo) | Alta |
@@ -91,7 +93,7 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | | Ordem de manutenção: prioridade, responsável, estados, histórico, bloqueia e libera o equipamento | Média |
 | **Acesso** | Login único: reconhece aluno (CPF), professor (CREF ativo) ou gestão (usuário e senha) e libera as telas do perfil | Baixa |
 
-Total: **22 funcionalidades** (15 baixas, 5 médias e 2 altas).
+Total: **22 funcionalidades** (14 baixas, 5 médias e 3 altas).
 
 ### Treinos: funcionalidades e justificativa de complexidade
 
@@ -186,6 +188,89 @@ Cadastrar, editar, ver e excluir um exercício. Tem nome único (a comparação 
 #### 4. Cadastro de instrutores: **Baixa**
 Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/UF` e não pode se repetir. Todo instrutor novo começa **ativo**, e a situação só muda na edição. A exclusão é bloqueada se ele tiver fichas, e nesse caso o sistema orienta a marcar como inativo. É baixa porque só valida campos e um vínculo, sem mudar o estado de outras entidades.
 
+### Aulas: funcionalidades e justificativa de complexidade
+
+O módulo tem **4 funcionalidades**: 1 alta, 1 média e 2 baixas. Os cenários de cada regra estão em [agendamento.feature](src/test/resources/features/aulas/agendamento.feature) e [reservas.feature](src/test/resources/features/aulas/reservas.feature).
+
+#### 1. Reservas: **Alta**
+Reservar vaga, entrar na fila de espera, cancelar a reserva e acompanhar a ocupação de cada aula na grade.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Aula {
+        <<raiz do agregado>>
+        nome
+        data
+        periodo : PeriodoAula
+        capacidade
+        estado : ABERTA | CANCELADA
+    }
+    class Reserva {
+        <<entidade>>
+        alunoId
+        estado : CONFIRMADA | FILA | CANCELADA
+        criadaEm
+        motivoCancelamento
+    }
+    class PeriodoAula {
+        <<objeto de valor>>
+        inicio
+        fim
+        sobrepoe()
+    }
+    class Modalidade {
+        nome
+        duracaoMinutos
+    }
+    class Sala {
+        nome
+        capacidade
+    }
+    class Instrutor {
+        <<contexto Treino>>
+        especialidade
+        ativo
+    }
+    class Aluno {
+        <<contexto Matrículas>>
+        ativo
+        matriculaVigente
+        planoIncluiAulas
+    }
+    Aula "1" *-- "N" Reserva : reservas
+    Aula *-- PeriodoAula
+    Aula "N" --> "1" Modalidade : modalidadeId
+    Aula "N" --> "1" Sala : salaId
+    Aula "N" --> "1" Instrutor : instrutorId
+    Reserva "N" --> "1" Aluno : alunoId
+```
+
+As relações são **por id**. `Aula`, `Reserva`, `PeriodoAula`, `Modalidade` e `Sala` são do domínio de Aulas (`aulas/domain`). **Aluno** (com matrícula e plano) vem do contexto de Matrículas e **Instrutor** vem do contexto de Treino, os dois por camadas anticorrupção.
+
+**Por que é alta:**
+1. **Estado e ciclo de vida.**
+   - A reserva nasce `CONFIRMADA` ou `FILA`, conforme as vagas livres.
+   - Cancelar uma vaga confirmada **promove automaticamente** o primeiro da fila, ou seja, altera **outra reserva do mesmo agregado**. Aumentar as vagas da aula também chama a fila.
+   - Cancelar a aula cancela todas as reservas ativas, com o motivo registrado.
+2. **Regras de tempo.** As reservas encerram quando a aula começa. Uma vaga confirmada só pode ser cancelada até **30 minutos antes**; quem está na fila pode sair até o início. A hora vem de uma porta `Relogio`, que os testes controlam.
+3. **Regras cruzando entidades e contextos.**
+   - **Aluno (Matrículas):** precisa estar **ativo**, ter **matrícula vigente** e o **plano** precisa incluir aulas coletivas (Completo e Premium; o Essencial não).
+   - **Instrutor (Treino):** se for inativado, a aula para de aceitar reservas.
+   - **Outras aulas:** o aluno não pode ter reserva ativa em **duas aulas que se sobrepõem** no mesmo dia (serviço de domínio `GradeDeAulas`).
+4. **Fila de espera ordenada.** A fila segue a ordem de chegada, mostra a posição de cada aluno e não permite reserva duplicada (nem confirmada nem na fila).
+
+#### 2. Agendamento de aulas: **Média**
+Agendar, editar e cancelar aulas. O instrutor precisa estar ativo e ter a modalidade entre as especialidades (sem diferenciar maiúsculas e acentos). O mesmo instrutor e a mesma sala não podem ter duas aulas que se sobrepõem no mesmo dia. As vagas não passam da capacidade da sala nem ficam abaixo das reservas confirmadas, e a aula precisa ser no futuro, com duração de 15 minutos a 4 horas. É média porque valida várias entidades, mas só altera a própria aula (o efeito sobre as reservas é da funcionalidade 1).
+
+#### 3. Modalidades: **Baixa**
+Cadastrar, editar e excluir. Nome único e duração opcional de 15 a 240 minutos, que sugere o término ao agendar. A exclusão é bloqueada se houver aula da modalidade.
+
+#### 4. Salas: **Baixa**
+Cadastrar, editar e excluir. Nome único e capacidade de 1 a 200. A capacidade não pode ficar abaixo das vagas de aulas futuras já agendadas, e a exclusão é bloqueada se houver aula na sala.
+
 ## Roteiro de demonstração
 
 1. **Login:** entre como **Gestão** (`gestao` / `gestao123`).
@@ -194,7 +279,11 @@ Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/
    - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
    - Na aba **Exercícios**, veja o catálogo inicial (use **Ver** para a animação) e cadastre um exercício novo enviando uma imagem ou colando um link.
    - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver** (botão **Como fazer** em cada exercício) e **Renovar**.
-4. **Aulas:** crie uma aula com capacidade 1, reserve para dois alunos, cancele a primeira reserva e confira a promoção da fila.
+4. **Aulas:**
+   - Cadastre uma modalidade e uma sala. Em **Treinos > Instrutores**, garanta que o instrutor tem a modalidade nas especialidades.
+   - Em **Agendar aula**, crie uma aula com 1 vaga. Tente outra aula no mesmo horário e na mesma sala para ver o choque.
+   - Pelo cartão da aula, reserve para dois alunos de plano Completo: o segundo vai para a fila. Cancele a primeira reserva e confira a promoção da fila.
+   - Tente reservar com um aluno do plano Essencial para ver a recusa.
 5. **Financeiro:** gere uma mensalidade avulsa com vencimento no passado, confira multa e juros, faça pagamentos parciais até quitar e aplique um cupom em outra mensalidade.
 6. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
 7. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
@@ -226,6 +315,20 @@ Tela própria em `financeiro.html`. Código em `br.cesarfit.financeiro` (`domain
 - **Padrões:** Strategy (`PoliticaDeEncargos` / `MultaEJurosDeMora`), camada anticorrupção para Matrículas, Repository e Value Objects.
 - **REST:** em `/api/financeiro` (`/mensalidades`, `/mensalidades/{id}/pagamentos`, `/mensalidades/{id}/cupom`, `/cupons`, `/despesas`, `/resumo` e outros).
 
+## Módulo Aulas (DDD)
+
+- **Documentação:** [docs/ddd/aulas.md](docs/ddd/aulas.md) traz a linguagem ubíqua, o modelo, o mapa de contexto, as camadas e as decisões.
+- **Domínio (Java puro):**
+  - agregado `Aula`, com as reservas;
+  - entidades `Modalidade` e `Sala`;
+  - objeto de valor `PeriodoAula` e serviço de domínio `GradeDeAulas` (choques de horário e especialidade do instrutor).
+- **Casos de uso:** `ConsultarAulas` (leitura), `AgendarAula`, `CancelarAula`, `ReservarVaga`, `CancelarReserva`, `SalvarModalidade`, `ExcluirModalidade`, `SalvarSala` e `ExcluirSala`.
+- **Portas e adaptadores:**
+  - os repositórios gravam na tabela `registro`, no formato que já existia, por isso não houve migração de dados;
+  - camadas anticorrupção para Matrículas (aluno, matrícula e plano) e Treino (instrutores);
+  - relógio como porta, para os testes controlarem a hora.
+- **REST:** `GET/POST/PUT/DELETE` em `/api/aulas/modalidades` e `/api/aulas/salas`; `GET/POST/PUT` em `/api/aulas/aulas`, mais `POST /api/aulas/aulas/{id}/cancelamento`; `GET/POST` em `/api/aulas/reservas`, mais `POST /api/aulas/reservas/{id}/cancelamento`.
+
 ## Módulo Avaliação (DDD)
 
 - **Documentação:** em [docs/ddd](docs/ddd) estão o glossário, o mapa de histórias, os contextos e o modelo CML.
@@ -254,8 +357,9 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 
 ## Testes
 
-153 testes no total. `mvn test` roda todos:
+`mvn test` roda todos:
 
+- **Aulas:** [AulaTest](src/test/java/br/cesarfit/aulas/domain/AulaTest.java) e [GradeDeAulasTest](src/test/java/br/cesarfit/aulas/domain/GradeDeAulasTest.java) (22 testes do agregado, da fila e dos choques de horário, sem Spring) e 29 cenários Cucumber de agendamento e reservas ([features/aulas](src/test/resources/features/aulas)), com os adaptadores reais e um relógio fixo.
 - **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring), [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco), [MigracaoTreinoTest](src/test/java/br/cesarfit/treino/integracao/MigracaoTreinoTest.java) (migração dos dados antigos), [DemonstracaoTest](src/test/java/br/cesarfit/treino/integracao/DemonstracaoTest.java) (catálogo inicial, upload e link das animações) e 21 cenários Cucumber ([features/treino](src/test/resources/features/treino)).
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
@@ -266,12 +370,13 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 
 - **Login:** aluno e professor entram sem senha (só CPF ou CREF), e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
 - **Área do aluno:** mostra ficha, avaliações e metas. Mensalidades, reservas de aulas e plano aparecem como "em breve".
-- **Arquitetura:** Matrículas e Aulas ainda usam o modelo genérico (`Registro`, com campos chave-valor) e a classe de serviço `Operacoes`; os demais módulos estão em camadas DDD.
-- **Testes:** Matrículas e Aulas não têm testes automatizados.
-- **Documentação DDD:** cobre Avaliação, Treino, Financeiro e Manutenção. Não há protótipo formal de telas.
+- **Arquitetura:** Matrículas ainda usa o modelo genérico (`Registro`, com campos chave-valor) e a classe de serviço `Operacoes`; os demais módulos estão em camadas DDD.
+- **Testes:** Matrículas não tem testes automatizados.
+- **Documentação DDD:** cobre Avaliação, Treino, Financeiro, Manutenção e Aulas. Não há protótipo formal de telas.
 - **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.
 - **Registro de cargas:** não há histórico de cargas por exercício ao longo do tempo.
 - **Dados antigos:** exercícios com nome repetido cadastrados antes da regra de nome único continuam no banco, e fichas antigas não têm vigência nem objetivo até serem editadas.
+- **Aulas antigas:** aulas criadas antes do módulo Aulas em camadas não têm data, horário, sala nem instrutor. Elas continuam no histórico, mas só aceitam reservas depois de editadas.
 
 ## Créditos
 
