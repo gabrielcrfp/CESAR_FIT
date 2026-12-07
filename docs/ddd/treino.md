@@ -2,10 +2,10 @@
 
 ## Preliminar (visão e descoberta)
 
-- **Visão:** o professor prescreve a ficha de treino de cada aluno, com os exercícios distribuídos em divisões, os parâmetros de execução e o período em que ela vale. O aluno sempre tem no máximo uma ficha em uso.
+- **Visão:** o professor prescreve a ficha de treino de cada aluno, com os exercícios distribuídos em divisões, os parâmetros de execução e o período em que ela vale. O aluno pode ter mais de uma ficha vigente, desde que não repitam divisão; ele pode pedir uma ficha ao professor e registra a execução de cada treino.
 - **Event Storming (eventos do domínio):** `ExercicioCadastrado`, `InstrutorCadastrado`, `InstrutorInativado`, `FichaPrescrita`, `FichaAnteriorSubstituida`, `FichaAlterada`, `FichaRenovada`, `FichaVencida`, `FichaExcluida`.
   Nesta versão os eventos aparecem como mudanças de estado do agregado (por exemplo, `FichaAnteriorSubstituida` é a chamada a `Ficha.substituir()` dentro de `CriarFicha`); não há classes de evento publicadas.
-- **Entregáveis:** linguagem ubíqua (abaixo), [mapa de histórias](treino/mapa-historias.md), [modelo CML](treino/cesarfit-treino.cml) e cenários BDD ([`ficha.feature`](../../src/test/resources/features/treino/ficha.feature), [`catalogo.feature`](../../src/test/resources/features/treino/catalogo.feature)).
+- **Entregáveis:** linguagem ubíqua (abaixo), [mapa de histórias](treino/mapa-historias.md), [modelo CML](treino/cesarfit-treino.cml) e cenários BDD ([`ficha.feature`](../../src/test/resources/features/treino/ficha.feature), [`catalogo.feature`](../../src/test/resources/features/treino/catalogo.feature), [`registro.feature`](../../src/test/resources/features/treino/registro.feature), [`solicitacao.feature`](../../src/test/resources/features/treino/solicitacao.feature)).
 
 ### Linguagem ubíqua
 
@@ -122,7 +122,7 @@ exercicio_solicitado (solicitacao_id → solicitacao_ficha, ordem, exercicio_id,
 ### API e telas
 
 - **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`; `GET/POST /api/treino/alunos/{alunoId}/treinos` e `DELETE /api/treino/alunos/{alunoId}/treinos/{id}` para o registro de treino; `/api/treino/solicitacoes` e `/api/treino/alunos/{alunoId}/solicitacoes` para os pedidos (aprovação = `POST /api/treino/fichas` com `campos.solicitacaoId`). Leitura e escrita passam pelos casos de uso; a tela não recalcula regras de negócio.
-- **Telas:** abas Exercícios, Instrutores e Fichas em `index.html` + `treino.js` (gestão e professor). O professor tem ainda a aba **Meus alunos**, com a ficha atual de cada aluno que ele prescreveu, a coluna **Último treino** (selo "Sumido" após 7 dias), e já entra como instrutor nas fichas novas. Em `aluno.html` o aluno vê a ficha por divisão, registra o treino com as cargas, acompanha o histórico e monta pedidos de treino; o professor responde na aba **Pedidos dos alunos**.
+- **Telas:** abas Exercícios, Instrutores e Fichas em `index.html` + `treino.js` (gestão e professor). O professor tem ainda a aba **Meus alunos**, com a ficha atual de cada aluno que ele prescreveu, a coluna **Último treino** (selo "Sumido" após 7 dias), e já entra como instrutor nas fichas novas. Em `aluno.html` o aluno vê a ficha por divisão, registra o treino com as cargas, acompanha o histórico e monta pedidos de treino; o professor responde em **Fichas > Pedidos dos alunos**.
 
 ### Testes
 
@@ -130,7 +130,7 @@ exercicio_solicitado (solicitacao_id → solicitacao_ficha, ordem, exercicio_id,
 - `TreinoIntegracaoTest`: casos de uso com o banco, gravação nas tabelas e vínculos com Matrículas e Manutenção.
 - `MigracaoTreinoTest`: cópia do formato antigo para as tabelas novas.
 - `DemonstracaoTest`: catálogo inicial (uma vez só, sem duplicar nomes), envio de imagem e link colado.
-- **BDD (Cucumber):** `CucumberTreinoTest` executa `ficha.feature`, `catalogo.feature` e `registro.feature` e `solicitacao.feature` (40 cenários) por meio de `TreinoSteps`.
+- **BDD (Cucumber):** `CucumberTreinoTest` executa `ficha.feature`, `catalogo.feature`, `registro.feature` e `solicitacao.feature` (46 cenários) por meio de `TreinoSteps`.
 
 ### Decisões
 

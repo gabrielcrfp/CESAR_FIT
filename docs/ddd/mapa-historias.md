@@ -11,5 +11,5 @@ Espinha dorsal (atividades): **Definir metas → Registrar avaliações → Acom
 | Acompanhar progresso | Como avaliador, quero ver o estado da meta (ativa ou atingida) | Alta | Estado exibido e atualizado automaticamente | `Meta`, `avaliacoes.html` |
 | Acompanhar progresso | Como avaliador, quero ver o histórico de progressos de uma meta | Média | Lista ordenada por data | `HistoricoProgressoIterator`, `avaliacoes.html` |
 | Dar feedback | Como avaliador, quero registrar feedback sobre uma avaliação | Média | Feedback vinculado à avaliação | `RegistrarFeedback`, `avaliacoes.html` |
-| Dar feedback | Como aluno, quero ver meus feedbacks e metas | Baixa | Depende de autenticação, **fora desta versão** | — |
+| Dar feedback | Como aluno, quero ver meus feedbacks e metas | Baixa | Aluno logado vê avaliações, feedbacks e metas na Minha área (aba Evolução) — **entregue** | `aluno.html` |
 | Consultar | Como avaliador, quero listar as avaliações de um aluno | Média | Lista por medida e data | `ConsultarAvaliacoes`, `avaliacoes.html` |
