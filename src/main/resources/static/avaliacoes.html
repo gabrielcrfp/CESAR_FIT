@@ -65,9 +65,10 @@ header .brand h1:before{display:none;content:none}
  <div id="avaliacoes">
   <section><h2>Nova avaliação</h2>
    <form id="formAvaliacao">
-    <label>Medida<input name="medida" required maxlength="255" placeholder="Peso"></label>
+    <label>Medida<input name="medida" required maxlength="255" placeholder="Peso" list="sugestoesMedida" pattern=".*[^\d.,\s].*" title="Digite o nome da medida, como Peso. O número vai no campo Valor."></label>
+    <datalist id="sugestoesMedida"><option value="Peso"></datalist>
     <label>Unidade<input name="unidade" required maxlength="50" placeholder="kg"></label>
-    <label>Valor<input name="valor" type="number" min="0" step="any" required></label>
+    <label>Valor<input name="valor" type="number" min="0" step="any" required placeholder="80"></label>
     <label>Data<input name="data" type="date" required></label>
     <button>Salvar avaliação</button>
    </form>
@@ -180,7 +181,7 @@ function desenhar(){
   return linha(a.medida,medido(a.valor,a.unidade),data(a.registradaEm),a.feedbacks.length?lista:'—',botao('Feedback',()=>abrirFeedback(a)));
  }),'Nenhuma avaliação registrada.');
  preencher($('linhasMetas'),metas.map(m=>{
-  const progresso=el('span',numero(m.progresso)+'% ');
+  const progresso=el('span',numero(Math.min(100,m.progresso))+'% ');
   progresso.append(el('progress',null,{max:100,value:Math.max(0,Math.min(100,m.progresso))}));
   const acoes=el('span');
   acoes.append(botao('Progresso',()=>abrirProgresso(m)),botao('Histórico',()=>abrirHistorico(m)));
@@ -236,7 +237,7 @@ function abrirProgresso(m){
   let id=Number(origem.value);
   if(!origem.value)id=(await api('/api/avaliacoes',{alunoId:m.alunoId,medida:m.medida,unidade:m.unidade,valor:valorDe(valor.value),data:dia.value||null})).id;
   const r=await api('/api/metas/'+m.id+'/progressos',{avaliacaoId:id});
-  return ['Progresso: '+numero(r.meta.progresso)+'% — '+r.meta.estado,r.alerta,r.sugestao].filter(Boolean).join('\n');
+  return ['Progresso: '+numero(Math.min(100,r.meta.progresso))+'% — '+r.meta.estado,r.alerta,r.sugestao].filter(Boolean).join('\n');
  });
 }
 function abrirHistorico(m){
