@@ -86,29 +86,61 @@ Cada módulo tem a mesma documentação: a **descrição do domínio** (no come�
 
 A classificação de complexidade é uma proposta e **ainda não foi validada pelo professor**.
 
-| Módulo | Funcionalidade | Nível |
-|---|---|---|
-| **Matrículas** | Cadastro de planos | Baixa |
-| | Cadastro de alunos (CPF validado e único) | Baixa |
-| | Matrícula: contratar, renovar emendando a vigência, cancelar | Média |
-| | Convidados do plano Premium (até 5 visitas por mês) | Média |
-| **Financeiro** | Cupons: código único, desconto de 1% a 50%, validade, limite de usos e aplicação na mensalidade | Baixa |
-| | Despesas: por categoria, sem duplicidade, com repetição mensal ou em parcelas | Baixa |
-| | Regularização de mensalidades: geração (automática e avulsa), multa de 2% e juros de 1% ao mês, pagamento parcial, quitação e troca de plano | Média |
-| **Aulas** | Modalidades (nome único, duração) | Baixa |
-| | Salas (nome único, capacidade) | Baixa |
-| | Agendamento de aulas: instrutor ativo que atende a modalidade, choques de instrutor e de sala, vagas até a capacidade da sala, editar e cancelar | Média |
-| | Reservas, check-in e faltas (justificativa abaixo) | Alta |
-| **Treinos** | Cadastro de exercícios (nome único, grupo muscular, equipamento, demonstração por arquivo ou link, catálogo inicial) | Baixa |
-| | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
-| | Ficha de treino: prescrição e renovação pelo professor, pedido do aluno com aprovação, execução do treino pelo aluno e acompanhamento (justificativa abaixo) | Média |
-| **Avaliação** | Registrar e consultar avaliações | Baixa |
-| | Feedback do avaliador | Baixa |
-| | Metas e progresso: cálculo, estado ativa/atingida, alerta de regressão, eventos | Alta |
-| **Manutenção** | Cadastro de equipamentos (patrimônio único) | Baixa |
-| | Registro de defeitos (gravidade) | Baixa |
-| | Ordem de manutenção: prioridade, responsável, estados, histórico, bloqueia e libera o equipamento | Média |
-| **Acesso** | Conta de acesso: login único com senha, primeiro acesso e "esqueci minha senha" confirmando um dado do cadastro, senha cifrada, troca de senha e redefinição pela gestão | Baixa |
+**Matrículas**
+
+| Funcionalidade | Nível |
+|---|---|
+| Cadastro de planos | Baixa |
+| Cadastro de alunos (CPF validado e único) | Baixa |
+| Matrícula: contratar, renovar emendando a vigência, cancelar | Média |
+| Convidados do plano Premium (até 5 visitas por mês) | Média |
+
+**Financeiro**
+
+| Funcionalidade | Nível |
+|---|---|
+| Cupons: código único, desconto de 1% a 50%, validade, limite de usos e aplicação na mensalidade | Baixa |
+| Despesas: por categoria, sem duplicidade, com repetição mensal ou em parcelas | Baixa |
+| Regularização de mensalidades: geração (automática e avulsa), multa de 2% e juros de 1% ao mês, pagamento parcial, quitação e troca de plano | Média |
+
+**Aulas**
+
+| Funcionalidade | Nível |
+|---|---|
+| Modalidades (nome único, duração) | Baixa |
+| Salas (nome único, capacidade) | Baixa |
+| Agendamento de aulas: instrutor ativo que atende a modalidade, choques de instrutor e de sala, vagas até a capacidade da sala, editar e cancelar | Média |
+| Reservas, check-in e faltas | Alta |
+
+**Treinos**
+
+| Funcionalidade | Nível |
+|---|---|
+| Cadastro de exercícios (nome único, grupo muscular, equipamento, demonstração por arquivo ou link, catálogo inicial) | Baixa |
+| Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
+| Ficha de treino: prescrição e renovação pelo professor, pedido do aluno com aprovação, execução do treino pelo aluno e acompanhamento | Média |
+
+**Avaliação**
+
+| Funcionalidade | Nível |
+|---|---|
+| Registrar e consultar avaliações | Baixa |
+| Feedback do avaliador | Baixa |
+| Metas e progresso: cálculo, estado ativa/atingida, alerta de regressão, eventos | Alta |
+
+**Manutenção**
+
+| Funcionalidade | Nível |
+|---|---|
+| Cadastro de equipamentos (patrimônio único) | Baixa |
+| Registro de defeitos (gravidade) | Baixa |
+| Ordem de manutenção: prioridade, responsável, estados, histórico, bloqueia e libera o equipamento | Média |
+
+**Acesso**
+
+| Funcionalidade | Nível |
+|---|---|
+| Conta de acesso: login único com senha, primeiro acesso e "esqueci minha senha" confirmando um dado do cadastro, senha cifrada, troca de senha e redefinição pela gestão | Baixa |
 
 Total: **21 funcionalidades** (13 baixas, 6 médias e 2 altas).
 
@@ -142,14 +174,114 @@ O módulo tem **4 funcionalidades**: 2 médias e 2 baixas.
 ##### 1. Cadastro de planos: **Baixa**
 Cadastro de planos. Na primeira execução, o app cadastra três planos (Essencial, Completo e Premium).
 
+**Por que é baixa:** é um cadastro com validação de campos (mensalidade maior que zero e duração de pelo menos 1 dia). O único vínculo é que o plano com matrícula não pode ser excluído.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Plano {
+        <<registro tipo plano>>
+        nome
+        mensalidade
+        duracao (dias)
+        beneficios
+        permiteConvidados
+    }
+    class Matricula {
+        planoId
+    }
+    Matricula "N" --> "1" Plano : planoId
+```
+
 ##### 2. Cadastro de alunos: **Baixa**
 Cadastro de alunos, com CPF validado e único.
+
+**Por que é baixa:** valida os campos (CPF com dígitos verificadores, e-mail, telefone e nascimento) e uma única regra com outros registros, o CPF não repetido. Não muda o estado de outra entidade.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Aluno {
+        <<registro tipo aluno>>
+        nome
+        cpf : CPF
+        nascimento
+        email
+        telefone
+        endereco
+        contatoDeEmergencia
+        restricoesFisicas
+        situacao : ATIVO | INATIVO
+    }
+```
 
 ##### 3. Matrícula: **Média**
 Contratar, renovar emendando a vigência e cancelar.
 
+**Por que é média:** cruza aluno (precisa estar ativo) e plano (a duração define a vigência), e muda o estado de outra matrícula: ao renovar, a anterior passa a `RENOVADA` e a nova vigência é emendada no fim dela; a que já passou da vigência vira `VENCIDA`.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Matricula {
+        <<registro tipo matricula>>
+        alunoId
+        planoId
+        dataCadastro
+        vigenciaAte
+        estado : ATIVA | RENOVADA | VENCIDA | CANCELADA
+    }
+    class Aluno {
+        situacao
+    }
+    class Plano {
+        mensalidade
+        duracao
+    }
+    Aluno "1" <-- "N" Matricula : alunoId
+    Matricula "N" --> "1" Plano : planoId
+```
+
 ##### 4. Convidados do plano Premium: **Média**
 Convidados do plano Premium, com até 5 visitas por mês.
+
+**Por que é média:** depende de várias entidades ao mesmo tempo: o aluno precisa estar ativo, com uma matrícula vigente num plano que permite convidados. Além disso, conta as visitas do mês de todos os convidados para respeitar o limite de 5.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Aluno {
+        situacao
+    }
+    class Convidado {
+        <<registro tipo convidado>>
+        nome
+    }
+    class VisitaConvidado {
+        <<registro tipo visitaConvidado>>
+        mes
+        registradaEm
+    }
+    class Matricula {
+        vigenciaAte
+        estado
+    }
+    class Plano {
+        permiteConvidados
+    }
+    Aluno "1" *-- "N" Convidado : convidados
+    Convidado "1" <-- "N" VisitaConvidado : convidadoId
+    Aluno "1" <-- "N" Matricula : alunoId
+    Matricula "N" --> "1" Plano : planoId
+```
 
 #### Arquitetura
 
@@ -175,11 +307,113 @@ O módulo tem **3 funcionalidades**: 1 média e 2 baixas.
 ##### 1. Cupons: **Baixa**
 Código único, desconto de 1% a 50%, validade, limite de usos e aplicação na mensalidade.
 
+**Por que é baixa:** é um cadastro com validação de campos (código único, percentual, validade e limite de usos). O único vínculo é com a mensalidade em que é aplicado, que conta um uso.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Cupom {
+        <<raiz do agregado>>
+        codigo
+        percentual (1 a 50)
+        validade
+        limiteDeUsos
+        usos
+        ativo
+    }
+    class Mensalidade {
+        cupom
+        desconto : Dinheiro
+    }
+    Mensalidade "N" --> "0..1" Cupom : codigo
+```
+
 ##### 2. Despesas: **Baixa**
 Por categoria, sem duplicidade, com repetição mensal ou em parcelas.
 
+**Por que é baixa:** é um cadastro com validação de campos e a regra de não duplicar. A repetição mensal ou em parcelas só gera lançamentos da própria despesa, sem mudar outras entidades.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Despesa {
+        <<raiz do agregado>>
+        descricao
+        valor : Dinheiro
+        categoria : CategoriaDespesa
+        data
+        fornecedor
+    }
+    class DespesaRecorrente {
+        <<raiz do agregado>>
+        descricao
+        valor : Dinheiro
+        categoria : CategoriaDespesa
+        inicio
+        meses
+    }
+    DespesaRecorrente "1" <-- "N" Despesa : recorrenciaId
+```
+
 ##### 3. Regularização de mensalidades: **Média**
 Geração (automática e avulsa), multa de 2% e juros de 1% ao mês, pagamento parcial, quitação e troca de plano.
+
+**Por que é média:** cruza matrícula, plano e cupom (vindos de outro contexto ou de outro agregado) e muda o estado da mensalidade conforme o tempo e os pagamentos (em aberto, vencida, parcial e quitada). A troca de plano altera a cobrança das próximas mensalidades.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Mensalidade {
+        <<raiz do agregado>>
+        alunoId
+        matriculaId
+        competencia
+        valorOriginal : Dinheiro
+        vencimento
+        desconto : Dinheiro
+        principalAberto : Dinheiro
+        multaCobrada : Dinheiro
+        jurosCobrados : Dinheiro
+        situacao : EM_ABERTO | VENCIDA | PARCIAL | QUITADA
+    }
+    class PagamentoMensalidade {
+        <<objeto de valor>>
+        data
+        valor : Dinheiro
+        abatidoDeEncargos : Dinheiro
+    }
+    class PlanoDeCobranca {
+        <<raiz do agregado>>
+        matriculaId
+        planoId
+        alteradoEm
+    }
+    class TrocaDePlano {
+        <<objeto de valor>>
+        data
+        planoAnteriorId
+        planoNovoId
+    }
+    class Matricula {
+        <<contexto Matrículas>>
+        planoId
+        vigenciaAte
+    }
+    class Cupom {
+        percentual
+    }
+    Mensalidade "1" *-- "N" PagamentoMensalidade : pagamentos
+    Mensalidade "N" --> "1" Matricula : matriculaId
+    Mensalidade "N" --> "0..1" Cupom : cupom
+    PlanoDeCobranca "1" --> "1" Matricula : matriculaId
+    PlanoDeCobranca "1" *-- "N" TrocaDePlano : trocas
+```
 
 #### Arquitetura
 
@@ -284,11 +518,84 @@ As relações são **por id**. `Aula`, `Reserva`, `PeriodoAula`, `Modalidade` e 
 ##### 2. Agendamento de aulas: **Média**
 Agendar, editar e cancelar aulas. O instrutor precisa estar ativo e ter a modalidade entre as especialidades (sem diferenciar maiúsculas e acentos). O mesmo instrutor e a mesma sala não podem ter duas aulas que se sobrepõem no mesmo dia. As vagas não passam da capacidade da sala nem ficam abaixo das reservas confirmadas, e a aula precisa ser no futuro, com duração de 15 minutos a 4 horas. É média porque valida várias entidades, mas só altera a própria aula (o efeito sobre as reservas é da funcionalidade 1).
 
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Aula {
+        <<raiz do agregado>>
+        data
+        periodo : PeriodoAula
+        capacidade
+        estado : ABERTA | CANCELADA | REALIZADA
+    }
+    class GradeDeAulas {
+        <<serviço de domínio>>
+        choques de horário
+        especialidade do instrutor
+    }
+    class Modalidade {
+        nome
+        duracaoMinutos
+    }
+    class Sala {
+        capacidade
+    }
+    class Instrutor {
+        <<contexto Treino>>
+        especialidade
+        ativo
+    }
+    Aula "N" --> "1" Modalidade : modalidadeId
+    Aula "N" --> "1" Sala : salaId
+    Aula "N" --> "1" Instrutor : instrutorId
+    GradeDeAulas ..> Aula : confere
+```
+
 ##### 3. Modalidades: **Baixa**
 Cadastrar, editar e excluir. Nome único e duração opcional de 15 a 240 minutos, que sugere o término ao agendar. A exclusão é bloqueada se houver aula da modalidade.
 
+**Por que é baixa:** é um cadastro com validação de campos (nome único e duração) e um vínculo, a aula que usa a modalidade.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Modalidade {
+        <<entidade>>
+        nome
+        descricao
+        duracaoMinutos (15 a 240)
+    }
+    class Aula {
+        modalidadeId
+    }
+    Aula "N" --> "1" Modalidade : modalidadeId
+```
+
 ##### 4. Salas: **Baixa**
 Cadastrar, editar e excluir. Nome único e capacidade de 1 a 200. A capacidade não pode ficar abaixo das vagas de aulas futuras já agendadas, e a exclusão é bloqueada se houver aula na sala.
+
+**Por que é baixa:** é um cadastro com validação de campos (nome único e capacidade) e um vínculo, as aulas da sala, que limitam a capacidade e a exclusão.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Sala {
+        <<entidade>>
+        nome
+        capacidade (1 a 200)
+    }
+    class Aula {
+        salaId
+        capacidade
+    }
+    Aula "N" --> "1" Sala : salaId
+```
 
 #### Arquitetura
 
@@ -425,8 +732,55 @@ As relações são **por id**. `Ficha`, `ExecucaoDeTreino`, `SolicitacaoDeFicha`
 ##### 2. Cadastro de exercícios: **Baixa**
 Cadastrar, editar, ver e excluir um exercício. Tem nome único (a comparação ignora maiúsculas e acentos), grupo muscular de uma lista fixa, equipamento opcional, detalhes e a **demonstração da execução**: um arquivo enviado (GIF, PNG, JPG ou WEBP, até 5 MB, com o tipo conferido pelo conteúdo) ou um link http(s). O sistema já começa com um catálogo de 46 exercícios com animação. A única regra de vínculo é que a exclusão fica bloqueada se o exercício estiver em alguma ficha. É baixa porque não altera nenhuma outra entidade.
 
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Exercicio {
+        <<entidade>>
+        nome
+        grupo : GrupoMuscular
+        equipamentoId
+        detalhes
+        demonstracao : Demonstracao
+    }
+    class Equipamento {
+        <<contexto Manutenção>>
+        emManutencao
+    }
+    class ItemPrescrito {
+        exercicioId
+    }
+    Exercicio "N" --> "0..1" Equipamento : equipamentoId
+    ItemPrescrito "N" --> "1" Exercicio : exercicioId
+```
+
 ##### 3. Cadastro de instrutores: **Baixa**
 Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/UF` e não pode se repetir. Todo instrutor novo começa **ativo**, e a situação só muda na edição. A exclusão é bloqueada se ele tiver fichas ou pedidos, e nesse caso o sistema orienta a marcar como inativo. É baixa porque só valida campos e um vínculo, sem mudar o estado de outras entidades.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Instrutor {
+        <<entidade>>
+        nome
+        cref : Cref
+        especialidade
+        telefone
+        ativo
+    }
+    class Ficha {
+        instrutorId
+    }
+    class SolicitacaoDeFicha {
+        instrutorId
+    }
+    Ficha "N" --> "1" Instrutor : instrutorId
+    SolicitacaoDeFicha "N" --> "1" Instrutor : instrutorId
+```
 
 #### Arquitetura
 
@@ -461,11 +815,92 @@ O módulo tem **3 funcionalidades**: 1 alta e 2 baixas.
 ##### 1. Registrar e consultar avaliações: **Baixa**
 Registrar e consultar as avaliações do aluno.
 
+**Por que é baixa:** é um registro com validação de campos (medida, unidade e valor), ligado ao aluno por id, sem mudar outras entidades.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Avaliacao {
+        <<raiz do agregado>>
+        alunoId
+        medida : Medida
+        valor : Valor
+        registradaEm
+    }
+    class Medida {
+        <<objeto de valor>>
+        nome
+        unidade
+    }
+    class Aluno {
+        <<contexto Matrículas>>
+    }
+    Aluno "1" <-- "N" Avaliacao : alunoId
+    Avaliacao *-- Medida
+```
+
 ##### 2. Feedback do avaliador: **Baixa**
 Feedback do avaliador sobre uma avaliação.
 
+**Por que é baixa:** só valida o texto e o vincula a uma avaliação existente.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Avaliacao {
+        <<raiz do agregado>>
+        medida
+        valor
+    }
+    class Feedback {
+        <<entidade>>
+        texto
+    }
+    Avaliacao "1" *-- "N" Feedback : feedbacks
+```
+
 ##### 3. Metas e progresso: **Alta**
 Cálculo do progresso, estado ativa/atingida, alerta de regressão e eventos.
+
+**Por que é alta:** envolve dois agregados (Avaliação e Meta), com estado que muda sozinho (`ATIVA` → `ATINGIDA` ao chegar a 100%), cálculo do progresso por estratégia, alerta de regressão (Decorator), histórico percorrido por Iterator e eventos de domínio (`MetaCriada`, `ProgressoRegistrado`, `MetaAtingida` e `FeedbackRegistrado`).
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Meta {
+        <<raiz do agregado>>
+        alunoId
+        medida : Medida
+        avaliacaoInicialId
+        estado : ATIVA | ATINGIDA
+        progresso : Progresso
+    }
+    class ProgressoMeta {
+        <<entidade>>
+        avaliacaoId
+        progresso : Progresso
+        registradoEm
+    }
+    class Avaliacao {
+        <<raiz do agregado>>
+        valor
+    }
+    class CalculoProgresso {
+        <<strategy>>
+        ProgressoLinear
+        AlertaRegressaoDecorator
+    }
+    Meta "1" *-- "N" ProgressoMeta : historico
+    Meta "N" --> "1" Avaliacao : avaliacaoInicialId
+    ProgressoMeta "N" --> "1" Avaliacao : avaliacaoId
+    Meta ..> CalculoProgresso : calcula com
+```
 
 #### Arquitetura
 
@@ -492,11 +927,81 @@ O módulo tem **3 funcionalidades**: 1 média e 2 baixas.
 ##### 1. Cadastro de equipamentos: **Baixa**
 Cadastrar, editar e excluir; patrimônio único; não exclui se tiver defeito ou exercício ligado.
 
+**Por que é baixa:** é um cadastro com validação de campos (patrimônio único). Os vínculos só bloqueiam a exclusão.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Equipamento {
+        <<entidade>>
+        nome
+        patrimonio
+        local
+        situacao : DISPONIVEL | BLOQUEADO
+    }
+    class Defeito {
+        equipamentoId
+    }
+    class Exercicio {
+        <<contexto Treino>>
+        equipamentoId
+    }
+    Defeito "N" --> "1" Equipamento : equipamentoId
+    Exercicio "N" --> "0..1" Equipamento : equipamentoId
+```
+
 ##### 2. Registro de defeitos: **Baixa**
 Descrição e gravidade em um equipamento existente.
 
+**Por que é baixa:** valida os campos e um vínculo, o equipamento existente, sem mudar outras entidades.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class Defeito {
+        <<entidade>>
+        equipamentoId
+        descricao
+        gravidade : BAIXA | MEDIA | ALTA
+        situacao : REGISTRADO | EM_ORDEM | RESOLVIDO
+    }
+    class Equipamento {
+        patrimonio
+    }
+    Defeito "N" --> "1" Equipamento : equipamentoId
+```
+
 ##### 3. Ordens de manutenção: **Média**
 Abre a ordem a partir do defeito com responsável e prioridade; **bloqueia o equipamento**; estados *Aberta → Em andamento → Concluída*; registra intervenções no histórico; ao concluir **libera o equipamento e resolve o defeito**. Muda o estado de outras entidades, por isso é média.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class OrdemDeManutencao {
+        <<raiz do agregado>>
+        defeitoId
+        equipamentoId
+        responsavel
+        prioridade : BAIXA | MEDIA | ALTA
+        estado : ABERTA | EM_ANDAMENTO | CONCLUIDA
+        historico
+    }
+    class Defeito {
+        gravidade
+        situacao
+    }
+    class Equipamento {
+        situacao
+    }
+    OrdemDeManutencao "N" --> "1" Defeito : defeitoId
+    OrdemDeManutencao "N" --> "1" Equipamento : equipamentoId
+```
 
 #### Arquitetura
 
@@ -525,6 +1030,42 @@ O módulo tem **1 funcionalidade** baixa.
 
 ##### 1. Conta de acesso: **Baixa**
 Login único com senha, primeiro acesso e "esqueci minha senha" confirmando um dado do cadastro, senha cifrada, troca de senha e redefinição pela gestão.
+
+**Por que é baixa:** as regras ficam na própria conta (senha válida, uma conta por pessoa, confirmação do dado do cadastro). Aluno e instrutor só são lidos, pela camada anticorrupção, e não mudam.
+
+**Entidades e relações envolvidas:**
+
+```mermaid
+classDiagram
+    direction LR
+    class ContaDeAcesso {
+        <<raiz do agregado>>
+        perfil : ALUNO | PROFESSOR
+        pessoaId
+        senhaCifrada
+        criadaEm
+        senhaAlteradaEm
+    }
+    class NovaSenha {
+        <<objeto de valor>>
+        6 a 64 caracteres
+        letra e número
+    }
+    class Aluno {
+        <<contexto Matrículas>>
+        cpf
+        nascimento
+    }
+    class Instrutor {
+        <<contexto Treino>>
+        cref
+        telefone
+        ativo
+    }
+    ContaDeAcesso ..> NovaSenha : cria e troca com
+    ContaDeAcesso "0..1" --> "1" Aluno : pessoaId (perfil ALUNO)
+    ContaDeAcesso "0..1" --> "1" Instrutor : pessoaId (perfil PROFESSOR)
+```
 
 #### Arquitetura
 
