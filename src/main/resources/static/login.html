@@ -9,7 +9,7 @@
 :root{--laranja:#ff6600;--laranja-escuro:#c94b00;--tinta:#111;--suave:#71717a;--linha:#e4e4e7}
 body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;color:var(--tinta);
  background:radial-gradient(circle at 15% 20%,#ff66002e,transparent 40%),radial-gradient(circle at 85% 85%,#ff660024,transparent 45%),#0d0d0d}
-/* Altura fixa: o cartão já abre do tamanho que fica quando aparecem a senha e o selo. */
+/* Altura mínima: o cartão não muda de tamanho quando aparecem o selo e os links de ajuda da senha. */
 main{width:min(880px,100%);min-height:540px;display:grid;grid-template-columns:1.05fr 1fr;background:white;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px #000a}
 .vitrine{position:relative;padding:44px 40px;color:#e4e4e7;display:flex;flex-direction:column;justify-content:space-between;gap:32px;
  background:linear-gradient(160deg,#1c1c1c 0%,#111 55%,#2a1203 100%);overflow:hidden}
@@ -32,6 +32,14 @@ input:focus{outline:0;border-color:var(--laranja);background:white;box-shadow:0 
 #mostrarSenha{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;background:transparent;color:#983900;font-size:12px;font-weight:700}
 #mostrarSenha:hover{background:#fff4eb;transform:translateY(-50%)}
 #senha{padding-right:78px}
+.ajuda-senha{display:block;margin-top:6px;font-weight:500;color:var(--suave);font-size:12px}
+#formPrimeiro .saudacao{margin:0 0 4px;color:var(--suave)}
+.esqueci{background:transparent;color:#983900;padding:2px 0;font-size:12px;font-weight:700;box-shadow:none;justify-self:start}
+.esqueci:hover{text-decoration:underline;background:transparent}
+.linha-senha{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.linha-senha .ajuda-senha{margin:0}
+.voltar{background:transparent;color:#983900;padding:6px 0;justify-self:start;box-shadow:none}
+.voltar:hover{text-decoration:underline;background:transparent}
 .detectado{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:99px;background:#fff4eb;color:#983900;font-size:12px;font-weight:700}
 .detectado:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--laranja)}
 button{font:inherit;font-weight:700;background:var(--laranja-escuro);color:white;border:0;padding:13px 18px;border-radius:10px;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
@@ -40,8 +48,8 @@ button{font:inherit;font-weight:700;background:var(--laranja-escuro);color:white
 #entrar:active{transform:none}
 #entrar:disabled{opacity:.7;cursor:wait;transform:none}
 .dica{margin:0;color:var(--suave);font-size:13px}
-#msg{margin:0;padding:10px 12px;border-radius:8px;background:#fdecee;color:#b00020;font-weight:600;font-size:14px}
-#msg:empty{display:none}
+#msg,.msg{margin:0;padding:10px 12px;border-radius:8px;background:#fdecee;color:#b00020;font-weight:600;font-size:14px}
+#msg:empty,.msg:empty{display:none}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid #f60;outline-offset:2px}
 @media(max-width:760px){
@@ -62,19 +70,36 @@ button{font:inherit;font-weight:700;background:var(--laranja-escuro);color:white
   </div>
  </section>
  <section class="painel">
-  <h2>Bem-vindo de volta</h2>
-  <p>Entre para continuar.</p>
+  <h2 id="tituloPainel">Bem-vindo de volta</h2>
+  <p id="subtituloPainel">Entre para continuar.</p>
   <form id="form">
    <label for="usuario">Usuário
     <span class="campo"><input id="usuario" name="usuario" required autocomplete="username" placeholder="CPF, CREF ou usuário"></span>
     <span id="detectado" class="detectado" hidden></span>
    </label>
-   <label id="campoSenha" for="senha" hidden>Senha
+   <label id="campoSenha" for="senha">Senha
     <span class="campo"><input id="senha" name="senha" type="password" autocomplete="current-password"><button type="button" id="mostrarSenha" aria-label="Mostrar senha">Mostrar</button></span>
+    <span class="linha-senha"><span id="ajudaSenha" class="ajuda-senha" hidden>Primeiro acesso? Deixe a senha em branco e clique em Entrar.</span><button type="button" id="esqueci" class="esqueci" hidden>Esqueci minha senha</button></span>
    </label>
    <p id="msg" role="alert"></p>
    <button id="entrar">Entrar</button>
    <p class="dica">Aluno: CPF da matrícula · Professor: CREF (000000-G/UF)</p>
+  </form>
+  <form id="formPrimeiro" hidden>
+   <p class="saudacao" id="saudacaoPrimeiro"></p>
+   <label for="confirmacao" id="rotuloConfirmacao">Confirmação
+    <span class="campo"><input id="confirmacao" name="confirmacao" required></span>
+   </label>
+   <label for="novaSenha">Crie sua senha
+    <span class="campo"><input id="novaSenha" name="senha" type="password" required minlength="6" maxlength="64" autocomplete="new-password"></span>
+    <span class="ajuda-senha">De 6 a 64 caracteres, com pelo menos uma letra e um número.</span>
+   </label>
+   <label for="repeticao">Repita a senha
+    <span class="campo"><input id="repeticao" name="repeticao" type="password" required autocomplete="new-password"></span>
+   </label>
+   <p id="msgPrimeiro" class="msg" role="alert"></p>
+   <button id="criarSenha">Criar senha e entrar</button>
+   <button type="button" class="voltar" id="voltar">← Voltar</button>
   </form>
  </section>
 </main>
@@ -83,7 +108,7 @@ button{font:inherit;font-weight:700;background:var(--laranja-escuro);color:white
 const ja=CesarSessao.atual();
 if(ja)location.replace(CesarSessao.inicio(ja));
 const $=id=>document.getElementById(id);
-// O tipo de conta vem do que foi digitado; a senha só é pedida para a gestão.
+// O tipo de conta vem do que foi digitado. Aluno e professor sem senha fazem o primeiro acesso.
 function tipoDigitado(texto){
  if(!texto)return null;
  if(/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(texto))return 'Aluno';
@@ -94,9 +119,9 @@ function atualizar(){
  const tipo=tipoDigitado($('usuario').value.trim());
  $('detectado').hidden=!tipo;
  $('detectado').textContent=tipo?'Entrando como '+tipo:'';
- const precisa=tipo==='Gestão';
- $('campoSenha').hidden=!precisa;
- $('senha').required=precisa;
+ $('senha').required=tipo==='Gestão';
+ $('ajudaSenha').hidden=!tipo||tipo==='Gestão';
+ $('esqueci').hidden=!tipo||tipo==='Gestão';
 }
 $('usuario').oninput=()=>{atualizar();$('msg').textContent=''};
 $('mostrarSenha').onclick=()=>{
@@ -114,15 +139,73 @@ $('form').onsubmit=async e=>{
  $('msg').textContent='';
  try{
   const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({usuario:$('usuario').value,senha:$('campoSenha').hidden?'':$('senha').value})});
+   body:JSON.stringify({usuario:$('usuario').value,senha:$('senha').value})});
   const corpo=await r.json().catch(()=>null);
   if(!r.ok||!corpo)throw Error(corpo?.erro||'Não foi possível entrar.');
-  CesarSessao.salvar(corpo);
-  location.href=CesarSessao.inicio(corpo);
+  if(corpo.primeiroAcesso){mostrarPrimeiroAcesso(corpo);return}
+  entrarCom(corpo.sessao);
  }catch(erro){
   $('msg').textContent=erro.message;
   $('entrar').disabled=false;
   $('entrar').textContent='Entrar';
+ }
+};
+function entrarCom(sessao){
+ CesarSessao.salvar(sessao);
+ location.href=CesarSessao.inicio(sessao);
+}
+function liberarEntrar(){$('entrar').disabled=false;$('entrar').textContent='Entrar'}
+
+// Primeiro acesso e "esqueci minha senha": confirma um dado do cadastro e cria a senha.
+let modoSenha='primeiro';
+$('esqueci').onclick=()=>{
+ const aluno=tipoDigitado($('usuario').value.trim())==='Aluno';
+ mostrarPrimeiroAcesso({confirmacao:aluno?'nascimento':'telefone'},'recuperar');
+};
+function mostrarPrimeiroAcesso(info,modo='primeiro'){
+ liberarEntrar();
+ modoSenha=modo;
+ const recuperar=modo==='recuperar';
+ const aluno=info.confirmacao==='nascimento';
+ $('form').hidden=true;
+ $('formPrimeiro').hidden=false;
+ $('tituloPainel').textContent=recuperar?'Esqueci minha senha':'Primeiro acesso';
+ $('subtituloPainel').textContent=recuperar?'Crie uma nova senha para '+$('usuario').value.trim()+'.':'Crie sua senha para entrar no CESARFIT.';
+ $('saudacaoPrimeiro').textContent=recuperar?'Para sua segurança, confirme um dado do seu cadastro.'
+  :'Olá, '+info.nome.split(' ')[0]+'! Para sua segurança, confirme um dado do seu cadastro.';
+ $('novaSenha').closest('label').firstChild.textContent=recuperar?'Nova senha':'Crie sua senha';
+ $('criarSenha').textContent=recuperar?'Salvar nova senha e entrar':'Criar senha e entrar';
+ $('rotuloConfirmacao').firstChild.textContent=aluno?'Data de nascimento':'Telefone cadastrado';
+ $('confirmacao').type=aluno?'date':'tel';
+ $('confirmacao').placeholder=aluno?'':'(81) 99999-0000';
+ $('confirmacao').value='';
+ $('msgPrimeiro').textContent='';
+ $('confirmacao').focus();
+}
+$('voltar').onclick=()=>{
+ $('formPrimeiro').reset();
+ $('formPrimeiro').hidden=true;
+ $('form').hidden=false;
+ $('tituloPainel').textContent='Bem-vindo de volta';
+ $('subtituloPainel').textContent='Entre para continuar.';
+ $('senha').focus();
+};
+$('formPrimeiro').onsubmit=async e=>{
+ e.preventDefault();
+ const botao=$('criarSenha');
+ botao.disabled=true;
+ botao.textContent='Criando…';
+ $('msgPrimeiro').textContent='';
+ try{
+  const r=await fetch(modoSenha==='recuperar'?'/api/conta/recuperar':'/api/conta/primeiro-acesso',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({usuario:$('usuario').value,confirmacao:$('confirmacao').value,senha:$('novaSenha').value,repeticao:$('repeticao').value})});
+  const corpo=await r.json().catch(()=>null);
+  if(!r.ok||!corpo)throw Error(corpo?.erro||'Não foi possível criar a senha.');
+  entrarCom(corpo);
+ }catch(erro){
+  $('msgPrimeiro').textContent=erro.message;
+  botao.disabled=false;
+  botao.textContent=modoSenha==='recuperar'?'Salvar nova senha e entrar':'Criar senha e entrar';
  }
 };
 </script>

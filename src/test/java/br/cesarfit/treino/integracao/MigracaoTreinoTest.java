@@ -27,6 +27,10 @@ class MigracaoTreinoTest {
 
     @AfterEach
     void limpar() {
+        jdbc.update("DELETE FROM carga_realizada");
+        jdbc.update("DELETE FROM exercicio_solicitado");
+        jdbc.update("DELETE FROM solicitacao_ficha");
+        jdbc.update("DELETE FROM execucao_treino");
         jdbc.update("DELETE FROM item_prescrito");
         jdbc.update("DELETE FROM ficha");
         jdbc.update("DELETE FROM exercicio");

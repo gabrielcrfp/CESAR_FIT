@@ -42,7 +42,38 @@ public class Ficha {
         aplicar(dados, instrutorId);
     }
 
-    /** Uma ficha nova do mesmo aluno tira esta de vigência. */
+    /** Divisões (Treino A, B…) que a ficha usa. */
+    public Set<Divisao> divisoes() {
+        Set<Divisao> divisoes = EnumSet.noneOf(Divisao.class);
+        for (ItemPrescrito item : itens) divisoes.add(item.divisao());
+        return divisoes;
+    }
+
+    /**
+     * Fichas vigentes do mesmo aluno com algum treino em comum com esta. O aluno pode ter várias fichas
+     * vigentes ao mesmo tempo, desde que cada divisão (A, B, C…) esteja em uma só.
+     */
+    public List<Ficha> emConflitoCom(List<Ficha> outras) {
+        Set<Divisao> minhas = divisoes();
+        return outras.stream()
+                .filter(o -> o.vigente() && !Objects.equals(o.id, id) && Objects.equals(o.alunoId, alunoId))
+                .filter(o -> o.divisoes().stream().anyMatch(minhas::contains))
+                .toList();
+    }
+
+    /** Recusa a ficha se outra vigente do aluno já tiver alguma das suas divisões. */
+    public void garantirSemConflito(List<Ficha> outras) {
+        List<Ficha> conflitos = emConflitoCom(outras);
+        if (conflitos.isEmpty()) return;
+        Ficha outra = conflitos.get(0);
+        Set<Divisao> repetidas = EnumSet.copyOf(outra.divisoes());
+        repetidas.retainAll(divisoes());
+        String treinos = String.join(", ", repetidas.stream().map(d -> "Treino " + d).toList());
+        throw new RegraDeTreinoViolada("O aluno já tem " + treinos + " na ficha \"" + outra.titulo
+                + "\", que está vigente. Escolha substituí-la ou use outras divisões");
+    }
+
+    /** Uma ficha nova do mesmo aluno, com as mesmas divisões, tira esta de vigência. */
     public void substituir() {
         estado = EstadoFicha.SUBSTITUIDA;
     }

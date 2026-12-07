@@ -13,25 +13,31 @@ mvn test                 # testes unitários, de integração e cenários Cucumb
 
 Os dados ficam em um banco H2 em arquivo (`data/cesarfit`). Para começar do zero, apague a pasta `data/` com o app parado. Na primeira execução, o app cadastra três planos (Essencial, Completo e Premium), um catálogo de 46 exercícios com animação de execução, um professor e um aluno de demonstração, e ajusta automaticamente os dados de versões anteriores. Imagens enviadas pela tela ficam em `data/midias/`.
 
-## Acesso (login único)
+## Acesso (conta de acesso com senha)
 
-Ao abrir o sistema, a tela `login.html` pede só o **usuário**; o tipo de conta é reconhecido pelo que foi digitado:
+Ao abrir o sistema, a tela `login.html` pede o **usuário** e a **senha**; o tipo de conta é reconhecido pelo que foi digitado:
 
 | Conta | Usuário | Telas |
 |---|---|---|
-| **Aluno** | CPF cadastrado na matrícula | Minha área (`aluno.html`): ficha de treino vigente, avaliações e metas |
-| **Professor** | CREF de um instrutor **ativo** | Treinos (Meus alunos, Exercícios e Fichas) e Avaliações |
+| **Aluno** | CPF cadastrado na matrícula + senha própria | Minha área (`aluno.html`): ficha de treino vigente, avaliações e metas |
+| **Professor** | CREF de um instrutor **ativo** + senha própria | Treinos (Meus alunos, Exercícios e Fichas) e Avaliações |
 | **Gestão** | Usuário `gestao` e senha `gestao123` (em `application.properties`) | Todos os módulos |
+
+- **Primeiro acesso:** quem ainda não tem senha deixa o campo em branco e clica em Entrar. O sistema pede um dado do cadastro (aluno: data de nascimento; professor: telefone) e a pessoa cria a senha (6 a 64 caracteres, com letra e número).
+- **Senha cifrada:** só o resultado do PBKDF2 (com sal aleatório) é gravado, na tabela `conta_acesso`.
+- **Esqueci minha senha:** link no login; a pessoa confirma o mesmo dado do cadastro do primeiro acesso e cria uma senha nova.
+- **Trocar senha:** botão no menu lateral, pedindo a senha atual.
+- **Redefinir acesso:** a gestão vê no **Ver** do aluno ou do instrutor se a pessoa já criou senha e pode redefinir; no próximo login, ela faz o primeiro acesso de novo.
 
 **Contas de demonstração** (criadas na primeira execução, uma vez só):
 
-| Perfil | Usuário |
-|---|---|
-| Professor | `123456-G/PE` (Carla Mendes) |
-| Aluno | `529.982.247-25` (João Silva, matriculado no plano Completo) |
-| Gestão | `gestao` / `gestao123` |
+| Perfil | Usuário | Senha |
+|---|---|---|
+| Professor | `123456-G/PE` (Carla Mendes) | `cesar123` |
+| Aluno | `529.982.247-25` (João Silva, matriculado no plano Completo) | `cesar123` |
+| Gestão | `gestao` | `gestao123` |
 
-É um protótipo: aluno e professor ainda não têm senha, e a separação é feita nas telas (`sessao.js`); a API ainda não exige login. Código em `br.cesarfit.acesso` (`EntrarNoSistema`, `POST /api/login`).
+Código em `br.cesarfit.acesso`: domínio (`ContaDeAcesso`, `NovaSenha`), casos de uso (`EntrarNoSistema`, `CriarPrimeiroAcesso`, `RecuperarSenha`, `TrocarSenha`, `RedefinirAcesso`), camada anticorrupção para aluno e professor (`PessoasDoAcessoAcl`) e API em `/api/login` e `/api/conta/...`. A sessão fica no navegador e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
 
 ## Tecnologias
 
@@ -44,7 +50,7 @@ src/main/java/br/cesarfit/
 ├── Api.java, Operacoes.java, Registro.java …   # Matrículas (modelo genérico "Registro")
 ├── PlanosIniciais.java                          # carga inicial e ajustes de dados
 ├── DadosDeDemonstracao.java                     # professor e aluno de demonstração
-├── acesso/                                      # login único e perfis
+├── acesso/                                      # conta de acesso (login com senha, primeiro acesso, perfis)
 ├── aulas/                                       # Aulas coletivas em camadas (DDD)
 ├── avaliacao/                                   # Avaliação em camadas (DDD)
 ├── financeiro/                                  # Financeiro em camadas (DDD)
@@ -83,21 +89,22 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 | | Reservas, check-in e faltas (justificativa abaixo) | Alta |
 | **Treinos** | Cadastro de exercícios (nome único, grupo muscular, equipamento, demonstração por arquivo ou link, catálogo inicial) | Baixa |
 | | Cadastro de instrutores (CREF validado, situação ativo/inativo) | Baixa |
-| | Ficha de treino (justificativa abaixo) | Alta |
-| | Renovar ficha a partir de outra | Baixa |
+| | Ficha de treino, com renovação a partir de outra (justificativa abaixo) | Alta |
+| | Registro de treino pelo aluno: marcar exercícios feitos com a carga usada, um registro por divisão ao dia, desfazer no mesmo dia, resumo da semana e próxima divisão sugerida | Média |
+| | Pedido de treino montado pelo aluno: escolhe exercícios e divisões, envia ao professor, que aprova (vira ficha) ou recusa com motivo; o aluno pode cancelar | Média |
 | **Avaliação** | Registrar e consultar avaliações | Baixa |
 | | Feedback do avaliador | Baixa |
 | | Metas e progresso: cálculo, estado ativa/atingida, alerta de regressão, eventos | Alta |
 | **Manutenção** | Cadastro de equipamentos (patrimônio único) | Baixa |
 | | Registro de defeitos (gravidade) | Baixa |
 | | Ordem de manutenção: prioridade, responsável, estados, histórico, bloqueia e libera o equipamento | Média |
-| **Acesso** | Login único: reconhece aluno (CPF), professor (CREF ativo) ou gestão (usuário e senha) e libera as telas do perfil | Baixa |
+| **Acesso** | Conta de acesso: login único com senha, primeiro acesso e "esqueci minha senha" confirmando um dado do cadastro, senha cifrada, troca de senha e redefinição pela gestão | Baixa |
 
-Total: **22 funcionalidades** (14 baixas, 5 médias e 3 altas).
+Total: **23 funcionalidades** (13 baixas, 7 médias e 3 altas).
 
 ### Treinos: funcionalidades e justificativa de complexidade
 
-O módulo tem **4 funcionalidades**: 1 alta e 3 baixas.
+O módulo tem **5 funcionalidades**: 1 alta, 2 médias e 2 baixas.
 
 **Critério usado:**
 - **Baixa:** cadastro com validação de campos e, no máximo, uma verificação de vínculo.
@@ -105,7 +112,7 @@ O módulo tem **4 funcionalidades**: 1 alta e 3 baixas.
 - **Alta:** várias regras e estados ligados, envolvendo vários agregados e contextos.
 
 #### 1. Ficha de treino: **Alta**
-Criar, ver, editar, imprimir e consultar o histórico de fichas do aluno. O professor tem ainda a lista **Meus alunos**, com a ficha atual de cada aluno que ele prescreveu.
+Criar, ver, editar, imprimir, renovar (copiar a ficha atual como ponto de partida da próxima, com a vigência recalculada) e consultar o histórico de fichas do aluno. O professor tem ainda a lista **Meus alunos**, com a ficha atual de cada aluno que ele prescreveu.
 
 **Entidades e relações envolvidas:**
 
@@ -166,7 +173,7 @@ As relações são **por id**: a ficha guarda `alunoId` e `instrutorId`, o item 
 **Por que é alta:**
 1. **Estado e ciclo de vida.**
    - A ficha nasce `VIGENTE`.
-   - Ao criar uma ficha nova para o mesmo aluno, a anterior passa **automaticamente** a `SUBSTITUÍDA`. Ou seja, a operação altera **outro registro do mesmo agregado**.
+   - O aluno pode ter **várias fichas vigentes ao mesmo tempo, desde que não repitam o mesmo treino** (duas com Treino A, por exemplo). Se a ficha nova repete um treino de outra vigente, o professor escolhe: confirma a substituição (a antiga passa a `SUBSTITUÍDA`, ou seja, a operação altera **outro registro do mesmo agregado**) ou volta e muda as divisões. Sem a confirmação, a ficha é recusada; na edição, também não é possível repetir o treino de outra ficha vigente.
    - `VENCIDA` é calculada pela vigência.
    - Uma ficha substituída não pode ser editada, e a vigente não pode ser excluída.
 2. **Vigência com regras próprias.** A duração pode ser de 4, 6, 8 ou 12 semanas, numa data escolhida (no máximo 180 dias) ou sem prazo. A validade é calculada pelo domínio e não pode estar no passado.
@@ -177,15 +184,39 @@ As relações são **por id**: a ficha guarda `alunoId` e `instrutorId`, o item 
 4. **Composição da prescrição.**
    - Divisões de A a E, com até 10 exercícios cada e sem repetir exercício.
    - Repetições como número ou faixa (`8-12`), séries de 1 a 20, descanso de 0 a 600 s e carga de 0 a 1000 kg.
+   - Exercícios de **Cardio** são prescritos por **duração** (1 a 180 min), sem séries, repetições nem carga.
    - Observação por exercício e ordem de execução definida pelo instrutor.
 
-#### 2. Renovar ficha: **Baixa**
-Cria a próxima ficha copiando uma existente: exercícios, divisões, parâmetros, objetivo e duração. A vigência é recalculada a partir de hoje. É baixa porque não tem regra própria: só preenche o formulário e reutiliza o caso de uso `CriarFicha`, com todas as regras da funcionalidade 1.
+#### 2. Registro de treino pelo aluno: **Média**
+Na **Minha área**, o aluno abre a divisão do dia (A, B, C...), marca os exercícios que fez, informa a carga usada e conclui o treino. A tela mostra a última carga de cada exercício com a variação, o histórico, os treinos da semana e a próxima divisão sugerida. O professor vê em **Meus alunos** a data do último treino de cada aluno e o selo "Sumido" depois de 7 dias sem treinar.
 
-#### 3. Cadastro de exercícios: **Baixa**
+**Regras (agregado `ExecucaoDeTreino`):**
+- só registra na ficha **vigente e não vencida** do próprio aluno;
+- a divisão precisa existir na ficha, e os exercícios precisam ser dessa divisão, sem repetir, pelo menos um;
+- carga de 0 a 1000 kg (opcional) e observação de até 200 caracteres;
+- cada divisão só pode ser registrada **uma vez por dia**;
+- desfazer só no mesmo dia e só pelo dono do registro;
+- uma ficha com treinos registrados **não pode ser excluída** (preserva o histórico do aluno).
+
+É média porque cruza entidades (ficha, divisões, itens e aluno) e o registro passa a interferir em outra entidade: bloqueia a exclusão da ficha e alimenta a sugestão da próxima divisão.
+
+#### 3. Pedido de treino montado pelo aluno: **Média**
+Na **Minha área**, em **Montar meu treino**, o aluno escolhe o professor e o objetivo, toca nos exercícios do catálogo (com as animações) para colocá-los nos treinos A a E e envia o pedido. O professor vê os pedidos na aba **Pedidos dos alunos**: **Aprovar** abre o formulário de ficha já preenchido com os exercícios escolhidos para ele definir séries, repetições, carga e vigência; **Recusar** pede o motivo, que o aluno vê na Minha área.
+
+**Regras (agregado `SolicitacaoDeFicha`, estados `PENDENTE`, `APROVADA`, `RECUSADA` e `CANCELADA`):**
+- aluno ativo e professor ativo; objetivo obrigatório;
+- ao menos um exercício, sem repetir, no máximo 10 por divisão; mensagem de até 300 caracteres;
+- só um pedido pendente por aluno; o aluno pode cancelar enquanto está pendente;
+- a recusa exige motivo e só pode ser feita pelo professor escolhido (ou pela gestão);
+- a aprovação cria a ficha pelo caso de uso `CriarFicha` (todas as regras da funcionalidade 1, inclusive substituir a ficha vigente) e, na mesma transação, marca o pedido como aprovado; pedido já respondido não é aprovado de novo;
+- instrutor com pedidos não pode ser excluído.
+
+É média porque tem ciclo de estados próprio e a aprovação altera outro agregado (cria a ficha e substitui a anterior).
+
+#### 4. Cadastro de exercícios: **Baixa**
 Cadastrar, editar, ver e excluir um exercício. Tem nome único (a comparação ignora maiúsculas e acentos), grupo muscular de uma lista fixa, equipamento opcional, detalhes e a **demonstração da execução**: um arquivo enviado (GIF, PNG, JPG ou WEBP, até 5 MB, com o tipo conferido pelo conteúdo) ou um link http(s). O sistema já começa com um catálogo de 46 exercícios com animação. A única regra de vínculo é que a exclusão fica bloqueada se o exercício estiver em alguma ficha. É baixa porque não altera nenhuma outra entidade.
 
-#### 4. Cadastro de instrutores: **Baixa**
+#### 5. Cadastro de instrutores: **Baixa**
 Cadastrar, editar, ver e excluir um instrutor. O CREF segue o formato `000000-G/UF` e não pode se repetir. Todo instrutor novo começa **ativo**, e a situação só muda na edição. A exclusão é bloqueada se ele tiver fichas, e nesse caso o sistema orienta a marcar como inativo. É baixa porque só valida campos e um vínculo, sem mudar o estado de outras entidades.
 
 ### Aulas: funcionalidades e justificativa de complexidade
@@ -285,7 +316,7 @@ Cadastrar, editar e excluir. Nome único e capacidade de 1 a 200. A capacidade n
 3. **Treinos:**
    - Na aba **Instrutores**, cadastre um instrutor (CREF no formato `000000-G/UF`).
    - Na aba **Exercícios**, veja o catálogo inicial (use **Ver** para a animação) e cadastre um exercício novo enviando uma imagem ou colando um link.
-   - Na aba **Fichas**, crie uma ficha com duas divisões. Depois use **Ver** (botão **Como fazer** em cada exercício) e **Renovar**.
+   - Na aba **Fichas**, crie uma ficha para o aluno **João Silva** com duas divisões. Depois use **Ver** (botão **Como fazer** em cada exercício) e **Renovar**.
 4. **Aulas:**
    - Cadastre uma modalidade e uma sala. Em **Treinos > Instrutores**, garanta que o instrutor tem a modalidade nas especialidades.
    - Em **Agendar aula**, crie uma aula com 1 vaga. Tente outra aula no mesmo horário e na mesma sala para ver o choque.
@@ -295,20 +326,20 @@ Cadastrar, editar e excluir. Nome único e capacidade de 1 a 200. A capacidade n
 5. **Financeiro:** gere uma mensalidade avulsa com vencimento no passado, confira multa e juros, faça pagamentos parciais até quitar e aplique um cupom em outra mensalidade.
 6. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
 7. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
-8. **Outros perfis:** clique em **Sair** e entre com o CREF do instrutor (Professor, que abre em **Meus alunos**) e depois com o CPF do aluno (Aluno, que vê a própria ficha com as animações, avaliações e metas).
+8. **Outros perfis:** clique em **Sair** e entre com o CREF `123456-G/PE` (Professor, que abre em **Meus alunos**) e depois com o CPF `529.982.247-25` (Aluno, que vê a ficha por divisão, marca os exercícios feitos com a carga e conclui o treino; o registro aparece no histórico e na coluna **Último treino** do professor; em **Montar meu treino** ele envia um pedido, que o professor aprova ou recusa na aba **Pedidos dos alunos**); a senha das duas contas é `cesar123`. Para ver o **primeiro acesso**, cadastre um aluno novo e entre com o CPF dele deixando a senha em branco.
 
 ## Módulo Treino (arquitetura limpa e DDD)
 
 - **Documentação:** [docs/ddd/treino.md](docs/ddd/treino.md) organiza o módulo nos quatro níveis do DDD (preliminar, estratégico, tático e operacional), com a linguagem ubíqua. Em [docs/ddd/treino](docs/ddd/treino) estão o [mapa de histórias](docs/ddd/treino/mapa-historias.md) e o [modelo CML](docs/ddd/treino/cesarfit-treino.cml).
 - **Domínio (Java puro):**
-  - agregado `Ficha`;
+  - agregados `Ficha`, `ExecucaoDeTreino` (registro de treino do aluno) e `SolicitacaoDeFicha` (pedido de treino do aluno);
   - entidades `Exercicio` e `Instrutor`;
-  - objetos de valor `Vigencia`, `ItemPrescrito`, `Repeticoes`, `Cref`, `Demonstracao` e outros.
-- **Casos de uso:** `ConsultarTreino` (leitura), `CriarFicha`, `AlterarFicha`, `ExcluirFicha`, `SalvarExercicio`, `ExcluirExercicio`, `SalvarInstrutor` e `ExcluirInstrutor`.
-- **Persistência (JPA):** tabelas próprias `ficha`, `item_prescrito`, `exercicio` e `instrutor`, com chaves estrangeiras entre ficha, itens, exercícios e instrutor. Os dados antigos (da tabela genérica `registro`) são migrados automaticamente na primeira execução.
+  - objetos de valor `Vigencia`, `ItemPrescrito`, `Repeticoes`, `Cref`, `Demonstracao`, `CargaRealizada`, `ResumoDosTreinos` e outros.
+- **Casos de uso:** `ConsultarTreino` (leitura), `CriarFicha`, `AlterarFicha`, `ExcluirFicha`, `SalvarExercicio`, `ExcluirExercicio`, `SalvarInstrutor`, `ExcluirInstrutor`, `RegistrarTreino`, `DesfazerRegistroDeTreino`, `ConsultarTreinosDoAluno`, `SolicitarFicha` e `ResponderSolicitacao` (aprovar, recusar e cancelar).
+- **Persistência (JPA):** tabelas próprias `ficha`, `item_prescrito`, `exercicio`, `instrutor`, `execucao_treino`, `carga_realizada`, `solicitacao_ficha` e `exercicio_solicitado`, com chaves estrangeiras entre ficha, itens, exercícios, instrutor e registros de treino. Os dados antigos (da tabela genérica `registro`) são migrados automaticamente na primeira execução.
 - **Portas e adaptadores:** adaptadores JPA para os repositórios do domínio e camadas anticorrupção para Matrículas e Manutenção.
 - **BDD:** cenários em [features/treino](src/test/resources/features/treino), automatizados com Cucumber.
-- **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`. Leitura e escrita passam pelos casos de uso, e a tela não recalcula regras de negócio.
+- **REST:** `GET/POST/PUT/DELETE` em `/api/treino/exercicios`, `/api/treino/instrutores` e `/api/treino/fichas`; `GET/POST /api/treino/alunos/{alunoId}/treinos` e `DELETE .../treinos/{id}` para o registro de treino; `GET /api/treino/solicitacoes`, `GET/POST /api/treino/alunos/{alunoId}/solicitacoes`, `DELETE .../solicitacoes/{id}` (cancelar) e `POST /api/treino/solicitacoes/{id}/recusa`; a aprovação é o `POST /api/treino/fichas` com `campos.solicitacaoId`. Leitura e escrita passam pelos casos de uso, e a tela não recalcula regras de negócio.
 - **Catálogo inicial:** na primeira execução, `CatalogoInicialDeExercicios` cadastra 46 exercícios (todos os grupos musculares), cada um com a animação de execução e uma orientação curta. Roda uma vez só; nomes já cadastrados são mantidos, e a gestão associa os equipamentos depois.
 - **Animações de execução:** ao cadastrar ou editar um exercício, é possível **enviar um arquivo** (GIF, PNG, JPG ou WEBP, até 5 MB, salvo em `data/midias`) ou **colar um link**. A animação aparece no Ver do exercício, no botão "Como fazer" de cada item da ficha e na Minha área do aluno. As do catálogo ficam em `static/exercicios/`.
 - **Telas:** a lista de Instrutores mostra até 10 resultados (a busca encontra os demais); Exercícios e Fichas são paginados de 10 em 10. O professor tem a aba **Meus alunos**, com a ficha atual de cada aluno que ele prescreveu.
@@ -372,15 +403,15 @@ Tela própria em `manutencao.html`. Código em `br.cesarfit.manutencao` (`domain
 `mvn test` roda todos:
 
 - **Aulas:** [AulaTest](src/test/java/br/cesarfit/aulas/domain/AulaTest.java), [GradeDeAulasTest](src/test/java/br/cesarfit/aulas/domain/GradeDeAulasTest.java) e [PresencaEFaltasTest](src/test/java/br/cesarfit/aulas/domain/PresencaEFaltasTest.java) (32 testes do agregado, da fila, dos choques de horário, dos estados e das políticas, sem Spring) e 38 cenários Cucumber de agendamento, reservas e presença ([features/aulas](src/test/resources/features/aulas)), com os adaptadores reais e um relógio fixo.
-- **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) (regras do agregado, sem Spring), [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco), [MigracaoTreinoTest](src/test/java/br/cesarfit/treino/integracao/MigracaoTreinoTest.java) (migração dos dados antigos), [DemonstracaoTest](src/test/java/br/cesarfit/treino/integracao/DemonstracaoTest.java) (catálogo inicial, upload e link das animações) e 21 cenários Cucumber ([features/treino](src/test/resources/features/treino)).
+- **Treino:** [FichaTest](src/test/java/br/cesarfit/treino/domain/FichaTest.java) e [ExecucaoDeTreinoTest](src/test/java/br/cesarfit/treino/domain/ExecucaoDeTreinoTest.java) (regras dos agregados, sem Spring), [TreinoIntegracaoTest](src/test/java/br/cesarfit/treino/integracao/TreinoIntegracaoTest.java) (casos de uso com o banco), [MigracaoTreinoTest](src/test/java/br/cesarfit/treino/integracao/MigracaoTreinoTest.java) (migração dos dados antigos), [DemonstracaoTest](src/test/java/br/cesarfit/treino/integracao/DemonstracaoTest.java) (catálogo inicial, upload e link das animações) e 40 cenários Cucumber, 9 do registro de treino e 10 do pedido de treino ([features/treino](src/test/resources/features/treino)).
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
 - **Manutenção:** `OrdemDeManutencaoTest` e cenários Cucumber ([features/manutencao](src/test/resources/features/manutencao)).
-- **Acesso:** [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (login de aluno, professor e gestão) e [DadosDeDemonstracaoTest](src/test/java/br/cesarfit/DadosDeDemonstracaoTest.java) (contas de demonstração).
+- **Acesso:** [ContaDeAcessoTest](src/test/java/br/cesarfit/acesso/domain/ContaDeAcessoTest.java) (regras da senha, sem Spring), [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (primeiro acesso, login, esqueci a senha, troca e redefinição), 13 cenários Cucumber ([features/acesso](src/test/resources/features/acesso)) e [DadosDeDemonstracaoTest](src/test/java/br/cesarfit/DadosDeDemonstracaoTest.java) (contas de demonstração).
 
 ## O que falta / limitações conhecidas
 
-- **Login:** aluno e professor entram sem senha (só CPF ou CREF), e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
+- **Login:** a sessão fica só no navegador e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login. A senha da gestão fica em `application.properties`.
 - **Área do aluno:** mostra ficha, avaliações e metas. Mensalidades, reservas de aulas e plano aparecem como "em breve".
 - **Arquitetura:** Matrículas ainda usa o modelo genérico (`Registro`, com campos chave-valor) e a classe de serviço `Operacoes`; os demais módulos estão em camadas DDD.
 - **Testes:** Matrículas não tem testes automatizados.

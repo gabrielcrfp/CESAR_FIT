@@ -1,6 +1,7 @@
 package br.cesarfit.treino.web;
 
 import br.cesarfit.treino.application.*;
+import br.cesarfit.treino.domain.SolicitacaoDeFichaRepository;
 import java.time.LocalDate;
 import java.util.*;
 import java.io.IOException;
@@ -31,11 +32,20 @@ public class TreinoController {
     private final ExcluirFicha excluirFicha;
     private final ConsultarTreino consultar;
     private final EnviarDemonstracao enviarDemonstracao;
+    private final RegistrarTreino registrarTreino;
+    private final DesfazerRegistroDeTreino desfazerRegistro;
+    private final ConsultarTreinosDoAluno treinosDoAluno;
+    private final SolicitarFicha solicitarFicha;
+    private final ResponderSolicitacao responderSolicitacao;
+    private final SolicitacaoDeFichaRepository solicitacoes;
 
     public TreinoController(SalvarExercicio salvarExercicio, ExcluirExercicio excluirExercicio,
             SalvarInstrutor salvarInstrutor, ExcluirInstrutor excluirInstrutor, CriarFicha criarFicha,
             AlterarFicha alterarFicha, ExcluirFicha excluirFicha, ConsultarTreino consultar,
-            EnviarDemonstracao enviarDemonstracao) {
+            EnviarDemonstracao enviarDemonstracao, RegistrarTreino registrarTreino,
+            DesfazerRegistroDeTreino desfazerRegistro, ConsultarTreinosDoAluno treinosDoAluno,
+            SolicitarFicha solicitarFicha, ResponderSolicitacao responderSolicitacao,
+            SolicitacaoDeFichaRepository solicitacoes) {
         this.salvarExercicio = salvarExercicio;
         this.excluirExercicio = excluirExercicio;
         this.salvarInstrutor = salvarInstrutor;
@@ -45,6 +55,12 @@ public class TreinoController {
         this.excluirFicha = excluirFicha;
         this.consultar = consultar;
         this.enviarDemonstracao = enviarDemonstracao;
+        this.registrarTreino = registrarTreino;
+        this.desfazerRegistro = desfazerRegistro;
+        this.treinosDoAluno = treinosDoAluno;
+        this.solicitarFicha = solicitarFicha;
+        this.responderSolicitacao = responderSolicitacao;
+        this.solicitacoes = solicitacoes;
     }
 
     @GetMapping("/exercicios")
@@ -97,7 +113,8 @@ public class TreinoController {
     /** Cria uma ficha nova (também usado para renovar a partir de outra). */
     @PostMapping("/fichas")
     public Resposta criarFicha(@RequestBody Pedido p) {
-        var ficha = criarFicha.executar(ficha(p));
+        Long solicitacaoId = id(p.campo("solicitacaoId"));
+        var ficha = solicitacaoId == null ? criarFicha.executar(ficha(p)) : responderSolicitacao.aprovar(solicitacaoId, ficha(p));
         return new Resposta(ficha.id(), ficha.estado().name());
     }
 
@@ -110,6 +127,51 @@ public class TreinoController {
     @DeleteMapping("/fichas/{id}")
     public void excluirFicha(@PathVariable Long id) {
         excluirFicha.executar(id);
+    }
+
+    /** Treinos registrados pelo aluno, com o resumo (semana, último treino e próximo treino sugerido). */
+    @GetMapping("/alunos/{alunoId}/treinos")
+    public TreinoApresentacao.TreinosDoAluno treinosDoAluno(@PathVariable Long alunoId) {
+        return TreinoApresentacao.treinosDoAluno(treinosDoAluno.executar(alunoId));
+    }
+
+    @PostMapping("/alunos/{alunoId}/treinos")
+    public TreinoApresentacao.Registro registrarTreino(@PathVariable Long alunoId, @RequestBody RegistroDeTreinoComando c) {
+        return TreinoApresentacao.registro(registrarTreino.executar(alunoId, c));
+    }
+
+    @DeleteMapping("/alunos/{alunoId}/treinos/{registroId}")
+    public void desfazerTreino(@PathVariable Long alunoId, @PathVariable Long registroId) {
+        desfazerRegistro.executar(alunoId, registroId);
+    }
+
+    /** Pedidos de ficha dos alunos (o professor filtra os seus na tela). */
+    @GetMapping("/solicitacoes")
+    public List<TreinoApresentacao.Item> listarSolicitacoes() {
+        return solicitacoes.todas().stream().map(TreinoApresentacao::solicitacao).toList();
+    }
+
+    @GetMapping("/alunos/{alunoId}/solicitacoes")
+    public List<TreinoApresentacao.Item> solicitacoesDoAluno(@PathVariable Long alunoId) {
+        return solicitacoes.doAluno(alunoId).stream().map(TreinoApresentacao::solicitacao).toList();
+    }
+
+    @PostMapping("/alunos/{alunoId}/solicitacoes")
+    public TreinoApresentacao.Item solicitarFicha(@PathVariable Long alunoId, @RequestBody SolicitacaoComando c) {
+        return TreinoApresentacao.solicitacao(solicitarFicha.executar(alunoId, c));
+    }
+
+    @DeleteMapping("/alunos/{alunoId}/solicitacoes/{id}")
+    public TreinoApresentacao.Item cancelarSolicitacao(@PathVariable Long alunoId, @PathVariable Long id) {
+        return TreinoApresentacao.solicitacao(responderSolicitacao.cancelar(alunoId, id));
+    }
+
+    /** Recusa: o professor explica o motivo. A aprovação é a criação da ficha com campos.solicitacaoId. */
+    public record Recusa(Long instrutorId, String motivo) {}
+
+    @PostMapping("/solicitacoes/{id}/recusa")
+    public TreinoApresentacao.Item recusarSolicitacao(@PathVariable Long id, @RequestBody Recusa r) {
+        return TreinoApresentacao.solicitacao(responderSolicitacao.recusar(id, r.instrutorId(), r.motivo()));
     }
 
     /** Upload da imagem de execução; devolve o caminho a ser gravado no exercício. */
@@ -146,10 +208,11 @@ public class TreinoController {
             if (id == null) throw new IllegalArgumentException("A seleção de exercícios da ficha é inválida");
             itens.add(new FichaComando.Item(id, p.campo("divisao_" + id), p.campo("series_" + id),
                     p.campo("repeticoes_" + id), p.campo("descansoSegundos_" + id), p.campo("carga_" + id),
-                    p.campo("obs_" + id)));
+                    p.campo("obs_" + id), p.campo("duracaoMinutos_" + id)));
         }
         return new FichaComando(p.referencia(), p.nome(), id(p.campo("instrutorId")), p.campo("objetivo"),
-                p.campo("observacoes"), data(p.campo("inicio")), p.campo("duracao"), data(p.campo("validade")), itens);
+                p.campo("observacoes"), data(p.campo("inicio")), p.campo("duracao"), data(p.campo("validade")), itens,
+                "true".equals(p.campo("substituir")));
     }
 
     private static Long id(String texto) {

@@ -6,7 +6,8 @@ import java.util.List;
 
 /** Consultas do Treino: devolve os dados com as situações já calculadas pelo domínio. */
 public class ConsultarTreino {
-    public record FichaConsultada(Ficha ficha, boolean vencida) {}
+    /** {@code ultimoTreino}: último treino registrado pelo aluno da ficha (null se nunca registrou). */
+    public record FichaConsultada(Ficha ficha, boolean vencida, LocalDate ultimoTreino) {}
 
     public record ExercicioConsultado(Exercicio exercicio, boolean equipamentoEmManutencao) {}
 
@@ -14,13 +15,15 @@ public class ConsultarTreino {
     private final ExercicioRepository exercicios;
     private final InstrutorRepository instrutores;
     private final EquipamentosDoTreino equipamentos;
+    private final ExecucaoDeTreinoRepository execucoes;
 
     public ConsultarTreino(FichaRepository fichas, ExercicioRepository exercicios, InstrutorRepository instrutores,
-            EquipamentosDoTreino equipamentos) {
+            EquipamentosDoTreino equipamentos, ExecucaoDeTreinoRepository execucoes) {
         this.fichas = fichas;
         this.exercicios = exercicios;
         this.instrutores = instrutores;
         this.equipamentos = equipamentos;
+        this.execucoes = execucoes;
     }
 
     public List<ExercicioConsultado> exercicios() {
@@ -34,6 +37,9 @@ public class ConsultarTreino {
 
     public List<FichaConsultada> fichas() {
         LocalDate hoje = LocalDate.now();
-        return fichas.todas().stream().map(ficha -> new FichaConsultada(ficha, ficha.vencidaEm(hoje))).toList();
+        java.util.Map<Long, LocalDate> ultimos = new java.util.HashMap<>();
+        return fichas.todas().stream().map(ficha -> new FichaConsultada(ficha, ficha.vencidaEm(hoje),
+                ultimos.computeIfAbsent(ficha.alunoId(), aluno -> execucoes.doAluno(aluno).stream()
+                        .map(ExecucaoDeTreino::data).max(LocalDate::compareTo).orElse(null)))).toList();
     }
 }

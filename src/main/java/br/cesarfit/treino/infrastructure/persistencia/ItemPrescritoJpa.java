@@ -33,6 +33,10 @@ public class ItemPrescritoJpa {
 
     Double carga;
 
+    /** Só nos exercícios de Cardio, prescritos por tempo. */
+    @Column(name = "duracao_minutos")
+    Integer duracaoMinutos;
+
     @Column(length = 200)
     String observacao;
 

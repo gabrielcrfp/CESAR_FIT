@@ -1,74 +1,63 @@
 package br.cesarfit.acesso;
 
-import br.cesarfit.Repositorio;
-import br.cesarfit.treino.domain.Cref;
-import br.cesarfit.treino.domain.InstrutorRepository;
-import java.util.Objects;
+import br.cesarfit.acesso.domain.CifradorDeSenha;
+import br.cesarfit.acesso.domain.ContaDeAcesso;
+import br.cesarfit.acesso.domain.ContaDeAcessoRepository;
+import br.cesarfit.acesso.domain.RegraDeAcessoViolada;
+import java.util.Optional;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Login único: o tipo de conta é reconhecido pelo que a pessoa digita.
- * CPF → aluno; CREF (000000-G/UF) → professor, que precisa estar ativo; outro texto → usuário da gestão, com senha.
- * Protótipo acadêmico: aluno e professor ainda não têm senha própria.
+ * Login único. O tipo de conta é reconhecido pelo que a pessoa digita: CPF (aluno), CREF (professor, ativo)
+ * ou usuário da gestão. Aluno e professor entram com a senha da sua conta de acesso; quem ainda não tem conta
+ * recebe a indicação de primeiro acesso, para criar a senha.
  */
 @Service
 public class EntrarNoSistema {
-    private final Repositorio repositorio;
-    private final InstrutorRepository instrutores;
+    /** Resultado: a sessão aberta, ou o pedido de primeiro acesso com o dado de confirmação exigido. */
+    public record Entrada(Sessao sessao, boolean primeiroAcesso, String nome, String confirmacao) {
+        static Entrada aberta(Sessao sessao) {
+            return new Entrada(sessao, false, sessao.nome(), null);
+        }
+    }
+
+    private final Identificacao identificacao;
+    private final ContaDeAcessoRepository contas;
+    private final CifradorDeSenha cifrador;
     private final String usuarioGestao;
     private final String senhaGestao;
 
-    public EntrarNoSistema(Repositorio repositorio, InstrutorRepository instrutores,
+    public EntrarNoSistema(Identificacao identificacao, ContaDeAcessoRepository contas, CifradorDeSenha cifrador,
             @Value("${cesarfit.gestao.usuario:gestao}") String usuarioGestao,
             @Value("${cesarfit.gestao.senha:gestao123}") String senhaGestao) {
-        this.repositorio = repositorio;
-        this.instrutores = instrutores;
+        this.identificacao = identificacao;
+        this.contas = contas;
+        this.cifrador = cifrador;
         this.usuarioGestao = usuarioGestao;
         this.senhaGestao = senhaGestao;
     }
 
     @Transactional(readOnly = true)
-    public Sessao executar(String identificador, String senha) {
-        String informado = Objects.toString(identificador, "").trim();
-        if (informado.isEmpty()) throw new IllegalArgumentException("Informe seu usuário");
-        return switch (reconhecer(informado)) {
-            case ALUNO -> aluno(informado);
-            case PROFESSOR -> professor(informado);
-            case GESTAO -> gestao(informado, senha);
-        };
-    }
-
-    /** CPF com ou sem máscara, CREF em qualquer caixa; o resto é tratado como usuário da gestão. */
-    static Perfil reconhecer(String informado) {
-        if (informado.matches("[0-9]{3}\\.?[0-9]{3}\\.?[0-9]{3}-?[0-9]{2}")) return Perfil.ALUNO;
-        if (informado.toUpperCase().matches("[0-9]{6}-[GP]/[A-Z]{2}")) return Perfil.PROFESSOR;
-        return Perfil.GESTAO;
-    }
-
-    private Sessao aluno(String cpfInformado) {
-        String cpf = cpfInformado.replaceAll("[^0-9]", "");
-        return repositorio.findByTipoOrderByIdAsc("aluno").stream()
-                .filter(r -> cpf.equals(r.campos.get("cpf")))
-                .findFirst()
-                .map(r -> new Sessao(Perfil.ALUNO, r.id, r.nome))
-                .orElseThrow(() -> new IllegalArgumentException("Nenhum aluno cadastrado com esse CPF"));
-    }
-
-    private Sessao professor(String crefInformado) {
-        Cref cref = new Cref(crefInformado);
-        var instrutor = instrutores.todos().stream()
-                .filter(i -> i.cref() != null && i.cref().equals(cref))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Nenhum professor cadastrado com esse CREF"));
-        if (!instrutor.ativo()) throw new IllegalArgumentException("Professor inativo não pode entrar no sistema");
-        return new Sessao(Perfil.PROFESSOR, instrutor.id(), instrutor.nome());
+    public Entrada executar(String identificador, String senha) {
+        String informado = Identificacao.limpo(identificador);
+        if (Identificacao.reconhecer(informado) == Perfil.GESTAO) return Entrada.aberta(gestao(informado, senha));
+        PessoasDoAcesso.Pessoa pessoa = identificacao.pessoa(informado);
+        Optional<ContaDeAcesso> conta = contas.daPessoa(pessoa.perfil(), pessoa.id());
+        if (conta.isEmpty()) {
+            return new Entrada(null, true, pessoa.nome(), pessoa.perfil() == Perfil.ALUNO ? "nascimento" : "telefone");
+        }
+        if (senha == null || senha.isEmpty()) throw new RegraDeAcessoViolada("Informe sua senha");
+        if (!conta.get().aceita(senha, cifrador)) {
+            throw new RegraDeAcessoViolada(pessoa.perfil() == Perfil.ALUNO ? "CPF ou senha incorretos" : "CREF ou senha incorretos");
+        }
+        return Entrada.aberta(new Sessao(pessoa.perfil(), pessoa.id(), pessoa.nome()));
     }
 
     private Sessao gestao(String usuario, String senha) {
         if (!usuarioGestao.equals(usuario) || !senhaGestao.equals(senha)) {
-            throw new IllegalArgumentException("Usuário ou senha da gestão inválidos");
+            throw new RegraDeAcessoViolada("Usuário ou senha da gestão inválidos");
         }
         return new Sessao(Perfil.GESTAO, null, "Gestão");
     }

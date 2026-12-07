@@ -27,7 +27,7 @@ Domain Academia {
 
 BoundedContext Treino implements PrescricaoDeTreino {
   type = FEATURE
-  domainVisionStatement = "Fichas de treino vigentes, substituídas e vencidas; catálogo de exercícios; instrutores."
+  domainVisionStatement = "Fichas de treino vigentes, substituídas e vencidas; catálogo de exercícios; instrutores; registro dos treinos feitos pelo aluno; pedidos de treino montados pelo aluno."
 
   Aggregate Fichas {
     Entity Ficha {
@@ -130,6 +130,61 @@ BoundedContext Treino implements PrescricaoDeTreino {
       List<@Instrutor> todos();
       @Instrutor salvar(@Instrutor instrutor);
       void excluir(Long id);
+    }
+  }
+
+  Aggregate Execucoes {
+    Entity ExecucaoDeTreino {
+      aggregateRoot
+      Long fichaId
+      Long alunoId
+      String divisao
+      LocalDateTime data
+      String observacao
+      - List<CargaRealizada> feitos
+    }
+    ValueObject CargaRealizada {
+      Long exercicioId
+      Double carga
+    }
+
+    Repository ExecucaoDeTreinoRepository {
+      @ExecucaoDeTreino porId(Long id);
+      List<@ExecucaoDeTreino> doAluno(Long alunoId);
+      boolean existemParaFicha(Long fichaId);
+      @ExecucaoDeTreino salvar(@ExecucaoDeTreino execucao);
+      void excluir(Long id);
+    }
+  }
+
+  Aggregate Pedidos {
+    Entity SolicitacaoDeFicha {
+      aggregateRoot
+      Long alunoId
+      Long instrutorId
+      String objetivo
+      String mensagem
+      LocalDateTime criadaEm
+      - EstadoSolicitacao estado
+      LocalDateTime respondidaEm
+      String resposta
+      Long fichaId
+      - List<ExercicioSolicitado> exercicios
+    }
+    ValueObject ExercicioSolicitado {
+      Long exercicioId
+      String divisao
+    }
+    enum EstadoSolicitacao {
+      PENDENTE, APROVADA, RECUSADA, CANCELADA
+    }
+
+    Repository SolicitacaoDeFichaRepository {
+      @SolicitacaoDeFicha porId(Long id);
+      List<@SolicitacaoDeFicha> doAluno(Long alunoId);
+      List<@SolicitacaoDeFicha> todas();
+      boolean existemParaInstrutor(Long instrutorId);
+      @SolicitacaoDeFicha salvar(@SolicitacaoDeFicha solicitacao);
     }
   }
 }

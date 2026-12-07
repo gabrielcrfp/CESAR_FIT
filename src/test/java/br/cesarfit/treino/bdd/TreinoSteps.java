@@ -32,7 +32,13 @@ public class TreinoSteps {
     @Autowired FichaRepository fichas;
     @Autowired ExercicioRepository exercicios;
     @Autowired ConsultarTreino consultar;
+    @Autowired RegistrarTreino registrarTreino;
+    @Autowired DesfazerRegistroDeTreino desfazerRegistro;
+    @Autowired ConsultarTreinosDoAluno treinosDoAluno;
     @Autowired EnviarDemonstracao enviarDemonstracao;
+    @Autowired SolicitarFicha solicitarFicha;
+    @Autowired ResponderSolicitacao responderSolicitacao;
+    @Autowired SolicitacaoDeFichaRepository solicitacoes;
 
     private final Map<String, Long> alunos = new HashMap<>();
     private final Map<String, Instrutor> instrutores = new HashMap<>();
@@ -42,7 +48,7 @@ public class TreinoSteps {
 
     @Before
     public void limpar() {
-        JdbcTestUtils.deleteFromTables(jdbc, "item_prescrito", "ficha", "exercicio", "instrutor", "registro_campos", "registro");
+        JdbcTestUtils.deleteFromTables(jdbc, "carga_realizada", "execucao_treino", "exercicio_solicitado", "solicitacao_ficha", "item_prescrito", "ficha", "exercicio", "instrutor", "registro_campos", "registro");
         alunos.clear();
         instrutores.clear();
         equipamentos.clear();
@@ -100,7 +106,29 @@ public class TreinoSteps {
         criarFicha.executar(comando(aluno, titulo, "Carla", "8", List.of(item(exercicio, divisao))));
     }
 
+    @Dado("que {string} tem a ficha {string} com {string} no treino {string} e {string} no treino {string}")
+    public void temFichaComDuasDivisoes(String aluno, String titulo, String ex1, String div1, String ex2, String div2) {
+        criarFicha.executar(comando(aluno, titulo, "Carla", "8", List.of(item(ex1, div1), item(ex2, div2))));
+    }
+
+    @Dado("que {string} já registrou o treino {string} com {string} a {double} kg")
+    public void jaRegistrou(String aluno, String divisao, String exercicio, double carga) {
+        registrarTreino.executar(alunos.get(aluno), new RegistroDeTreinoComando(divisao,
+                List.of(new RegistroDeTreinoComando.Item(exercicioPorNome(exercicio).id(), carga)), null));
+    }
+
     // ---------- Ações
+
+    @Quando("{string} registra o treino {string} com {string} a {double} kg")
+    public void registra(String aluno, String divisao, String exercicio, double carga) {
+        tentar(() -> jaRegistrou(aluno, divisao, exercicio, carga));
+    }
+
+    @Quando("{string} desfaz o último treino registrado")
+    public void desfaz(String aluno) {
+        Long id = treinosDoAluno.executar(alunos.get(aluno)).execucoes().get(0).id();
+        tentar(() -> desfazerRegistro.executar(alunos.get(aluno), id));
+    }
 
     @Quando("a instrutora {string} prescreve a ficha {string} para {string} com {string} no treino {string} por {string} semanas")
     public void prescreve(String instrutor, String titulo, String aluno, String exercicio, String divisao, String semanas) {
@@ -127,6 +155,40 @@ public class TreinoSteps {
     public void renovo(String titulo, String novoTitulo) {
         Ficha modelo = ficha(titulo);
         tentar(() -> criarFicha.executar(copia(modelo, novoTitulo, LocalDate.now())));
+    }
+
+    @Quando("a instrutora {string} prescreve sem substituir a ficha {string} para {string} com {string} no treino {string}")
+    public void prescreveSemSubstituir(String instrutor, String titulo, String aluno, String exercicio, String divisao) {
+        FichaComando c = comando(aluno, titulo, instrutor, "8", List.of(item(exercicio, divisao)));
+        tentar(() -> criarFicha.executar(new FichaComando(c.alunoId(), c.titulo(), c.instrutorId(), c.objetivo(),
+                c.observacoes(), c.inicio(), c.duracao(), c.validade(), c.itens(), false)));
+    }
+
+    @Quando("passo os exercícios da ficha {string} para o treino {string}")
+    public void passoParaOTreino(String titulo, String divisao) {
+        Ficha atual = ficha(titulo);
+        FichaComando c = copia(atual, titulo, atual.vigencia().inicio());
+        List<FichaComando.Item> itens = c.itens().stream().map(i -> new FichaComando.Item(i.exercicioId(), divisao,
+                i.series(), i.repeticoes(), i.descanso(), i.carga(), i.observacao())).toList();
+        tentar(() -> alterarFicha.executar(atual.id(), new FichaComando(c.alunoId(), c.titulo(), c.instrutorId(),
+                c.objetivo(), c.observacoes(), c.inicio(), c.duracao(), c.validade(), itens, false)));
+    }
+
+    @Quando("a instrutora {string} prescreve para {string} a {string} por {string} minutos no treino {string}")
+    public void prescreveCardio(String instrutor, String aluno, String exercicio, String minutos, String divisao) {
+        FichaComando.Item item = new FichaComando.Item(exercicioPorNome(exercicio).id(), divisao, "", "", "", "50", "", minutos);
+        tentar(() -> criarFicha.executar(comando(aluno, "Cardio", instrutor, "8", List.of(item))));
+    }
+
+    @Então("a {string} da ficha vigente de {string} dura {int} minutos e não tem carga")
+    public void cardioPorDuracao(String exercicio, String aluno, int minutos) {
+        assertThat(erro).isNull();
+        Long id = exercicioPorNome(exercicio).id();
+        ItemPrescrito item = fichas.doAluno(alunos.get(aluno)).stream().filter(Ficha::vigente).flatMap(f -> f.itens().stream())
+                .filter(i -> i.exercicioId().equals(id)).findFirst().orElseThrow();
+        assertThat(item.duracaoMinutos()).isEqualTo(minutos);
+        assertThat(item.carga()).isNull();
+        assertThat(item.repeticoes()).isNull();
     }
 
     @Quando("altero o título da ficha {string} para {string}")
@@ -188,6 +250,13 @@ public class TreinoSteps {
     }
 
     // ---------- Verificações
+
+    @Então("{string} tem as fichas {string} e {string} vigentes")
+    public void temDuasFichasVigentes(String aluno, String primeira, String segunda) {
+        assertThat(erro).isNull();
+        List<Ficha> vigentes = fichas.doAluno(alunos.get(aluno)).stream().filter(Ficha::vigente).toList();
+        assertThat(vigentes).extracting(Ficha::titulo).containsExactlyInAnyOrder(primeira, segunda);
+    }
 
     @Então("{string} tem a ficha {string} vigente")
     public void temFichaVigente(String aluno, String titulo) {
@@ -254,9 +323,87 @@ public class TreinoSteps {
         assertThat(exercicioPorNome(nome).demonstracao()).isNull();
     }
 
+    @Então("{string} tem {int} treino(s) registrado(s)")
+    public void treinosRegistrados(String aluno, int quantidade) {
+        assertThat(erro).isNull();
+        assertThat(treinosDoAluno.executar(alunos.get(aluno)).execucoes()).hasSize(quantidade);
+    }
+
+    @Então("a carga de {string} no último treino de {string} é {double} kg")
+    public void cargaNoUltimo(String exercicio, String aluno, double carga) {
+        ExecucaoDeTreino ultimo = treinosDoAluno.executar(alunos.get(aluno)).execucoes().get(0);
+        assertThat(ultimo.cargas()).containsExactly(new CargaRealizada(exercicioPorNome(exercicio).id(), carga));
+    }
+
+    @Então("o próximo treino sugerido para {string} é {string}")
+    public void proximoSugerido(String aluno, String divisao) {
+        assertThat(erro).isNull();
+        assertThat(treinosDoAluno.executar(alunos.get(aluno)).resumo().proximaDivisao()).hasToString(divisao);
+    }
+
+    @Então("{string} fez {int} treinos nesta semana")
+    public void naSemana(String aluno, int quantidade) {
+        assertThat(erro).isNull();
+        assertThat(treinosDoAluno.executar(alunos.get(aluno)).resumo().naSemana()).isEqualTo(quantidade);
+    }
+
     @Então("vejo o erro contendo {string}")
     public void vejoErro(String trecho) {
         assertThat(erro).contains(trecho);
+    }
+
+    // ---------- Pedido de treino do aluno
+
+    @Dado("que {string} já pediu um treino a {string} com {string} no treino {string}")
+    public void jaPediu(String aluno, String instrutor, String exercicio, String divisao) {
+        solicitarFicha.executar(alunos.get(aluno), new SolicitacaoComando(instrutores.get(instrutor).id(), "Hipertrofia",
+                null, List.of(new SolicitacaoComando.Item(exercicioPorNome(exercicio).id(), divisao))));
+    }
+
+    @Quando("{string} pede um treino a {string} com {string} no treino {string}")
+    public void pede(String aluno, String instrutor, String exercicio, String divisao) {
+        tentar(() -> jaPediu(aluno, instrutor, exercicio, divisao));
+    }
+
+    @Quando("{string} pede um treino a {string} com {string} no treino {string} e {string} no treino {string}")
+    public void pedeDuasDivisoes(String aluno, String instrutor, String ex1, String div1, String ex2, String div2) {
+        tentar(() -> solicitarFicha.executar(alunos.get(aluno), new SolicitacaoComando(instrutores.get(instrutor).id(),
+                "Hipertrofia", "Quero focar em força", List.of(new SolicitacaoComando.Item(exercicioPorNome(ex1).id(), div1),
+                        new SolicitacaoComando.Item(exercicioPorNome(ex2).id(), div2)))));
+    }
+
+    @Quando("{string} aprova o pedido de {string} com o título {string}")
+    public void aprova(String instrutor, String aluno, String titulo) {
+        SolicitacaoDeFicha pedido = pedido(aluno);
+        List<FichaComando.Item> itens = pedido.exercicios().stream().map(e -> new FichaComando.Item(e.exercicioId(),
+                e.divisao().name(), "3", "10-12", "60", "", "")).toList();
+        tentar(() -> responderSolicitacao.aprovar(pedido.id(), new FichaComando(alunos.get(aluno), titulo,
+                instrutores.get(instrutor).id(), pedido.objetivo().rotulo(), null, LocalDate.now(), "8", null, itens)));
+    }
+
+    @Quando("{string} recusa o pedido de {string} dizendo {string}")
+    public void recusa(String instrutor, String aluno, String motivo) {
+        tentar(() -> responderSolicitacao.recusar(pedido(aluno).id(), instrutores.get(instrutor).id(), motivo));
+    }
+
+    @Quando("{string} cancela o pedido")
+    public void cancela(String aluno) {
+        tentar(() -> responderSolicitacao.cancelar(alunos.get(aluno), pedido(aluno).id()));
+    }
+
+    @Então("o pedido de {string} fica {string}")
+    public void pedidoFica(String aluno, String estado) {
+        assertThat(erro).isNull();
+        assertThat(pedido(aluno).estado().name()).isEqualTo(estado);
+    }
+
+    @Então("a resposta ao pedido de {string} é {string}")
+    public void respostaDoPedido(String aluno, String resposta) {
+        assertThat(pedido(aluno).resposta()).isEqualTo(resposta);
+    }
+
+    private SolicitacaoDeFicha pedido(String aluno) {
+        return solicitacoes.doAluno(alunos.get(aluno)).get(0);
     }
 
     // ---------- Apoio

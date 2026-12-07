@@ -15,11 +15,28 @@ Funcionalidade: Ficha de treino
     Então "João" tem a ficha "Treino A" vigente
     E a ficha "Treino A" vale até 8 semanas depois de hoje
 
-  Cenário: A nova ficha substitui a vigente
+  Cenário: A nova ficha com o mesmo treino substitui a vigente
     Dado que "João" já tem a ficha "Treino A" com "Supino reto" no treino "A"
-    Quando a instrutora "Carla" prescreve a ficha "Treino B" para "João" com "Remada curvada" no treino "B" por "8" semanas
-    Então "João" tem a ficha "Treino B" vigente
+    Quando a instrutora "Carla" prescreve a ficha "Treino A novo" para "João" com "Remada curvada" no treino "A" por "8" semanas
+    Então "João" tem a ficha "Treino A novo" vigente
     E a ficha "Treino A" fica "SUBSTITUIDA"
+
+  Cenário: Fichas com treinos diferentes ficam vigentes ao mesmo tempo
+    Dado que "João" já tem a ficha "Peito" com "Supino reto" no treino "A"
+    Quando a instrutora "Carla" prescreve sem substituir a ficha "Costas" para "João" com "Remada curvada" no treino "B"
+    Então "João" tem as fichas "Peito" e "Costas" vigentes
+
+  Cenário: Sem confirmar a substituição, a ficha com treino repetido é recusada
+    Dado que "João" já tem a ficha "Peito" com "Supino reto" no treino "A"
+    Quando a instrutora "Carla" prescreve sem substituir a ficha "Costas" para "João" com "Remada curvada" no treino "A"
+    Então vejo o erro contendo "já tem Treino A na ficha \"Peito\""
+    E a ficha "Peito" fica "VIGENTE"
+
+  Cenário: Na edição, a ficha não pode repetir o treino de outra ficha vigente
+    Dado que "João" já tem a ficha "Peito" com "Supino reto" no treino "A"
+    E a instrutora "Carla" prescreve sem substituir a ficha "Costas" para "João" com "Remada curvada" no treino "B"
+    Quando passo os exercícios da ficha "Costas" para o treino "A"
+    Então vejo o erro contendo "já tem Treino A na ficha \"Peito\""
 
   Cenário: Renovar a ficha a partir de uma existente
     Dado que "João" já tem a ficha "Treino A" com "Supino reto" no treino "A"
@@ -29,13 +46,13 @@ Funcionalidade: Ficha de treino
 
   Cenário: Ficha substituída não pode ser alterada
     Dado que "João" já tem a ficha "Treino A" com "Supino reto" no treino "A"
-    E que "João" já tem a ficha "Treino B" com "Remada curvada" no treino "B"
+    E que "João" já tem a ficha "Treino B" com "Remada curvada" no treino "A"
     Quando altero o título da ficha "Treino A" para "Treino A ajustado"
     Então vejo o erro contendo "Ficha substituída não pode ser alterada"
 
   Cenário: Ficha vigente não pode ser excluída, a substituída pode
     Dado que "João" já tem a ficha "Treino A" com "Supino reto" no treino "A"
-    E que "João" já tem a ficha "Treino B" com "Remada curvada" no treino "B"
+    E que "João" já tem a ficha "Treino B" com "Remada curvada" no treino "A"
     Quando excluo a ficha "Treino B"
     Então vejo o erro contendo "A ficha vigente do aluno não pode ser excluída"
     Quando excluo a ficha "Treino A"
@@ -66,3 +83,13 @@ Funcionalidade: Ficha de treino
     Dado o equipamento "Leg press" em manutenção
     E o exercício "Leg press 45" do grupo "Quadríceps" no equipamento "Leg press"
     Então o exercício "Leg press 45" aparece com o equipamento em manutenção
+
+  Cenário: Exercício de cardio é prescrito por duração, sem séries nem carga
+    Dado o exercício "Esteira" do grupo "Cardio"
+    Quando a instrutora "Carla" prescreve para "João" a "Esteira" por "20" minutos no treino "A"
+    Então a "Esteira" da ficha vigente de "João" dura 20 minutos e não tem carga
+
+  Cenário: Cardio sem duração é recusado
+    Dado o exercício "Esteira" do grupo "Cardio"
+    Quando a instrutora "Carla" prescreve para "João" a "Esteira" por "" minutos no treino "A"
+    Então vejo o erro contendo "Informe a duração de Esteira"

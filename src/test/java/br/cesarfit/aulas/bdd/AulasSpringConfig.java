@@ -23,7 +23,7 @@ public class AulasSpringConfig {
     /** Estado limpo a cada cenário, no H2 em memória (instrutores ficam na tabela própria do Treino). */
     @Before
     public void limparBanco() {
-        JdbcTestUtils.deleteFromTables(jdbc, "item_prescrito", "ficha", "instrutor", "registro_campos", "registro");
+        JdbcTestUtils.deleteFromTables(jdbc, "carga_realizada", "execucao_treino", "exercicio_solicitado", "solicitacao_ficha", "item_prescrito", "ficha", "instrutor", "registro_campos", "registro");
     }
 
     /** Relógio controlado pelos cenários ("Dado que agora é ..."), no lugar do relógio do sistema. */

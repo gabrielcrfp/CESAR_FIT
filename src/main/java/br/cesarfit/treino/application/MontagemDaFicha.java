@@ -30,7 +30,7 @@ class MontagemDaFicha {
             Exercicio exercicio = carregados.computeIfAbsent(item.exercicioId(), id -> exercicios.porId(id)
                     .orElseThrow(() -> new RegraDeTreinoViolada("A seleção de exercícios da ficha é inválida")));
             itens.add(ItemPrescrito.criar(exercicio, item.divisao(), item.series(), item.repeticoes(),
-                    item.descanso(), item.carga(), item.observacao()));
+                    item.descanso(), item.carga(), item.observacao(), item.duracao()));
         }
         Vigencia vigencia = Vigencia.definir(c.inicio(), c.duracao(), c.validade(), LocalDate.now());
         return new DadosDaFicha(c.titulo(), instrutor, c.objetivo(), c.observacoes(), vigencia, itens, carregados);

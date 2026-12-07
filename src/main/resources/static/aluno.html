@@ -49,37 +49,164 @@ header .logo{display:block;grid-row:1/3;width:56px;height:auto}
 header .brand h1{align-self:end;margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
 header .brand .subtitulo{align-self:start;margin-top:3px;color:#a1a1aa;font-size:12px;line-height:1.2}
 header .brand h1:before{display:none;content:none}
-.divisao h3{margin:18px 0 8px}
-.resumo{display:flex;flex-wrap:wrap;gap:8px 24px;margin:0 0 8px;color:#3f3f46}
-.resumo strong{color:#111}
-.aviso{padding:10px 12px;border-radius:8px;background:#fff4eb;color:#983900;font-weight:600}
-.em-breve{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.em-breve div{padding:14px;border:1px dashed #d4d4d8;border-radius:10px;color:var(--muted)}
-.em-breve strong{display:block;color:#3f3f46}
+main:before{content:"ÁREA DO ALUNO  /  CESARFIT"}
+.aviso{padding:10px 12px;border-radius:8px;background:#fff4eb;color:#983900;font-weight:600;margin:0 0 14px}
+.ok{padding:12px 14px;border-radius:10px;background:#ecfdf3;color:#0b6b2b;font-weight:650;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+/* Topo com resumo */
+.hero h2{margin:0 0 4px}
+.hero .sub{margin:0 0 18px;color:var(--muted);font-size:16px}
+.hero .sub strong{color:#c94b00}
+.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.chip{padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fafafa}
+.chip span{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--muted)}
+.chip strong{display:block;margin-top:2px;font-size:16px}
+.chip small{color:var(--muted)}
+/* Treino do dia */
+.abas-treino{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+/* Montar meu treino */
+.intro-pedido{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.intro-pedido p{margin:0;color:var(--muted)}
+.pedido-topo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.pedido-topo label{font-size:13px;font-weight:700;color:#3f3f46}
+.monta{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+.catalogo-aluno .filtros{display:grid;grid-template-columns:1fr 170px;gap:8px;margin-bottom:10px}
+.catalogo-aluno .filtros input,.catalogo-aluno .filtros select{margin:0}
+.grade-ex{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;max-height:460px;overflow:auto;padding:2px}
+.ex-tile{position:relative;display:grid;gap:6px;justify-items:center;text-align:center;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;cursor:pointer;color:inherit;font-weight:400;transition:border-color .15s,transform .1s,box-shadow .15s}
+.ex-tile:hover{background:#fff;border-color:#c94b00;box-shadow:0 4px 12px #c94b0018}
+.ex-tile:active{transform:scale(.97)}
+.ex-tile img,.ex-tile .sem-imagem{width:84px;height:84px;object-fit:contain;border-radius:8px}
+.ex-tile .sem-imagem{display:grid;place-items:center;background:#fff4eb;color:#c94b00;font-weight:800;font-size:24px}
+.ex-tile strong{font-size:13px;line-height:1.2}
+.ex-tile small{font-size:11px;color:var(--muted)}
+.ex-tile .marca{position:absolute;top:6px;right:6px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:#0b6b2b;color:#fff;font-size:12px;font-weight:800;display:grid;place-items:center}
+.ex-tile.escolhido{border-color:#0b6b2b;background:#f3faf5}
+.ex-tile.escolhido .marca{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.escolhidos{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fcfcfc;position:sticky;top:12px}
+.escolhidos h3{margin:0 0 10px;font-size:16px}
+.escolhidos ol{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.escolhidos li{display:grid;grid-template-columns:40px 1fr auto;gap:8px;align-items:center;padding:6px;border:1px solid var(--line);border-radius:10px;background:#fff;animation:abrir .25s ease-out}
+.escolhidos li img,.escolhidos li .sem-imagem{width:40px;height:40px;border-radius:6px;object-fit:contain}
+.escolhidos li .sem-imagem{display:grid;place-items:center;background:#fff4eb;color:#c94b00;font-weight:800}
+.escolhidos li span{font-size:13px;font-weight:600;line-height:1.2}
+.escolhidos li button{padding:4px 10px;background:#f4f4f5;color:#b00020;font-size:16px;line-height:1}
+.escolhidos textarea{margin:12px 0 0;min-height:70px}
+.escolhidos .enviar{width:100%;margin-top:12px}
+.total-pedido{font-size:13px;color:var(--muted);margin:10px 0 0}
+.status-pedido{padding:16px;border-radius:14px;border:1px solid var(--line);display:grid;gap:10px}
+.status-pedido.PENDENTE{background:#fffbeb;border-color:#fcd34d}
+.status-pedido.RECUSADA{background:#fef2f2;border-color:#fca5a5}
+.status-pedido.APROVADA{background:#ecfdf3;border-color:#86efac}
+.status-pedido h3{margin:0;font-size:16px}
+.status-pedido p{margin:0}
+.status-pedido .acoes-pedido{display:flex;gap:8px;flex-wrap:wrap}
+.pedido-divisoes{display:flex;gap:8px;flex-wrap:wrap}
+.pedido-divisoes span{padding:4px 10px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13px}
+@media(max-width:760px){.monta,.pedido-topo{grid-template-columns:1fr}.escolhidos{position:static}}
+.abas-treino button{background:#f4f4f5;color:#3f3f46;border:1px solid var(--line);padding:10px 16px}
+.abas-treino button[aria-pressed=true]{background:#c94b00;color:#fff;border-color:#c94b00}
+.abas-treino .sugerido{font-size:11px;font-weight:700;margin-left:6px;opacity:.85}
+.cartoes{display:grid;gap:12px}
+.cartao{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;padding:14px;border:1px solid var(--line);border-radius:14px;background:#fff;transition:border-color .15s,background .15s}
+.cartao{transition:border-color .25s,background-color .25s}
+.cartao.feito{border-color:#0b6b2b;background:#f3faf5;animation:brilho .6s ease-out}
+@keyframes brilho{0%{box-shadow:0 0 0 0 rgba(11,107,43,.45)}100%{box-shadow:0 0 0 12px rgba(11,107,43,0)}}
+.botao-feito{transition:background-color .2s,color .2s,border-color .2s,transform .1s}
+.botao-feito:active{transform:scale(.94)}
+.botao-feito[aria-pressed=true]{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+.botao-feito .visto{display:inline-block;animation:visto .4s ease-out}
+@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes visto{0%{transform:scale(0) rotate(-45deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.ok.recente{animation:chegada .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes chegada{0%{transform:translateY(-8px) scale(.96);opacity:0}100%{transform:none;opacity:1}}
+.historico{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.historico>li{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden}
+.historico summary{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none}
+.historico summary::-webkit-details-marker{display:none}
+.historico summary:hover{background:#fffaf5}
+.dia{display:grid;place-items:center;width:52px;height:52px;border-radius:12px;background:#fff4eb;color:#c94b00;line-height:1}
+.dia b{font-size:20px}
+.dia small{font-size:11px;text-transform:uppercase;font-weight:700}
+.historico .titulo-treino{font-weight:800;font-size:16px}
+.historico .detalhe{color:var(--muted);font-size:13px}
+.seta{color:var(--muted);transition:transform .2s}
+details[open] .seta{transform:rotate(90deg)}
+.feitos{list-style:none;margin:0;padding:12px 14px 14px;border-top:1px solid var(--line);background:#fcfcfc;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.feito-item{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.feito-item img,.feito-item .sem-imagem{width:56px;height:56px;border-radius:8px;object-fit:contain;background:#fff;border:1px solid var(--line)}
+.feito-item .sem-imagem{display:grid;place-items:center;background:#fff4eb;color:#c94b00;font-weight:800;border:0}
+.feito-item .nome{font-weight:700;font-size:14px;line-height:1.2}
+.feito-item .linha-carga{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.pilula{padding:2px 9px;border-radius:999px;background:#c94b00;color:#fff;font-weight:800;font-size:13px}
+.pilula.vazia{background:#f4f4f5;color:var(--muted);font-weight:600}
+.feitos .sobe{color:#0b6b2b;font-weight:800;font-size:12px}
+.feitos .desce{color:#b00020;font-weight:800;font-size:12px}
+.feitos .obs-treino{grid-column:1/-1;margin:0;color:var(--muted);font-size:13px}
+details[open] .feitos{animation:abrir .25s ease-out}
+@keyframes abrir{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.cartao.feito,.botao-feito[aria-pressed=true],.botao-feito .visto,.ok.recente{animation:none}}
+.cartao .miniatura{width:72px;height:72px;border-radius:10px;border:1px solid var(--line);background:#fff;object-fit:contain}
+.cartao .sem-imagem{display:grid;place-items:center;width:72px;height:72px;border-radius:10px;background:#fff4eb;color:#c94b00;font-weight:800;font-size:22px}
+.cartao h3{margin:0;font-size:16px}
+.cartao .grupo{color:var(--muted);font-size:12px}
+.etiquetas{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.etiquetas span{padding:2px 9px;border-radius:99px;background:#f4f4f5;font-size:12px;font-weight:600;color:#3f3f46}
+.ultima{font-size:12px;color:var(--muted)}
+.ultima .sobe{color:#0b6b2b;font-weight:700}
+.ultima .desce{color:#b00020;font-weight:700}
+.obs{font-size:12px;color:#983900;margin-top:4px}
+.registro-item{display:grid;gap:6px;justify-items:end}
+.registro-item label{display:flex;gap:6px;align-items:center;font-size:13px}
+.botao-feito{min-height:38px;padding:8px 14px;margin:0;border:1.5px solid #c94b00;background:#fff;color:#c94b00;font-weight:700;border-radius:8px;cursor:pointer;white-space:nowrap}
+.botao-feito[aria-pressed=true]{background:#0b6b2b;border-color:#0b6b2b;color:#fff}
+.registro-item input[type=number]{width:96px;margin:0;min-height:38px;padding:8px}
+.cartao .execucao{grid-column:1/-1;margin:4px 0 0}
+.concluir{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:16px}
+.msg-treino{margin:10px 0 0;font-weight:600}
+.msg-treino:empty{display:none}
+/* Avaliações resumidas */
+.medidas{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+.medida{padding:14px;border-radius:12px;border:1px solid var(--line)}
+.medida span{display:block;font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase}
+.medida strong{display:block;font-size:22px;margin:2px 0}
+.medida small{color:var(--muted)}
+details summary{cursor:pointer;font-weight:700;color:#983900;margin:6px 0}
+@media(max-width:760px){
+ .cartao{grid-template-columns:56px 1fr}
+ .cartao .miniatura,.cartao .sem-imagem{width:56px;height:56px}
+ .registro-item{grid-column:1/-1;grid-auto-flow:column;justify-content:space-between;align-items:center}
+ .concluir{grid-template-columns:1fr}
+}
 </style>
 </head>
 <body>
 <header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1><span class="subtitulo">Área do aluno</span></div></header>
 <main><nav id="nav"></nav>
-<section><h2 id="saudacao">Minha ficha de treino</h2><div id="ficha"><p class="vazio">Carregando…</p></div></section>
-<section><h2>Minhas avaliações</h2><div id="avaliacoes" class="tabela"><p class="vazio">Carregando…</p></div></section>
+<section class="hero"><h2 id="saudacao">Olá!</h2><p class="sub" id="chamada">Carregando…</p><div class="chips" id="chips"></div></section>
+<section><h2>Meu treino</h2><div id="treino"><p class="vazio">Carregando…</p></div></section>
+<section><h2>Montar meu treino</h2><div id="pedido"><p class="vazio">Carregando…</p></div></section>
+<section><h2>Histórico de treinos</h2><div id="historico"><p class="vazio">Carregando…</p></div></section>
+<section><h2>Minhas avaliações</h2><div id="avaliacoes"><p class="vazio">Carregando…</p></div></section>
 <section><h2>Minhas metas</h2><div id="metas" class="tabela"><p class="vazio">Carregando…</p></div></section>
-<section><h2>Em breve</h2><div class="em-breve">
- <div><strong>Mensalidades</strong>Consultar pagamentos e valores em aberto.</div>
- <div><strong>Aulas</strong>Reservar vagas e acompanhar a fila de espera.</div>
- <div><strong>Plano</strong>Ver a vigência da matrícula e renovar.</div>
-</div></section>
 </main>
 <script>
 const sessao=CesarSessao.atual();
 CesarSessao.montarNav('Minha área');
 const $=id=>document.getElementById(id);
-const el=(tag,texto)=>{const x=document.createElement(tag);if(texto!==undefined)x.textContent=texto;return x};
+const el=(tag,texto,classe)=>{const x=document.createElement(tag);if(texto!==undefined&&texto!==null)x.textContent=texto;if(classe)x.className=classe;return x};
 const dataBR=iso=>{if(!iso)return '—';const [a,m,d]=String(iso).slice(0,10).split('-');return d+'/'+m+'/'+a};
-$('saudacao').textContent='Olá, '+sessao.nome.split(' ')[0]+'! Esta é sua ficha de treino';
+const hojeISO=()=>new Date().toLocaleDateString('sv-SE');
+const kg=v=>Number(v).toLocaleString('pt-BR',{maximumFractionDigits:1})+' kg';
+const diaSemana=iso=>new Date(iso+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','');
+$('saudacao').textContent='Olá, '+sessao.nome.split(' ')[0]+'!';
 
 async function obter(url){const r=await fetch(url);if(!r.ok)throw Error('Falha ao carregar '+url);return r.json()}
-
+async function enviar(url,metodo,corpo){
+ const r=await fetch(url,{method:metodo,headers:{'Content-Type':'application/json'},body:corpo?JSON.stringify(corpo):undefined});
+ const json=await r.json().catch(()=>null);
+ if(!r.ok)throw Error(json?.erro||'Não foi possível concluir.');
+ return json;
+}
 function tabela(cabecalho,linhas){
  const t=el('table'),thead=el('thead'),tr=el('tr'),tbody=el('tbody');
  for(const c of cabecalho)tr.append(el('th',c));
@@ -89,47 +216,494 @@ function tabela(cabecalho,linhas){
  return t;
 }
 
-function celulaExercicio(exercicio){
- const celula=el('span',(exercicio?.nome||'Exercício removido')+(exercicio?.campos?.emManutencao?' (equipamento em manutenção)':''));
- if(CesarExecucao.tem(exercicio))celula.append(CesarExecucao.botao(exercicio));
- return celula;
+/* ---------- Estado da página ---------- */
+const OBJETIVOS=['Hipertrofia','Emagrecimento','Condicionamento','Força','Resistência muscular','Saúde e mobilidade'];
+const estado={fichas:[],solicitacoes:[],montagem:null,ficha:null,exercicios:[],instrutores:[],treinos:{resumo:{},registros:[]},matricula:null,plano:null,aba:null};
+
+function itensDaFicha(ficha){
+ const c=ficha?.campos||{};
+ return (c.exercicioIds||'').split(',').filter(Boolean).map(id=>({id,exercicio:estado.exercicios.find(e=>String(e.id)===id),
+  divisao:c['divisao_'+id]||'A',series:c['series_'+id],repeticoes:c['repeticoes_'+id],descanso:c['descansoSegundos_'+id],carga:c['carga_'+id],obs:c['obs_'+id],duracao:c['duracaoMinutos_'+id]}));
+}
+// O aluno pode ter mais de uma ficha vigente, cada uma com divisões próprias (ex.: A e B numa, C noutra).
+function divisoes(){return [...new Set(estado.fichas.flatMap(f=>itensDaFicha(f).map(i=>i.divisao)))].sort()}
+function fichaDaDivisao(divisao){return estado.fichas.find(f=>itensDaFicha(f).some(i=>i.divisao===divisao))||null}
+function registroDeHoje(divisao){return estado.treinos.registros.find(r=>r.data===hojeISO()&&r.divisao===divisao&&r.fichaId===fichaDaDivisao(divisao)?.id)}
+/** Carga do mesmo exercício no registro anterior a este (a lista vem do mais recente para o mais antigo). */
+function cargaAnterior(registro,exercicioId){
+ const todos=estado.treinos.registros;
+ for(let k=todos.indexOf(registro)+1;k<todos.length;k++){
+  const i=todos[k].itens.find(x=>String(x.exercicioId)===String(exercicioId)&&x.carga!=null);
+  if(i)return i.carga;
+ }
+ return null;
+}
+/** Cargas registradas para o exercício, do treino mais recente para o mais antigo. */
+function cargasDoExercicio(id){
+ return estado.treinos.registros.flatMap(r=>r.itens.filter(i=>String(i.exercicioId)===String(id)&&i.carga!=null).map(i=>({data:r.data,carga:i.carga})));
 }
 
-async function carregarFicha(){
- const [fichas,exercicios,instrutores]=await Promise.all(['fichas','exercicios','instrutores'].map(r=>obter('/api/treino/'+r)));
- const ficha=fichas.find(f=>f.referencia===sessao.id&&f.estado!=='SUBSTITUIDA');
- const alvo=$('ficha');
- if(!ficha){alvo.replaceChildren(el('p','Você ainda não tem uma ficha vigente. Procure um professor.'));return}
- const c=ficha.campos||{};
- const instrutor=instrutores.find(i=>String(i.id)===c.instrutorId);
- const resumo=el('div');resumo.className='resumo';
- for(const [rotulo,valor] of [['Ficha',ficha.nome],['Objetivo',c.objetivo||'—'],['Professor',instrutor?.nome||'—'],['Início',dataBR(c.inicio)],['Validade',c.validade?dataBR(c.validade):'Sem prazo']]){
-  const s=el('span',rotulo+': ');s.append(el('strong',valor));resumo.append(s);
+async function carregarTudo(){
+ const [fichas,exercicios,instrutores,treinos,registros,solicitacoes]=await Promise.all([
+  obter('/api/treino/fichas'),obter('/api/treino/exercicios'),obter('/api/treino/instrutores'),
+  obter('/api/treino/alunos/'+sessao.id+'/treinos'),obter('/api').catch(()=>[]),
+  obter('/api/treino/alunos/'+sessao.id+'/solicitacoes').catch(()=>[])]);
+ estado.solicitacoes=solicitacoes;
+ estado.fichas=fichas.filter(f=>f.referencia===sessao.id&&f.estado!=='SUBSTITUIDA').sort((a,b)=>b.id-a.id);
+ estado.ficha=estado.fichas[0]||null;
+ estado.exercicios=exercicios;
+ estado.instrutores=instrutores;
+ estado.treinos=treinos;
+ estado.matricula=registros.filter(r=>r.tipo==='matricula'&&r.referencia===sessao.id).sort((a,b)=>b.id-a.id)[0]||null;
+ estado.plano=estado.matricula&&registros.find(r=>r.tipo==='plano'&&String(r.id)===estado.matricula.campos?.planoId);
+ const opcoes=divisoes();
+ if(!opcoes.includes(estado.aba))estado.aba=opcoes.includes(treinos.resumo.proximaDivisao)?treinos.resumo.proximaDivisao:opcoes[0];
+ desenharResumo();
+ desenharTreino();
+ desenharPedido();
+ desenharHistorico();
+}
+
+/* ---------- Topo ---------- */
+function desenharResumo(){
+ const {ficha,treinos:{resumo},matricula,plano}=estado;
+ const c=ficha?.campos||{};
+ const professor=estado.instrutores.find(i=>String(i.id)===c.instrutorId);
+ const vencida=ficha?.estado==='VENCIDA';
+ $('chamada').replaceChildren();
+ if(!ficha)$('chamada').textContent='Você ainda não tem uma ficha de treino. Procure um professor.';
+ else if(vencida)$('chamada').textContent='Sua ficha venceu. Peça ao professor para renová-la.';
+ else if(registroDeHoje(resumo.proximaDivisao)||estado.treinos.registros.some(r=>r.data===hojeISO()))$('chamada').append('Treino de hoje registrado. Bom trabalho! 💪');
+ else $('chamada').append('Hoje é dia de ',el('strong','Treino '+resumo.proximaDivisao),'.');
+ const chip=(rotulo,valor,detalhe)=>{const d=el('div',null,'chip');d.append(el('span',rotulo),el('strong',valor));if(detalhe)d.append(el('small',detalhe));return d};
+ const fim=matricula?.campos?.vigenciaAte;
+ $('chips').replaceChildren(
+  estado.fichas.length>1?chip('Fichas',estado.fichas.length+' vigentes',estado.fichas.map(f=>f.nome+' ('+[...new Set(itensDaFicha(f).map(i=>i.divisao))].sort().join(', ')+')').join(' · '))
+   :chip('Ficha',ficha?ficha.nome:'Sem ficha',ficha?(c.validade?(vencida?'Venceu em ':'Válida até ')+dataBR(c.validade):'Sem prazo'):null),
+  chip('Professor',professor?.nome||'—'),
+  chip('Plano',plano?.nome||(matricula?'—':'Sem matrícula'),matricula?(matricula.estado==='CANCELADA'?'Cancelada':fim?'Válido até '+dataBR(fim):null):null),
+  chip('Nesta semana',resumo.naSemana+(resumo.naSemana===1?' treino':' treinos')),
+  chip('Último treino',resumo.ultimoTreino?dataBR(resumo.ultimoTreino):'Nenhum ainda'));
+}
+
+/* ---------- Treino do dia ---------- */
+function desenharTreino(){
+ const alvo=$('treino');
+ if(!estado.ficha){alvo.replaceChildren(el('p','Você ainda não tem uma ficha vigente. Procure um professor.','vazio'));return}
+ const ficha=fichaDaDivisao(estado.aba)||estado.ficha;
+ const partes=[];
+ if(estado.fichas.length>1)partes.push(el('p','Treino '+estado.aba+' é da ficha "'+ficha.nome+'"'+(ficha.campos?.validade?', válida até '+dataBR(ficha.campos.validade):'')+'.','sub'));
+ if(ficha.estado==='VENCIDA')partes.push(el('p','Sua ficha está vencida: dá para consultar, mas não registrar treinos. Peça ao professor para renová-la.','aviso'));
+ if(ficha.campos?.observacoes)partes.push(el('p','Observações do professor: '+ficha.campos.observacoes,'aviso'));
+ const abas=el('div',null,'abas-treino');
+ abas.setAttribute('role','tablist');
+ for(const d of divisoes()){
+  const b=el('button','Treino '+d);
+  b.type='button';
+  b.setAttribute('aria-pressed',String(d===estado.aba));
+  if(d===estado.treinos.resumo.proximaDivisao)b.append(el('span','sugerido','sugerido'));
+  if(registroDeHoje(d))b.append(' ✓');
+  b.onclick=()=>{estado.aba=d;desenharTreino()};
+  abas.append(b);
  }
- const partes=[resumo];
- if(ficha.estado==='VENCIDA')partes.push(el('p','Sua ficha está vencida. Peça ao professor para renová-la.'));
- if(c.observacoes)partes.push(el('p','Observações: '+c.observacoes));
- const itens=(c.exercicioIds||'').split(',').filter(Boolean).map(id=>({id,exercicio:exercicios.find(e=>String(e.id)===id),
-  divisao:c['divisao_'+id]||'A',series:c['series_'+id],repeticoes:c['repeticoes_'+id],descanso:c['descansoSegundos_'+id],carga:c['carga_'+id],obs:c['obs_'+id]}));
- for(const divisao of [...new Set(itens.map(i=>i.divisao))].sort()){
-  const bloco=el('div');bloco.className='divisao';
-  const doTreino=itens.filter(i=>i.divisao===divisao);
-  bloco.append(el('h3','Treino '+divisao+' · '+doTreino.length+' exercício(s)'));
-  const rolagem=el('div');rolagem.className='tabela';
-  rolagem.append(tabela(['#','Exercício','Séries','Repetições','Descanso','Carga','Observação'],
-   doTreino.map((i,n)=>[String(n+1),celulaExercicio(i.exercicio),
-    i.series,i.repeticoes,i.descanso?i.descanso+' s':'—',i.carga?i.carga+' kg':'—',i.obs||'—'])));
-  bloco.append(rolagem);
-  partes.push(bloco);
+ partes.push(abas);
+ const doTreino=itensDaFicha(ficha).filter(i=>i.divisao===estado.aba);
+ const feito=registroDeHoje(estado.aba);
+ const podeRegistrar=ficha.estado!=='VENCIDA'&&!feito;
+ if(feito){
+  const ok=el('div',null,'ok'+(estado.recemConcluido===estado.aba?' recente':''));
+  estado.recemConcluido=null;
+  ok.append(el('span','✓ Treino '+estado.aba+' registrado hoje ('+feito.itens.length+' de '+doTreino.length+' exercícios).'));
+  const desfazer=el('button','Desfazer','secundario');
+  desfazer.type='button';
+  desfazer.onclick=async()=>{
+   if(!await CesarSessao.confirmar({titulo:'Desfazer o Treino '+estado.aba+'?',texto:'O registro de hoje e as cargas anotadas serão apagados.',botao:'Desfazer',perigo:true}))return;
+   desfazer.disabled=true;
+   try{await enviar('/api/treino/alunos/'+sessao.id+'/treinos/'+feito.id,'DELETE');await carregarTudo()}
+   catch(e){CesarSessao.avisar('Não deu certo',e.message,{tipo:'erro'});desfazer.disabled=false}
+  };
+  ok.append(desfazer);
+  partes.push(ok);
  }
- if(ficha.estado==='VENCIDA')partes[1].className='aviso';
+ const cartoes=el('div',null,'cartoes');
+ for(const item of doTreino)cartoes.append(cartaoDoExercicio(item,podeRegistrar,feito));
+ partes.push(cartoes);
+ if(podeRegistrar){
+  const rodape=el('div',null,'concluir');
+  const obs=el('label','Como foi o treino? (opcional)');
+  const campo=document.createElement('input');
+  campo.maxLength=200;
+  campo.placeholder='Ex.: senti o ombro no supino';
+  obs.append(campo);
+  const concluir=el('button','Concluir Treino '+estado.aba);
+  concluir.type='button';
+  const msg=el('p','','msg-treino');
+  concluir.onclick=async()=>{
+   if(!cartoes.querySelector('.botao-feito[aria-pressed=true]')){
+    msg.style.color='#b00020';
+    msg.textContent='Marque pelo menos um exercício como feito.';
+    return;
+   }
+   const itens=[...cartoes.querySelectorAll('.cartao')].filter(c=>c.querySelector('.botao-feito').getAttribute('aria-pressed')==='true').map(c=>{
+    const valor=c.querySelector('input[type=number]')?.value??'';
+    return {exercicioId:Number(c.dataset.exercicio),carga:valor===''?null:Number(valor)};
+   });
+   concluir.disabled=true;
+   msg.style.color='#3f3f46';
+   msg.textContent='Registrando…';
+   try{
+    await enviar('/api/treino/alunos/'+sessao.id+'/treinos','POST',{divisao:estado.aba,itens,observacao:campo.value});
+    estado.recemConcluido=estado.aba;
+    await carregarTudo();
+   }catch(e){
+    msg.style.color='#b00020';
+    msg.textContent=e.message;
+    concluir.disabled=false;
+   }
+  };
+  rodape.append(obs,concluir);
+  partes.push(rodape,msg);
+ }
  alvo.replaceChildren(...partes);
 }
 
+function cartaoDoExercicio(item,podeRegistrar,feito){
+ const ex=item.exercicio;
+ const cartao=el('div',null,'cartao');
+ cartao.dataset.exercicio=item.id;
+ let imagem;
+ if(CesarExecucao.tem(ex)){
+  imagem=document.createElement('img');
+  imagem.className='miniatura';
+  imagem.src=ex.campos.demonstracao;
+  imagem.alt='';
+  imagem.loading='lazy';
+ }else imagem=el('div',(ex?.nome||'?').charAt(0).toUpperCase(),'sem-imagem');
+ const info=el('div');
+ const titulo=el('h3',ex?.nome||'Exercício removido');
+ info.append(titulo,el('div',(ex?.campos?.musculo||'')+(ex?.campos?.emManutencao?' · equipamento em manutenção':''),'grupo'));
+ const etiquetas=el('div',null,'etiquetas');
+ // Cardio é por tempo: sem séries, repetições nem carga.
+ if(item.duracao)etiquetas.append(el('span','⏱ '+item.duracao+' min'));
+ else etiquetas.append(el('span',item.series+' × '+item.repeticoes));
+ if(item.descanso)etiquetas.append(el('span','Descanso '+item.descanso+' s'));
+  if(item.carga&&!item.duracao)etiquetas.append(el('span','Prescrito '+kg(item.carga)));
+ info.append(etiquetas);
+ const historico=cargasDoExercicio(item.id);
+ if(historico.length){
+  const ultima=el('div',null,'ultima');
+  ultima.append('Última: '+kg(historico[0].carga)+' em '+dataBR(historico[0].data));
+  if(historico.length>1){
+   const dif=historico[0].carga-historico[1].carga;
+   if(dif)ultima.append(' ',el('span',(dif>0?'↑ ':'↓ ')+kg(Math.abs(dif)),dif>0?'sobe':'desce'));
+  }
+  info.append(ultima);
+ }
+ if(item.obs)info.append(el('div','Obs.: '+item.obs,'obs'));
+ if(CesarExecucao.tem(ex)){
+  const comoFazer=el('button','▶ Como fazer','botao-execucao');
+  comoFazer.type='button';
+  comoFazer.onclick=()=>{
+   const aberta=cartao.querySelector('.execucao');
+   if(aberta){aberta.remove();comoFazer.textContent='▶ Como fazer'}
+   else{cartao.append(CesarExecucao.figura(ex));comoFazer.textContent='▼ Ocultar'}
+  };
+  titulo.append(comoFazer);
+ }
+ cartao.append(imagem,info);
+ const lado=el('div',null,'registro-item');
+ if(podeRegistrar){
+  const marca=el('button','Marcar feito','botao-feito');
+  marca.type='button';
+  marca.setAttribute('aria-pressed','false');
+  marca.onclick=()=>{
+   const feitoAgora=marca.getAttribute('aria-pressed')!=='true';
+   marca.setAttribute('aria-pressed',String(feitoAgora));
+   if(feitoAgora)marca.replaceChildren(el('span','✓','visto'),' Feito');
+   else marca.textContent='Marcar feito';
+   cartao.classList.toggle('feito',feitoAgora);
+  };
+  if(item.duracao){lado.append(marca);cartao.append(lado);return cartao}
+  const carga=el('label');
+  const numero=document.createElement('input');
+  numero.type='number';numero.min=0;numero.max=1000;numero.step='0.5';
+  numero.placeholder='kg';
+  numero.setAttribute('aria-label','Carga usada em '+(ex?.nome||'exercício'));
+  numero.value=historico[0]?.carga??item.carga??'';
+  carga.append(numero,'kg');
+  lado.append(marca,carga);
+ }else if(feito){
+  const r=feito.itens.find(i=>String(i.exercicioId)===String(item.id));
+  lado.append(el('span',r?(r.carga!=null?'✓ '+kg(r.carga):item.duracao?'✓ '+item.duracao+' min':'✓ feito'):'— não feito','ultima'));
+ }
+ cartao.append(lado);
+ return cartao;
+}
+
+function ehCardioEx(ex){return ex?.campos?.musculo==='Cardio'}
+
+/* ---------- Montar meu treino (pedido ao professor) ---------- */
+function miniatura(ex){
+ if(CesarExecucao.tem(ex)){const i=document.createElement('img');i.src=ex.campos.demonstracao;i.alt='';i.loading='lazy';return i}
+ return el('div',(ex?.nome||'?').charAt(0).toUpperCase(),'sem-imagem');
+}
+function nomeInstrutor(id){return estado.instrutores.find(i=>String(i.id)===String(id))?.nome||'professor'}
+function divisoesDoPedido(pedido){
+ const c=pedido.campos||{};
+ const contagem={};
+ for(const id of String(c.exercicioIds||'').split(',').filter(Boolean)){const d=c['divisao_'+id]||'A';contagem[d]=(contagem[d]||0)+1}
+ const box=el('div',null,'pedido-divisoes');
+ for(const d of Object.keys(contagem).sort())box.append(el('span','Treino '+d+' · '+contagem[d]+(contagem[d]===1?' exercício':' exercícios')));
+ return box;
+}
+
+function desenharPedido(){
+ const alvo=$('pedido');
+ const ultimo=estado.solicitacoes[0];
+ if(estado.montagem)return desenharMontagem();
+ const partes=[];
+ if(ultimo?.estado==='PENDENTE'){
+  const box=el('div',null,'status-pedido PENDENTE');
+  box.append(el('h3','⏳ Pedido aguardando '+nomeInstrutor(ultimo.campos?.instrutorId)),
+   el('p','Enviado em '+dataBR(ultimo.campos?.criadaEm)+' · objetivo: '+(ultimo.campos?.objetivo||'—')+'. Quando o professor aprovar, ele vira sua ficha.'),
+   divisoesDoPedido(ultimo));
+  const acoes=el('div',null,'acoes-pedido');
+  const cancelar=el('button','Cancelar pedido','secundario');
+  cancelar.type='button';
+  cancelar.onclick=async()=>{
+   if(!await CesarSessao.confirmar({titulo:'Cancelar o pedido?',texto:'O professor deixa de ver este pedido. Você pode montar outro depois.',botao:'Cancelar pedido',voltar:'Manter',perigo:true}))return;
+   cancelar.disabled=true;
+   try{await enviar('/api/treino/alunos/'+sessao.id+'/solicitacoes/'+ultimo.id,'DELETE');await carregarTudo()}
+   catch(e){CesarSessao.avisar('Não deu certo',e.message,{tipo:'erro'});cancelar.disabled=false}
+  };
+  acoes.append(cancelar);
+  box.append(acoes);
+  alvo.replaceChildren(box);
+  return;
+ }
+ if(ultimo?.estado==='RECUSADA'){
+  const box=el('div',null,'status-pedido RECUSADA');
+  box.append(el('h3','Seu último pedido não foi aprovado'),el('p',nomeInstrutor(ultimo.campos?.instrutorId)+' respondeu: "'+(ultimo.campos?.resposta||'')+'"'));
+  partes.push(box);
+ }else if(ultimo?.estado==='APROVADA'&&estado.fichas.some(f=>String(f.id)===String(ultimo.campos?.fichaId))){
+  const box=el('div',null,'status-pedido APROVADA');
+  box.append(el('h3','✓ Seu pedido foi aprovado'),el('p','O treino que você montou virou sua ficha atual, com os ajustes do professor.'));
+  partes.push(box);
+ }
+ const intro=el('div',null,'intro-pedido');
+ intro.append(el('p','Escolha os exercícios que você quer fazer e envie para um professor. Ele define séries, repetições e carga e aprova a ficha.'));
+ const comecar=el('button',ultimo?.estado==='RECUSADA'?'Montar outro pedido':'Montar meu treino');
+ comecar.type='button';
+ comecar.onclick=()=>{
+  const base=ultimo?.estado==='RECUSADA'?ultimo:null;
+  const itens=base?String(base.campos.exercicioIds||'').split(',').filter(Boolean).map(id=>({id,divisao:base.campos['divisao_'+id]||'A'})):[];
+  const ativos=estado.instrutores.filter(i=>i.estado!=='INATIVO');
+  const daFicha=estado.ficha?.campos?.instrutorId;
+  estado.montagem={itens,divisao:'A',busca:'',grupo:'',mensagem:'',
+   instrutorId:ativos.some(i=>String(i.id)===String(daFicha))?String(daFicha):'',
+   objetivo:base?.campos?.objetivo||estado.ficha?.campos?.objetivo||''};
+  desenharPedido();
+ };
+ intro.append(comecar);
+ partes.push(intro);
+ alvo.replaceChildren(...partes);
+}
+
+function desenharMontagem(){
+ const m=estado.montagem;
+ const alvo=$('pedido');
+ const rolagem=alvo.querySelector('.grade-ex')?.scrollTop||0;
+ const topo=el('div',null,'pedido-topo');
+ const professor=document.createElement('select');
+ professor.append(new Option('Escolha o professor…',''));
+ for(const i of estado.instrutores.filter(i=>i.estado!=='INATIVO'))professor.append(new Option(i.nome+(i.campos?.especialidade?' · '+i.campos.especialidade:''),String(i.id)));
+ professor.value=m.instrutorId;
+ professor.onchange=()=>{m.instrutorId=professor.value};
+ const objetivo=document.createElement('select');
+ objetivo.append(new Option('Escolha o objetivo…',''));
+ for(const o of OBJETIVOS)objetivo.append(new Option(o,o));
+ objetivo.value=m.objetivo;
+ objetivo.onchange=()=>{m.objetivo=objetivo.value};
+ const l1=el('label','Professor que vai analisar');l1.append(professor);
+ const l2=el('label','Objetivo');l2.append(objetivo);
+ topo.append(l1,l2);
+
+ const abas=el('div',null,'abas-treino');
+ for(const d of ['A','B','C','D','E']){
+  const qtd=m.itens.filter(i=>i.divisao===d).length;
+  const b=el('button','Treino '+d+(qtd?' · '+qtd:''));
+  b.type='button';
+  b.setAttribute('aria-pressed',String(d===m.divisao));
+  b.onclick=()=>{m.divisao=d;desenharMontagem()};
+  abas.append(b);
+ }
+
+ // Catálogo
+ const catalogo=el('div',null,'catalogo-aluno');
+ const filtros=el('div',null,'filtros');
+ const busca=document.createElement('input');
+ busca.type='search';busca.placeholder='Buscar exercício';busca.value=m.busca;busca.setAttribute('aria-label','Buscar exercício');
+ const grupo=document.createElement('select');
+ grupo.append(new Option('Todos os grupos',''));
+ for(const g of [...new Set(estado.exercicios.map(e=>e.campos?.musculo).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt-BR')))grupo.append(new Option(g,g));
+ grupo.value=m.grupo;grupo.setAttribute('aria-label','Grupo muscular');
+ filtros.append(busca,grupo);
+ const grade=el('div',null,'grade-ex');
+ const desenharGrade=()=>{
+  const termo=m.busca.trim().toLowerCase();
+  const lista=estado.exercicios.filter(e=>(!m.grupo||e.campos?.musculo===m.grupo)&&(!termo||e.nome.toLowerCase().includes(termo)))
+   .sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  grade.replaceChildren(...lista.map(ex=>{
+   const escolhido=m.itens.find(i=>i.id===String(ex.id));
+   const tile=el('button',null,'ex-tile'+(escolhido?' escolhido':''));
+   tile.type='button';
+   tile.append(miniatura(ex),el('strong',ex.nome),el('small',ex.campos?.musculo||''));
+   if(escolhido)tile.append(el('span',escolhido.divisao,'marca'));
+   tile.title=escolhido?'No Treino '+escolhido.divisao+' (clique para tirar)':'Adicionar ao Treino '+m.divisao;
+   tile.onclick=()=>{
+    if(escolhido)m.itens=m.itens.filter(i=>i!==escolhido);
+    else if(m.itens.filter(i=>i.divisao===m.divisao).length>=10){CesarSessao.avisar('Treino cheio','Cada treino pode ter no máximo 10 exercícios. Use outra divisão (B, C…).',{tipo:'erro'});return}
+    else m.itens.push({id:String(ex.id),divisao:m.divisao});
+    desenharMontagem();
+   };
+   return tile;
+  }));
+  if(!lista.length)grade.append(el('p','Nenhum exercício encontrado.','vazio'));
+ };
+ busca.oninput=()=>{m.busca=busca.value;desenharGrade()};
+ grupo.onchange=()=>{m.grupo=grupo.value;desenharGrade()};
+ desenharGrade();
+ catalogo.append(filtros,grade);
+
+ // Escolhidos
+ const lado=el('div',null,'escolhidos');
+ const doTreino=m.itens.filter(i=>i.divisao===m.divisao);
+ lado.append(el('h3','Treino '+m.divisao));
+ if(doTreino.length){
+  const ol=document.createElement('ol');
+  for(const item of doTreino){
+   const ex=estado.exercicios.find(e=>String(e.id)===item.id);
+   const li=document.createElement('li');
+   const tirar=el('button','×');tirar.type='button';tirar.setAttribute('aria-label','Tirar '+(ex?.nome||'exercício'));
+   tirar.onclick=()=>{m.itens=m.itens.filter(i=>i!==item);desenharMontagem()};
+   li.append(miniatura(ex),el('span',ex?.nome||'Exercício'),tirar);
+   ol.append(li);
+  }
+  lado.append(ol);
+ }else lado.append(el('p','Toque nos exercícios ao lado para colocar no Treino '+m.divisao+'.','vazio'));
+ const usadas=[...new Set(m.itens.map(i=>i.divisao))].sort();
+ lado.append(el('p',m.itens.length?m.itens.length+(m.itens.length===1?' exercício':' exercícios')+' em '+usadas.map(d=>'Treino '+d).join(', '):'Nenhum exercício escolhido ainda.','total-pedido'));
+ const mensagem=document.createElement('textarea');
+ mensagem.maxLength=300;mensagem.placeholder='Mensagem para o professor (opcional): dores, dias disponíveis, metas…';mensagem.value=m.mensagem;
+ mensagem.oninput=()=>{m.mensagem=mensagem.value};
+ const msg=el('p','','msg-treino');
+ const enviarBtn=el('button','Enviar para o professor','enviar');
+ enviarBtn.type='button';
+ enviarBtn.onclick=async()=>{
+  if(!m.instrutorId||!m.objetivo||!m.itens.length){
+   msg.style.color='#b00020';
+   msg.textContent=!m.instrutorId?'Escolha o professor.':!m.objetivo?'Escolha o objetivo.':'Escolha pelo menos um exercício.';
+   return;
+  }
+  enviarBtn.disabled=true;msg.style.color='#3f3f46';msg.textContent='Enviando…';
+  try{
+   await enviar('/api/treino/alunos/'+sessao.id+'/solicitacoes','POST',{instrutorId:Number(m.instrutorId),objetivo:m.objetivo,mensagem:m.mensagem,
+    itens:m.itens.map(i=>({exercicioId:Number(i.id),divisao:i.divisao}))});
+   estado.montagem=null;
+   await carregarTudo();
+   CesarSessao.avisar('Pedido enviado!','Agora é com '+nomeInstrutor(m.instrutorId)+': quando aprovar, o treino vira sua ficha. Acompanhe aqui na Minha área.');
+  }catch(e){msg.style.color='#b00020';msg.textContent=e.message;enviarBtn.disabled=false}
+ };
+ const voltar=el('button','Descartar','secundario');
+ voltar.type='button';
+ voltar.onclick=async()=>{if(m.itens.length&&!await CesarSessao.confirmar({titulo:'Descartar o treino montado?',texto:'Os exercícios escolhidos serão perdidos.',botao:'Descartar',voltar:'Continuar montando',perigo:true}))return;estado.montagem=null;desenharPedido()};
+ lado.append(mensagem,enviarBtn,voltar,msg);
+
+ const monta=el('div',null,'monta');
+ monta.append(catalogo,lado);
+ alvo.replaceChildren(topo,abas,monta); grade.scrollTop=rolagem;
+}
+
+/* ---------- Histórico ---------- */
+function desenharHistorico(){
+ const registros=estado.treinos.registros.slice(0,10);
+ if(!registros.length){$('historico').replaceChildren(el('p','Nenhum treino registrado ainda. Conclua o treino do dia em "Meu treino".','vazio'));return}
+ const lista=el('ul',null,'historico');
+ registros.forEach((r,n)=>{
+  const li=el('li');
+  const caixa=el('details');
+  if(n===0)caixa.open=true;
+  const resumo=el('summary');
+  const data=new Date(r.data+'T12:00:00');
+  const dia=el('div',null,'dia');
+  dia.append(el('b',String(data.getDate())),el('small',data.toLocaleDateString('pt-BR',{month:'short'}).replace('.','')));
+  const meio=el('div');
+  const comCarga=r.itens.filter(i=>i.carga!=null);
+  meio.append(el('div','Treino '+r.divisao,'titulo-treino'),
+   el('div',diaSemana(r.data)+' · '+r.itens.length+(r.itens.length===1?' exercício':' exercícios')
+    +(comCarga.length?' · maior carga '+kg(Math.max(...comCarga.map(i=>i.carga))):''),'detalhe'));
+  resumo.append(dia,meio,el('span','▸','seta'));
+  const fichaDoRegistro=estado.fichas.find(f=>f.id===r.fichaId);
+  const prescritos=fichaDoRegistro?itensDaFicha(fichaDoRegistro):[];
+  const feitos=el('ul',null,'feitos');
+  for(const i of r.itens){
+   const ex=estado.exercicios.find(e=>String(e.id)===String(i.exercicioId));
+   const item=el('li',null,'feito-item');
+   let imagem;
+   if(CesarExecucao.tem(ex)){
+    imagem=document.createElement('img');
+    imagem.src=ex.campos.demonstracao;imagem.alt='';imagem.loading='lazy';
+   }else imagem=el('div',(ex?.nome||'?').charAt(0).toUpperCase(),'sem-imagem');
+   const info=el('div');
+   info.append(el('div',ex?.nome||'Exercício removido','nome'));
+   const p=prescritos.find(x=>String(x.id)===String(i.exercicioId));
+   if(p)info.append(el('div',p.duracao?'⏱ '+p.duracao+' min':p.series+' × '+p.repeticoes,'detalhe'));
+   const linha=el('div',null,'linha-carga');
+   if(i.carga!=null){
+    linha.append(el('span',kg(i.carga),'pilula'));
+    const anterior=cargaAnterior(r,i.exercicioId);
+    if(anterior!=null&&anterior!==i.carga){
+     const dif=i.carga-anterior;
+     linha.append(el('span',(dif>0?'↑ ':'↓ ')+kg(Math.abs(dif)),dif>0?'sobe':'desce'));
+    }
+   }else linha.append(el('span',p?.duracao?'✓ '+p.duracao+' min':ehCardioEx(ex)?'✓ cardio':'sem carga',p?.duracao||ehCardioEx(ex)?'pilula':'pilula vazia'));
+   info.append(linha);
+   item.append(imagem,info);
+   feitos.append(item);
+  }
+  if(r.observacao)feitos.append(el('li','Obs.: '+r.observacao,'obs-treino'));
+  caixa.append(resumo,feitos);
+  li.append(caixa);
+  lista.append(li);
+ });
+ $('historico').replaceChildren(lista);
+}
+
+/* ---------- Avaliações e metas ---------- */
 async function carregarAvaliacoes(){
  const avaliacoes=await obter('/api/alunos/'+sessao.id+'/avaliacoes');
- $('avaliacoes').replaceChildren(avaliacoes.length?tabela(['Data','Medida','Valor','Feedback do professor'],
-  avaliacoes.map(a=>[dataBR(a.registradaEm),a.medida,a.valor+' '+a.unidade,a.feedbacks.map(f=>f.texto).join(' | ')||'—'])):el('p','Nenhuma avaliação registrada ainda.'));
+ if(!avaliacoes.length){$('avaliacoes').replaceChildren(el('p','Nenhuma avaliação registrada ainda.','vazio'));return}
+ const porMedida=new Map();
+ for(const a of [...avaliacoes].sort((x,y)=>String(x.registradaEm).localeCompare(String(y.registradaEm)))){
+  if(!porMedida.has(a.medida))porMedida.set(a.medida,[]);
+  porMedida.get(a.medida).push(a);
+ }
+ const cartoes=el('div',null,'medidas');
+ for(const [medida,lista] of porMedida){
+  const ultima=lista[lista.length-1],primeira=lista[0];
+  const d=el('div',null,'medida');
+  d.append(el('span',medida),el('strong',ultima.valor+' '+ultima.unidade));
+  const dif=Math.round((ultima.valor-primeira.valor)*10)/10;
+  d.append(el('small',lista.length>1?(dif>0?'+':'')+dif.toLocaleString('pt-BR')+' '+ultima.unidade+' desde '+dataBR(primeira.registradaEm):'Avaliado em '+dataBR(ultima.registradaEm)));
+  cartoes.append(d);
+ }
+ const detalhes=el('details');
+ detalhes.append(el('summary','Ver todas as avaliações e feedbacks'));
+ const rolagem=el('div',null,'tabela');
+ rolagem.append(tabela(['Data','Medida','Valor','Feedback do professor'],
+  avaliacoes.map(a=>[dataBR(a.registradaEm),a.medida,a.valor+' '+a.unidade,a.feedbacks.map(f=>f.texto).join(' | ')||'—'])));
+ detalhes.append(rolagem);
+ $('avaliacoes').replaceChildren(cartoes,detalhes);
 }
 
 async function carregarMetas(){
@@ -137,12 +711,13 @@ async function carregarMetas(){
  $('metas').replaceChildren(metas.length?tabela(['Medida','Início','Alvo','Progresso','Situação'],
   metas.map(m=>{const p=el('progress');p.max=100;p.value=Math.max(0,Math.min(100,m.progresso));
    const progresso=el('span');progresso.append(p,' '+Math.round(m.progresso)+'%');
-   const estado=el('span',m.estado==='ATINGIDA'?'Atingida':'Ativa');estado.className='badge '+m.estado;
-   return [m.medida,m.valorInicial+' '+m.unidade,m.valorAlvo+' '+m.unidade,progresso,estado]})):el('p','Nenhuma meta definida ainda.'));
+   const estado=el('span',m.estado==='ATINGIDA'?'Atingida':'Ativa','badge '+m.estado);
+   return [m.medida,m.valorInicial+' '+m.unidade,m.valorAlvo+' '+m.unidade,progresso,estado]})):el('p','Nenhuma meta definida ainda.','vazio'));
 }
 
-for(const [fn,alvo] of [[carregarFicha,'ficha'],[carregarAvaliacoes,'avaliacoes'],[carregarMetas,'metas']]){
- fn().catch(e=>{const p=el('p',e.message);p.className='vazio';$(alvo).replaceChildren(p)});
+carregarTudo().catch(e=>{for(const alvo of ['treino','historico'])$(alvo).replaceChildren(el('p',e.message,'vazio'));$('chamada').textContent=e.message});
+for(const [fn,alvo] of [[carregarAvaliacoes,'avaliacoes'],[carregarMetas,'metas']]){
+ fn().catch(e=>$(alvo).replaceChildren(el('p',e.message,'vazio')));
 }
 </script>
 </body>

@@ -218,6 +218,7 @@ function verRegistro(x) {
  }
  const conteudo=[listaDeDados(pares)];
  if(x.detalhe&&x.tipo!=='aluno')conteudo.push(notaFicha(x.detalhe));
+ if(x.tipo==='aluno')conteudo.push(CesarSessao.blocoAcesso('ALUNO',x.id));
  const subtitulo=(specs[x.tipo]?.[0]||x.tipo).replace(/^(Cadastrar|Registrar|Abrir|Criar) /,'');
  abrirDialogoTreino(x.nome,subtitulo.charAt(0).toUpperCase()+subtitulo.slice(1),conteudo);
 }

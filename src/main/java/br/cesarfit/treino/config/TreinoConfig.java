@@ -29,8 +29,9 @@ public class TreinoConfig {
     }
 
     @Bean
-    public ExcluirInstrutor excluirInstrutor(Transacao t, InstrutorRepository i, FichaRepository f) {
-        return new ExcluirInstrutor(t, i, f);
+    public ExcluirInstrutor excluirInstrutor(Transacao t, InstrutorRepository i, FichaRepository f,
+            SolicitacaoDeFichaRepository s) {
+        return new ExcluirInstrutor(t, i, f, s);
     }
 
     @Bean
@@ -47,12 +48,38 @@ public class TreinoConfig {
 
     @Bean
     public ConsultarTreino consultarTreino(FichaRepository f, ExercicioRepository e, InstrutorRepository i,
-            EquipamentosDoTreino eq) {
-        return new ConsultarTreino(f, e, i, eq);
+            EquipamentosDoTreino eq, ExecucaoDeTreinoRepository x) {
+        return new ConsultarTreino(f, e, i, eq, x);
     }
 
     @Bean
-    public ExcluirFicha excluirFicha(Transacao t, FichaRepository f) {
-        return new ExcluirFicha(t, f);
+    public ExcluirFicha excluirFicha(Transacao t, FichaRepository f, ExecucaoDeTreinoRepository x) {
+        return new ExcluirFicha(t, f, x);
+    }
+
+    @Bean
+    public RegistrarTreino registrarTreino(Transacao t, FichaRepository f, ExecucaoDeTreinoRepository x) {
+        return new RegistrarTreino(t, f, x);
+    }
+
+    @Bean
+    public DesfazerRegistroDeTreino desfazerRegistroDeTreino(Transacao t, ExecucaoDeTreinoRepository x) {
+        return new DesfazerRegistroDeTreino(t, x);
+    }
+
+    @Bean
+    public SolicitarFicha solicitarFicha(Transacao t, SolicitacaoDeFichaRepository s, InstrutorRepository i,
+            ExercicioRepository e, AlunosDoTreino a) {
+        return new SolicitarFicha(t, s, i, e, a);
+    }
+
+    @Bean
+    public ResponderSolicitacao responderSolicitacao(Transacao t, SolicitacaoDeFichaRepository s, CriarFicha c) {
+        return new ResponderSolicitacao(t, s, c);
+    }
+
+    @Bean
+    public ConsultarTreinosDoAluno consultarTreinosDoAluno(FichaRepository f, ExecucaoDeTreinoRepository x) {
+        return new ConsultarTreinosDoAluno(f, x);
     }
 }

@@ -129,3 +129,13 @@
 .filtros-treino label{min-width:170px}
 .filtros-treino select.filtro-ativo{border-color:#ff6600;background:#fff4eb}
 .filtros-treino[hidden]{display:none!important}
+/* Outras fichas vigentes do aluno e a escolha de substituir */
+.aviso-fichas{padding:12px 14px;border:1px solid #fcd34d;border-radius:10px;background:#fffbeb;color:#3f3f46}
+.aviso-fichas p{margin:0 0 6px}
+.substituir-ficha{display:flex;gap:8px;align-items:flex-start;font-weight:600;color:#983900;cursor:pointer}
+#form .substituir-ficha input{width:18px;height:18px;min-height:0;margin:2px 0 0;flex:none;accent-color:#c94b00}
+/* Listas só de consulta (Ver do aluno em Meus alunos) */
+.lista-informativa{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:8px}
+.lista-informativa li{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 12px;border:1px solid #e4e4e7;border-radius:10px;background:#fafafa}
+.lista-informativa li>span:first-child{display:grid;gap:2px;font-weight:600}
+.motivo-recusa{width:100%;min-height:96px;padding:12px;border:1px solid #d4d4d8;border-radius:8px;font:inherit;resize:vertical;box-sizing:border-box}

@@ -23,6 +23,7 @@ public class AlterarFicha {
             }
             montagem.aluno(ficha.alunoId());
             ficha.alterar(montagem.dados(c));
+            if (ficha.vigente()) ficha.garantirSemConflito(fichas.doAluno(ficha.alunoId()));
             return fichas.salvar(ficha);
         });
     }

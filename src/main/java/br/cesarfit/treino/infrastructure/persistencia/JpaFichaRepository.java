@@ -69,6 +69,7 @@ public class JpaFichaRepository implements FichaRepository {
             itemJpa.repeticoes = item.repeticoes() == null ? null : item.repeticoes().toString();
             itemJpa.descansoSegundos = item.descansoSegundos();
             itemJpa.carga = item.carga();
+            itemJpa.duracaoMinutos = item.duracaoMinutos();
             itemJpa.observacao = item.observacao();
             linha.itens.add(itemJpa);
         }
@@ -84,7 +85,7 @@ public class JpaFichaRepository implements FichaRepository {
     private static Ficha paraDominio(FichaJpa linha) {
         linha = (FichaJpa) Hibernate.unproxy(linha);
         List<ItemPrescrito> itens = linha.itens.stream().map(i -> new ItemPrescrito(i.exercicio.getId(), i.divisao,
-                i.series, repeticoes(i.repeticoes), i.descansoSegundos, i.carga, i.observacao)).toList();
+                i.series, repeticoes(i.repeticoes), i.descansoSegundos, i.carga, i.observacao, i.duracaoMinutos)).toList();
         Vigencia vigencia = linha.inicio == null ? null : new Vigencia(linha.inicio,
                 linha.duracao == null ? (linha.validade == null ? Duracao.INDETERMINADA : Duracao.PERSONALIZADA)
                         : linha.duracao, linha.validade);
