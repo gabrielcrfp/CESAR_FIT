@@ -1,5 +1,7 @@
 package br.cesarfit.manutencao.infrastructure;
 
+import br.cesarfit.VinculosDeEquipamento;
+import org.springframework.beans.factory.ObjectProvider;
 import br.cesarfit.Registro;
 import br.cesarfit.Repositorio;
 import br.cesarfit.manutencao.domain.*;
@@ -19,9 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class RegistroManutencaoRepository implements ManutencaoRepository {
     private final Repositorio repo;
+    private final ObjectProvider<VinculosDeEquipamento> vinculos;
 
-    public RegistroManutencaoRepository(Repositorio repo) {
+    public RegistroManutencaoRepository(Repositorio repo, ObjectProvider<VinculosDeEquipamento> vinculos) {
         this.repo = repo;
+        this.vinculos = vinculos;
     }
 
     private Optional<Registro> registro(Long id, String tipo) {
@@ -63,6 +67,7 @@ public class RegistroManutencaoRepository implements ManutencaoRepository {
     public boolean equipamentoTemHistorico(Long id) {
         String texto = String.valueOf(id);
         return !repo.findByTipoAndReferenciaOrderByIdAsc("defeito", id).isEmpty()
+                || vinculos.stream().anyMatch(v -> v.existemPara(id))
                 || repo.findAll().stream().anyMatch(r -> texto.equals(r.campos.get("equipamentoId"))
                         || Arrays.asList(r.campos.getOrDefault("equipamentoIds", "").split(",")).contains(texto));
     }

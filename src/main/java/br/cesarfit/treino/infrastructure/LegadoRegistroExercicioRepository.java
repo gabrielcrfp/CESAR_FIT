@@ -5,15 +5,13 @@ import br.cesarfit.Repositorio;
 import br.cesarfit.treino.domain.*;
 import java.util.List;
 import java.util.Optional;
-import org.springframework.stereotype.Component;
 
-/** Adaptador: guarda o exercício na tabela genérica `registro` (tipo "exercicio"). */
-@Component
-public class RegistroExercicioRepository implements ExercicioRepository {
+/** Leitura do formato antigo (tabela genérica `registro`, tipo "exercicio"); usada só pela migração. */
+public class LegadoRegistroExercicioRepository implements ExercicioRepository {
     static final String TIPO = "exercicio";
     private final Repositorio repositorio;
 
-    public RegistroExercicioRepository(Repositorio repositorio) {
+    public LegadoRegistroExercicioRepository(Repositorio repositorio) {
         this.repositorio = repositorio;
     }
 
@@ -34,7 +32,6 @@ public class RegistroExercicioRepository implements ExercicioRepository {
         r.nome = exercicio.nome();
         r.detalhe = exercicio.detalhes() == null ? "" : exercicio.detalhes();
         Campos.definir(r.campos, "musculo", exercicio.grupo() == null ? null : exercicio.grupo().rotulo());
-        Campos.definir(r.campos, "nivel", exercicio.nivel() == null ? null : exercicio.nivel().rotulo());
         Campos.definir(r.campos, "equipamentoId", exercicio.equipamentoId());
         exercicio.identificar(repositorio.save(r).id);
         return exercicio;
@@ -46,10 +43,8 @@ public class RegistroExercicioRepository implements ExercicioRepository {
     }
 
     private Exercicio paraDominio(Registro r) {
-        String nivel = Campos.texto(r.campos, "nivel");
         return Exercicio.reconstituir(r.id, r.nome,
                 GrupoMuscular.de(Campos.texto(r.campos, "musculo")).orElse(null),
-                nivel.isEmpty() ? Nivel.INICIANTE : Nivel.de(nivel).orElse(null),
                 Campos.id(r.campos, "equipamentoId"), Campos.nuloSeVazio(r.detalhe));
     }
 }

@@ -16,7 +16,6 @@ public class Ficha {
     private String observacoes;
     private Vigencia vigencia;
     private List<ItemPrescrito> itens;
-    private String justificativaNivel;
     private EstadoFicha estado;
 
     private Ficha(Long id, Long alunoId, EstadoFicha estado) {
@@ -27,20 +26,20 @@ public class Ficha {
     }
 
     /** Prescreve uma ficha nova, que já nasce vigente. */
-    public static Ficha prescrever(Long alunoId, Nivel nivelAluno, boolean alunoAtivo, DadosDaFicha dados) {
+    public static Ficha prescrever(Long alunoId, boolean alunoAtivo, DadosDaFicha dados) {
         if (alunoId == null) throw new RegraDeTreinoViolada("Selecione o aluno");
         if (!alunoAtivo) throw new RegraDeTreinoViolada("Aluno inativo não pode receber ficha");
         Ficha ficha = new Ficha(null, alunoId, EstadoFicha.VIGENTE);
-        ficha.aplicar(dados, nivelAluno, null);
+        ficha.aplicar(dados, null);
         return ficha;
     }
 
     /** Altera o conteúdo. O instrutor atual pode ser mantido mesmo que tenha ficado inativo. */
-    public void alterar(Nivel nivelAluno, DadosDaFicha dados) {
+    public void alterar(DadosDaFicha dados) {
         if (estado == EstadoFicha.SUBSTITUIDA) {
             throw new RegraDeTreinoViolada("Ficha substituída não pode ser alterada; use Renovar para criar uma nova a partir dela");
         }
-        aplicar(dados, nivelAluno, instrutorId);
+        aplicar(dados, instrutorId);
     }
 
     /** Uma ficha nova do mesmo aluno tira esta de vigência. */
@@ -73,7 +72,7 @@ public class Ficha {
                 + (divisoes.isEmpty() ? "" : " · " + divisoes);
     }
 
-    private void aplicar(DadosDaFicha dados, Nivel nivelAluno, Long instrutorAtual) {
+    private void aplicar(DadosDaFicha dados, Long instrutorAtual) {
         if (Texto.vazio(dados.titulo())) throw new RegraDeTreinoViolada("Informe o título da ficha");
         Instrutor instrutor = dados.instrutor();
         if (instrutor == null) throw new RegraDeTreinoViolada("Selecione o instrutor responsável pela ficha");
@@ -90,7 +89,6 @@ public class Ficha {
         if (novosItens.isEmpty()) throw new RegraDeTreinoViolada("Selecione ao menos um exercício para a ficha");
         Set<Long> exercicios = new HashSet<>();
         Map<Divisao, Integer> porDivisao = new EnumMap<>(Divisao.class);
-        List<String> acimaDoNivel = new ArrayList<>();
         for (ItemPrescrito item : novosItens) {
             Exercicio exercicio = dados.exercicios().get(item.exercicioId());
             if (!exercicios.add(item.exercicioId())) {
@@ -98,17 +96,6 @@ public class Ficha {
             }
             if (porDivisao.merge(item.divisao(), 1, Integer::sum) > MAXIMO_POR_DIVISAO) {
                 throw new RegraDeTreinoViolada("O treino " + item.divisao() + " pode ter no máximo " + MAXIMO_POR_DIVISAO + " exercícios");
-            }
-            if (!nivelAluno.comporta(exercicio.nivel())) acimaDoNivel.add(exercicio.nome());
-        }
-        String justificativa = Texto.limpo(dados.justificativaNivel());
-        if (!acimaDoNivel.isEmpty()) {
-            if (justificativa.isEmpty()) {
-                throw new RegraDeTreinoViolada("O nível do exercício " + String.join(", ", acimaDoNivel)
-                        + " não é compatível com o aluno. Informe uma justificativa para prescrevê-lo");
-            }
-            if (justificativa.length() > ItemPrescrito.MAXIMO_OBSERVACAO) {
-                throw new RegraDeTreinoViolada("A justificativa deve ter até 200 caracteres");
             }
         }
 
@@ -118,13 +105,11 @@ public class Ficha {
         this.observacoes = obs.isEmpty() ? null : obs;
         this.vigencia = dados.vigencia();
         this.itens = novosItens;
-        this.justificativaNivel = acimaDoNivel.isEmpty() ? null : justificativa;
     }
 
     /** Reconstrói uma ficha já gravada; fichas antigas podem não ter objetivo ou vigência. */
     public static Ficha reconstituir(Long id, Long alunoId, String titulo, Long instrutorId, Objetivo objetivo,
-            String observacoes, Vigencia vigencia, List<ItemPrescrito> itens, String justificativaNivel,
-            EstadoFicha estado) {
+            String observacoes, Vigencia vigencia, List<ItemPrescrito> itens, EstadoFicha estado) {
         Ficha ficha = new Ficha(id, alunoId, estado);
         ficha.titulo = titulo;
         ficha.instrutorId = instrutorId;
@@ -132,7 +117,6 @@ public class Ficha {
         ficha.observacoes = observacoes;
         ficha.vigencia = vigencia;
         ficha.itens = List.copyOf(itens);
-        ficha.justificativaNivel = justificativaNivel;
         return ficha;
     }
 
@@ -148,6 +132,5 @@ public class Ficha {
     public String observacoes() { return observacoes; }
     public Vigencia vigencia() { return vigencia; }
     public List<ItemPrescrito> itens() { return itens; }
-    public String justificativaNivel() { return justificativaNivel; }
     public EstadoFicha estado() { return estado; }
 }

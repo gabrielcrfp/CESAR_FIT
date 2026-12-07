@@ -1,37 +1,35 @@
 package br.cesarfit.aulas.infrastructure.acl;
 
-import br.cesarfit.Registro;
-import br.cesarfit.Repositorio;
 import br.cesarfit.aulas.application.InstrutoresDasAulas;
+import br.cesarfit.treino.domain.InstrutorRepository;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
-/** Camada anticorrupção: lê os instrutores cadastrados no contexto de Treino. */
+/**
+ * Camada anticorrupção: lê os instrutores pelo repositório do contexto de Treino (dono do cadastro)
+ * e traduz para o que Aulas precisa: nome, situação e especialidades.
+ */
 @Component
-@Transactional(readOnly = true)
 public class InstrutoresDasAulasAcl implements InstrutoresDasAulas {
-    private final Repositorio repositorio;
+    private final InstrutorRepository instrutores;
 
-    public InstrutoresDasAulasAcl(Repositorio repositorio) {
-        this.repositorio = repositorio;
+    public InstrutoresDasAulasAcl(InstrutorRepository instrutores) {
+        this.instrutores = instrutores;
     }
 
     @Override
-    public Optional<Instrutor> porId(Long id) {
-        if (id == null) return Optional.empty();
-        return repositorio.findById(id).filter(r -> "instrutor".equals(r.tipo)).map(InstrutoresDasAulasAcl::traduzir);
+    public Optional<InstrutoresDasAulas.Instrutor> porId(Long id) {
+        return instrutores.porId(id).map(InstrutoresDasAulasAcl::traduzir);
     }
 
     @Override
-    public List<Instrutor> todos() {
-        return repositorio.findByTipoOrderByIdAsc("instrutor").stream().map(InstrutoresDasAulasAcl::traduzir).toList();
+    public List<InstrutoresDasAulas.Instrutor> todos() {
+        return instrutores.todos().stream().map(InstrutoresDasAulasAcl::traduzir).toList();
     }
 
-    private static Instrutor traduzir(Registro r) {
-        return new Instrutor(r.id, r.nome, !"INATIVO".equals(r.estado),
-                Objects.toString(r.campos.get("especialidade"), ""));
+    private static InstrutoresDasAulas.Instrutor traduzir(br.cesarfit.treino.domain.Instrutor i) {
+        return new InstrutoresDasAulas.Instrutor(i.id(), i.nome(), i.ativo(), Objects.toString(i.especialidade(), ""));
     }
 }

@@ -33,7 +33,6 @@ class MontagemDaFicha {
                     item.descanso(), item.carga(), item.observacao()));
         }
         Vigencia vigencia = Vigencia.definir(c.inicio(), c.duracao(), c.validade(), LocalDate.now());
-        return new DadosDaFicha(c.titulo(), instrutor, c.objetivo(), c.observacoes(), vigencia, itens, carregados,
-                c.justificativaNivel());
+        return new DadosDaFicha(c.titulo(), instrutor, c.objetivo(), c.observacoes(), vigencia, itens, carregados);
     }
 }

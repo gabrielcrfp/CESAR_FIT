@@ -104,3 +104,28 @@
 #dialogoTreino[open]::backdrop{animation:fundo-entrar .22s ease-out}
 .prescricao-item{animation:dialogo-entrar .2s ease-out}
 @media (prefers-reduced-motion:reduce){#dialogoTreino[open],#dialogoTreino[open]::backdrop,.prescricao-item{animation:none}}
+
+/* Demonstração da execução no cadastro de exercício */
+.campo-demonstracao{border:1px solid #e4e4e7;border-radius:12px;padding:12px 14px;display:grid;gap:10px;margin:0}
+.campo-demonstracao legend{font-weight:650;padding:0 6px}
+.modos-demonstracao{display:flex;gap:8px;flex-wrap:wrap}
+.previa-demonstracao{display:flex;gap:12px;align-items:flex-end}
+.previa-demonstracao img{width:140px;height:140px;object-fit:contain;border:1px solid #e4e4e7;border-radius:10px;background:#fff}
+.campo-demonstracao [hidden]{display:none!important}
+.zona-arquivo{position:relative;display:flex;align-items:center;gap:14px;padding:16px 18px;border:2px dashed #ffc79e;border-radius:12px;background:#fffaf6;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.zona-arquivo:hover,.zona-arquivo.arrastando{background:#fff1e6;border-color:#ff6600}
+.zona-arquivo.arrastando{transform:scale(1.01)}
+.zona-arquivo:focus-within{outline:2px solid #ff6600;outline-offset:2px}
+.zona-icone{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:50%;background:#ff6600;color:#fff;font-size:20px;font-weight:700}
+.zona-texto{display:grid;gap:2px;min-width:0}
+.zona-texto strong{font-size:14px;color:#3f3f46;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.zona-texto small{color:#71717a;font-size:12px}
+.entrada-arquivo-oculta{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* Busca com filtros (aba Exercícios) */
+.barra-busca{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.barra-busca>label:first-child{flex:1 1 260px}
+.filtros-treino{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}
+.filtros-treino label{min-width:170px}
+.filtros-treino select.filtro-ativo{border-color:#ff6600;background:#fff4eb}
+.filtros-treino[hidden]{display:none!important}

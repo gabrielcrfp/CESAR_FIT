@@ -18,7 +18,7 @@ public class CriarFicha {
     public Ficha executar(FichaComando c) {
         return transacao.executar(() -> {
             AlunosDoTreino.Aluno aluno = montagem.aluno(c.alunoId());
-            Ficha nova = Ficha.prescrever(aluno.id(), aluno.nivel(), aluno.ativo(), montagem.dados(c));
+            Ficha nova = Ficha.prescrever(aluno.id(), aluno.ativo(), montagem.dados(c));
             for (Ficha anterior : fichas.doAluno(aluno.id())) {
                 if (anterior.vigente()) {
                     anterior.substituir();

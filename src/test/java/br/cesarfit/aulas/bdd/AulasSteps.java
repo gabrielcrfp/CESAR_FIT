@@ -36,6 +36,7 @@ public class AulasSteps {
     @Autowired private CancelarReserva cancelarReserva;
     @Autowired private AulaRepository aulas;
     @Autowired private Transacao transacao;
+    @Autowired private br.cesarfit.treino.domain.InstrutorRepository equipe;
 
     private final Map<String, Long> modalidades = new HashMap<>();
     private final Map<String, Long> salas = new HashMap<>();
@@ -75,20 +76,17 @@ public class AulasSteps {
 
     @Dado("o instrutor {string} com as especialidades {string}")
     public void instrutor(String nome, String especialidades) {
-        Registro r = new Registro("instrutor", nome, 0, null, "ATIVO", "");
-        r.campos.put("especialidade", especialidades);
-        r.campos.put("situacao", "ATIVO");
-        instrutores.put(nome, repositorio.save(r).id);
+        String cref = String.format("%06d-G/PE", 100000 + instrutores.size());
+        var instrutor = br.cesarfit.treino.domain.Instrutor.cadastrar(nome, cref, especialidades, null);
+        instrutores.put(nome, equipe.salvar(instrutor).id());
     }
 
     @Dado("que o instrutor {string} foi inativado")
     public void instrutorInativado(String nome) {
-        transacao.executar(() -> {
-            Registro r = repositorio.findById(instrutores.get(nome)).orElseThrow();
-            r.estado = "INATIVO";
-            r.campos.put("situacao", "INATIVO");
-            return repositorio.save(r);
-        });
+        var instrutor = equipe.porId(instrutores.get(nome)).orElseThrow();
+        instrutor.alterar(instrutor.nome(), instrutor.cref().valor(), instrutor.especialidade(), instrutor.telefone(),
+                "INATIVO");
+        equipe.salvar(instrutor);
     }
 
     @Dado("o plano {string} com aulas coletivas")

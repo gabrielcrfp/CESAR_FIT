@@ -21,7 +21,8 @@ public class AlterarFicha {
             if (!Objects.equals(c.alunoId(), ficha.alunoId())) {
                 throw new RegraDeTreinoViolada("Não é permitido alterar o aluno da ficha");
             }
-            ficha.alterar(montagem.aluno(ficha.alunoId()).nivel(), montagem.dados(c));
+            montagem.aluno(ficha.alunoId());
+            ficha.alterar(montagem.dados(c));
             return fichas.salvar(ficha);
         });
     }

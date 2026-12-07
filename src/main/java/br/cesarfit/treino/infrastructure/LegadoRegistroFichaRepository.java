@@ -5,18 +5,16 @@ import br.cesarfit.Repositorio;
 import br.cesarfit.treino.domain.*;
 import java.time.LocalDate;
 import java.util.*;
-import org.springframework.stereotype.Component;
 
 /**
- * Adaptador: guarda a ficha na tabela genérica `registro` (tipo "ficha"), mantendo o formato de campos
- * que a tela já lê (exercicioIds, divisao_ID, series_ID…).
+ * Leitura do formato antigo: a ficha na tabela genérica `registro` (tipo "ficha"), com os itens em campos
+ * exercicioIds, divisao_ID, series_ID… Usada só pela migração para as tabelas próprias.
  */
-@Component
-public class RegistroFichaRepository implements FichaRepository {
+public class LegadoRegistroFichaRepository implements FichaRepository {
     static final String TIPO = "ficha";
     private final Repositorio repositorio;
 
-    public RegistroFichaRepository(Repositorio repositorio) {
+    public LegadoRegistroFichaRepository(Repositorio repositorio) {
         this.repositorio = repositorio;
     }
 
@@ -79,7 +77,6 @@ public class RegistroFichaRepository implements FichaRepository {
             Campos.definir(c, "obs_" + id, item.observacao());
         }
         Campos.definir(c, "exercicioIds", String.join(",", ids));
-        Campos.definir(c, "justificativaNivel", ficha.justificativaNivel());
         ficha.identificar(repositorio.save(r).id);
         return ficha;
     }
@@ -108,7 +105,6 @@ public class RegistroFichaRepository implements FichaRepository {
         return Ficha.reconstituir(r.id, r.referencia, r.nome, Campos.id(c, "instrutorId"),
                 Objetivo.de(Campos.texto(c, "objetivo")).orElse(null),
                 Campos.nuloSeVazio(Campos.texto(c, "observacoes")), vigencia(c), itens,
-                Campos.nuloSeVazio(Campos.texto(c, "justificativaNivel")),
                 "SUBSTITUIDA".equals(r.estado) ? EstadoFicha.SUBSTITUIDA : EstadoFicha.VIGENTE);
     }
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<link rel="icon" type="image/png" href="/images/favicon.png"><title>Manutenção | CESARFIT</title>
+<link rel="icon" type="image/png" href="/images/favicon.png"><title>Manutenção | CESARFIT</title><script src="/sessao.js"></script><script>CesarSessao.exigir(['GESTAO']);</script>
 <style>
 *{box-sizing:border-box}
 :root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
@@ -89,14 +89,7 @@ header .brand h1:before{display:none;content:none}
 </section>
 </main>
 <script>
-for(const modulo of ['Planos','Alunos','Financeiro','Aulas','Treinos','Manutenção','Avaliações']){
- const b=document.createElement('button');b.textContent=modulo;
- if(modulo==='Manutenção')b.setAttribute('aria-current','page');
- else if(modulo==='Avaliações')b.onclick=()=>{location.href='/avaliacoes.html'};
- else if(modulo==='Financeiro')b.onclick=()=>{location.href='/financeiro.html'};
- else b.onclick=()=>{location.href='/#'+encodeURIComponent(modulo)};
- document.getElementById('nav').append(b);
-}
+CesarSessao.montarNav('Manutenção');
 const $=id=>document.getElementById(id);
 const nomes={DISPONIVEL:'Disponível',BLOQUEADO:'Em manutenção',BAIXA:'Baixa',MEDIA:'Média',ALTA:'Alta',REGISTRADO:'Registrado',EM_ORDEM:'Em ordem',RESOLVIDO:'Resolvido',ABERTA:'Aberta',EM_ANDAMENTO:'Em andamento',CONCLUIDA:'Concluída'};
 let equipamentos=[],defeitos=[],ordens=[];

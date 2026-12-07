@@ -1,0 +1,139 @@
+/* Modelo do subdomínio de Treino (Context Mapper). */
+
+ContextMap CesarFitTreino {
+  type = SYSTEM_LANDSCAPE
+  state = AS_IS
+  contains Treino, Matriculas, Manutencao
+
+  /* O Treino só precisa saber se o aluno existe e está ativo. */
+  Matriculas [U,OHS] -> [D,ACL] Treino
+
+  /* O Treino só precisa saber se o equipamento existe e se está em manutenção. */
+  Manutencao [U] -> [D,ACL] Treino
+}
+
+Domain Academia {
+  Subdomain PrescricaoDeTreino {
+    type = CORE_DOMAIN
+    domainVisionStatement = "O professor prescreve a ficha de treino do aluno: exercícios por divisão, parâmetros e vigência."
+  }
+  Subdomain GestaoDeMatriculas {
+    type = SUPPORTING_DOMAIN
+  }
+  Subdomain ManutencaoDeEquipamentos {
+    type = SUPPORTING_DOMAIN
+  }
+}
+
+BoundedContext Treino implements PrescricaoDeTreino {
+  type = FEATURE
+  domainVisionStatement = "Fichas de treino vigentes, substituídas e vencidas; catálogo de exercícios; instrutores."
+
+  Aggregate Fichas {
+    Entity Ficha {
+      aggregateRoot
+      Long alunoId
+      String titulo
+      Long instrutorId
+      - Objetivo objetivo
+      String observacoes
+      - Vigencia vigencia
+      - List<ItemPrescrito> itens
+      - EstadoFicha estado
+      def void alterar(DadosDaFicha dados);
+      def void substituir();
+      def void garantirQuePodeSerExcluida();
+      def boolean vencidaEm(Date data);
+    }
+    ValueObject ItemPrescrito {
+      Long exercicioId
+      - Divisao divisao
+      int series
+      - Repeticoes repeticoes
+      int descansoSegundos
+      Double carga
+      String observacao
+    }
+    ValueObject Vigencia {
+      Date inicio
+      - Duracao duracao
+      Date validade
+      def boolean vencidaEm(Date data);
+    }
+    ValueObject Repeticoes {
+      int minimo
+      Integer maximo
+    }
+    ValueObject DadosDaFicha {
+      String titulo
+      String objetivo
+      String observacoes
+      - Vigencia vigencia
+      - List<ItemPrescrito> itens
+    }
+    enum EstadoFicha { VIGENTE, SUBSTITUIDA }
+    enum Divisao { A, B, C, D, E }
+    enum Objetivo { HIPERTROFIA, EMAGRECIMENTO, CONDICIONAMENTO, FORCA, RESISTENCIA, SAUDE }
+    enum Duracao { QUATRO_SEMANAS, SEIS_SEMANAS, OITO_SEMANAS, DOZE_SEMANAS, DEZESSEIS_SEMANAS, VINTE_QUATRO_SEMANAS, PERSONALIZADA, INDETERMINADA }
+
+    Repository FichaRepository {
+      @Ficha porId(Long id);
+      List<@Ficha> todas();
+      List<@Ficha> doAluno(Long alunoId);
+      boolean algumaUsaExercicio(Long exercicioId);
+      boolean algumaDoInstrutor(Long instrutorId);
+      @Ficha salvar(@Ficha ficha);
+      void excluir(Long id);
+    }
+  }
+
+  Aggregate Exercicios {
+    Entity Exercicio {
+      aggregateRoot
+      String nome
+      - GrupoMuscular grupo
+      Long equipamentoId
+      String detalhes
+      - Demonstracao demonstracao
+      def boolean temMesmoNomeQue(@Exercicio outro);
+      def void demonstrarCom(@Demonstracao demonstracao);
+    }
+    ValueObject Demonstracao {
+      String caminho
+      def boolean doCatalogo;
+    }
+    enum GrupoMuscular { PEITORAL, COSTAS, OMBROS, BICEPS, TRICEPS, ANTEBRACO, ABDOMEN, QUADRICEPS, POSTERIORES, GLUTEOS, PANTURRILHA, CORPO_INTEIRO, CARDIO }
+
+    Repository ExercicioRepository {
+      @Exercicio porId(Long id);
+      List<@Exercicio> todos();
+      @Exercicio salvar(@Exercicio exercicio);
+      void excluir(Long id);
+    }
+  }
+
+  Aggregate Instrutores {
+    Entity Instrutor {
+      aggregateRoot
+      String nome
+      - Cref cref
+      String especialidade
+      String telefone
+      boolean ativo
+    }
+    ValueObject Cref {
+      String valor
+    }
+
+    Repository InstrutorRepository {
+      @Instrutor porId(Long id);
+      List<@Instrutor> todos();
+      @Instrutor salvar(@Instrutor instrutor);
+      void excluir(Long id);
+    }
+  }
+}
+
+BoundedContext Matriculas implements GestaoDeMatriculas
+
+BoundedContext Manutencao implements ManutencaoDeEquipamentos
