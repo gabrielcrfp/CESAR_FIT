@@ -53,7 +53,8 @@ function configurarAulas(){
 
 // ---------- Leitura dos dados ----------
 
-function registroPorId(id,tipoRegistro){
+// Nome próprio: treino.js já define registroPorId(tipo,id), com os parâmetros na ordem inversa.
+function registroDeAulasPorId(id,tipoRegistro){
  return data.find(x=>x.tipo===tipoRegistro&&String(x.id)===String(id));
 }
 
@@ -140,7 +141,7 @@ function estadoAulasExibido(x){
 
 function detalheAulasExibido(x){
  if(x.tipo==='reserva'){
-  const aula=registroPorId(x.referencia,'aula');
+  const aula=registroDeAulasPorId(x.referencia,'aula');
   const motivo=x.campos?.motivoCancelamento?' · '+x.campos.motivoCancelamento:'';
   return (aula?aula.nome+' ('+quandoAula(aula)+')':'Aula #'+x.referencia)+motivo;
  }
@@ -356,7 +357,7 @@ function ajustarFormularioAulas(){
  if(tipo==='cancelar'){
   const reservas=data.filter(x=>x.tipo==='reserva'&&x.campos?.podeCancelar==='true').sort((a,b)=>a.nome.localeCompare(b.nome));
   preencherSelect(form.elements.referencia,reservas.length?'Selecione…':'Nenhuma reserva que ainda possa ser cancelada',reservas.map(r=>{
-   const aula=registroPorId(r.referencia,'aula');
+   const aula=registroDeAulasPorId(r.referencia,'aula');
    return [r.nome+' — '+(aula?aula.nome+' ('+quandoAula(aula)+')':'Aula #'+r.referencia)+' · '+(r.estado==='FILA'?'fila de espera':'confirmada'),r.id];
   }));
   ajudaFormulario('Vagas confirmadas podem ser canceladas até 30 minutos antes do início; quem está na fila pode sair '
@@ -400,19 +401,19 @@ function ajustarFormularioAula(form){
   salas.map(s=>[s.nome+(s.campos?.capacidade?' · até '+s.campos.capacidade+' pessoas':''),s.id]),editing?.campos?.salaId);
  const instrutor=form.elements.extra_instrutorId;
  const atualizarInstrutores=()=>{
-  const escolhida=registroPorId(modalidade.value,'modalidade');
+  const escolhida=registroDeAulasPorId(modalidade.value,'modalidade');
   const anterior=instrutor.value||editing?.campos?.instrutorId;
   const aptos=data.filter(x=>x.tipo==='instrutor'&&x.estado!=='INATIVO'&&instrutorAtende(x,escolhida));
   preencherSelect(instrutor,aptos.length?'Selecione…':escolhida?'Nenhum instrutor ativo atende '+escolhida.nome:'Cadastre um instrutor em Treinos',
    aptos.map(i=>[i.nome+(i.campos?.especialidade?' · '+i.campos.especialidade:''),i.id]),aptos.some(i=>String(i.id)===String(anterior))?anterior:'');
  };
  const atualizarLimite=()=>{
-  const limite=Number(registroPorId(sala.value,'sala')?.campos?.capacidade||0);
+  const limite=Number(registroDeAulasPorId(sala.value,'sala')?.campos?.capacidade||0);
   if(limite>0){vagas.max=limite;vagas.title='Máximo de '+limite+' vagas nesta sala';}
   else{vagas.removeAttribute('max');vagas.title='';}
  };
  const sugerirTermino=()=>{
-  const duracao=Number(registroPorId(modalidade.value,'modalidade')?.campos?.duracao||0);
+  const duracao=Number(registroDeAulasPorId(modalidade.value,'modalidade')?.campos?.duracao||0);
   if(!duracao||!inicio.value||fim.value)return;
   const [h,m]=inicio.value.split(':').map(Number);
   const total=h*60+m+duracao;
