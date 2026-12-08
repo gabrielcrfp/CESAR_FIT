@@ -25,7 +25,7 @@ Ao abrir o sistema, a tela `login.html` pede o **usuário** e a **senha**; o tip
 
 - **Primeiro acesso:** quem ainda não tem senha deixa o campo em branco e clica em Entrar. O sistema pede um dado do cadastro (aluno: data de nascimento; professor: telefone) e a pessoa cria a senha (6 a 64 caracteres, com letra e número).
 - **Senha cifrada:** só o resultado do PBKDF2 (com sal aleatório) é gravado, na tabela `conta_acesso`.
-- **Esqueci minha senha:** link no login; a pessoa confirma o mesmo dado do cadastro do primeiro acesso e cria uma senha nova.
+- **Esqueci minha senha:** link no login; a pessoa informa o CPF ou o CREF e o pedido vai para a gestão, que vê um contador em **Pedidos de senha** no menu lateral. Depois de conferir a identidade, a gestão **libera** (a senha atual deixa de valer e a pessoa refaz o primeiro acesso) ou **recusa** (a senha atual continua valendo).
 - **Trocar senha:** botão no menu lateral, pedindo a senha atual.
 - **Redefinir acesso:** a gestão vê no **Ver** do aluno ou do instrutor se a pessoa já criou senha e pode redefinir; no próximo login, ela faz o primeiro acesso de novo.
 
@@ -140,7 +140,7 @@ A classificação de complexidade é uma proposta e **ainda não foi validada pe
 
 | Funcionalidade | Nível |
 |---|---|
-| Conta de acesso: login único com senha, primeiro acesso e "esqueci minha senha" confirmando um dado do cadastro, senha cifrada, troca de senha e redefinição pela gestão | Baixa |
+| Conta de acesso: login único com senha, primeiro acesso confirmando um dado do cadastro, senha cifrada, troca de senha, pedido de "esqueci minha senha" respondido pela gestão e redefinição pela gestão | Baixa |
 
 Total: **21 funcionalidades** (13 baixas, 6 médias e 2 altas).
 
@@ -1014,7 +1014,7 @@ classDiagram
 
 ### Acesso
 
-**Descrição do domínio:** Cada pessoa entra com um **usuário** e uma **senha** e vê as telas do seu **perfil** (aluno, professor ou gestão). O usuário é o **CPF** para aluno, o **CREF** para professor e `gestao` para a gestão. Aluno e professor criam a senha no **primeiro acesso**, confirmando um **dado do cadastro**. Depois, podem **trocar a senha** ou usar o **esqueci minha senha**. A gestão pode **redefinir o acesso** de alguém.
+**Descrição do domínio:** Cada pessoa entra com um **usuário** e uma **senha** e vê as telas do seu **perfil** (aluno, professor ou gestão). O usuário é o **CPF** para aluno, o **CREF** para professor e `gestao` para a gestão. Aluno e professor criam a senha no **primeiro acesso**, confirmando um **dado do cadastro**. Depois, podem **trocar a senha**. Quem esquece faz um **pedido de nova senha**, que a gestão **libera** depois de conferir a identidade (a pessoa refaz o primeiro acesso) ou **recusa**. A gestão também pode **redefinir o acesso** de alguém pelo cadastro.
 
 Tela `login.html` e o menu lateral de todas as telas (`sessao.js`). Código em `br.cesarfit.acesso`. O uso está em [Login e perfis](#login-e-perfis).
 
@@ -1029,9 +1029,16 @@ Tela `login.html` e o menu lateral de todas as telas (`sessao.js`). Código em `
 O módulo tem **1 funcionalidade** baixa.
 
 ##### 1. Conta de acesso: **Baixa**
-Login único com senha, primeiro acesso e "esqueci minha senha" confirmando um dado do cadastro, senha cifrada, troca de senha e redefinição pela gestão.
+Login único com senha, primeiro acesso confirmando um dado do cadastro, senha cifrada e troca de senha. No **esqueci minha senha**, a pessoa informa o usuário e nasce um **pedido de redefinição** para a gestão: a senha não muda na hora. A gestão vê os pedidos pendentes com um contador no menu lateral, confere a identidade da pessoa e **libera** (a conta é apagada e a pessoa refaz o primeiro acesso) ou **recusa** (a senha atual continua valendo). A gestão também pode redefinir o acesso pelo Ver do aluno ou do instrutor, o que atende o pedido pendente.
 
-**Por que é baixa:** as regras ficam na própria conta (senha válida, uma conta por pessoa, confirmação do dado do cadastro). Aluno e instrutor só são lidos, pela camada anticorrupção, e não mudam.
+**Regras (agregados `ContaDeAcesso` e `PedidoDeRedefinicao`):**
+- só aluno e professor têm conta e pedem nova senha; uma conta por pessoa; professor inativo não entra;
+- senha de 6 a 64 caracteres, com letra e número, guardada só cifrada (PBKDF2);
+- a troca exige a senha atual correta e uma senha nova diferente;
+- o pedido nasce `PENDENTE` e é respondido uma vez só (`LIBERADO` ou `RECUSADO`); só um pedido pendente por pessoa;
+- quem nunca criou senha é orientado ao primeiro acesso, sem gerar pedido.
+
+**Por que é baixa:** é o cadastro da conta de acesso e do pedido de nova senha, com regras simples dentro do próprio módulo. Aluno e instrutor só são lidos, pela camada anticorrupção, e não mudam.
 
 **Entidades e relações envolvidas:**
 
@@ -1062,15 +1069,24 @@ classDiagram
         telefone
         ativo
     }
+    class PedidoDeRedefinicao {
+        <<raiz do agregado>>
+        perfil : ALUNO | PROFESSOR
+        pessoaId
+        estado : PENDENTE | LIBERADO | RECUSADO
+        pedidoEm
+        respondidoEm
+    }
     ContaDeAcesso ..> NovaSenha : cria e troca com
+    PedidoDeRedefinicao ..> ContaDeAcesso : liberado apaga
     ContaDeAcesso "0..1" --> "1" Aluno : pessoaId (perfil ALUNO)
     ContaDeAcesso "0..1" --> "1" Instrutor : pessoaId (perfil PROFESSOR)
 ```
 
 #### Arquitetura
 
-- **Camadas:** domínio (`ContaDeAcesso`, `NovaSenha`), casos de uso (`EntrarNoSistema`, `CriarPrimeiroAcesso`, `RecuperarSenha`, `TrocarSenha`, `RedefinirAcesso`) e camada anticorrupção para aluno e professor (`PessoasDoAcessoAcl`).
-- **REST:** `/api/login` e `/api/conta/...`. A sessão fica no navegador e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
+- **Camadas:** domínio (`ContaDeAcesso`, `PedidoDeRedefinicao`, `NovaSenha`), casos de uso (`EntrarNoSistema`, `CriarPrimeiroAcesso`, `TrocarSenha`, `PedirRedefinicaoDeSenha`, `ResponderPedidoDeRedefinicao`, `RedefinirAcesso`), persistência JPA nas tabelas `conta_acesso` e `pedido_redefinicao_senha` e camada anticorrupção para aluno e professor (`PessoasDoAcessoAcl`).
+- **REST:** `POST /api/login`, `POST /api/conta/primeiro-acesso`, `PUT /api/conta/senha`, `POST /api/conta/esqueci` (pedido de nova senha), `GET /api/conta/pedidos-redefinicao`, `POST /api/conta/pedidos-redefinicao/{id}/liberacao` e `.../recusa`, `GET` e `DELETE /api/conta/{perfil}/{id}` (situação e redefinição). A sessão fica no navegador e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
 
 ## Roteiro de demonstração
 
@@ -1089,7 +1105,7 @@ classDiagram
 5. **Financeiro:** gere uma mensalidade avulsa com vencimento no passado, confira multa e juros, faça pagamentos parciais até quitar e aplique um cupom em outra mensalidade.
 6. **Avaliações:** registre uma avaliação e um feedback. Crie uma meta a partir dela, registre progressos e veja o histórico.
 7. **Manutenção:** cadastre um equipamento, registre um defeito, abra uma ordem e conclua. Se o equipamento estiver ligado a um exercício, a ficha mostra o aviso enquanto a ordem estiver aberta.
-8. **Outros perfis:** clique em **Sair** e entre com o CREF `123456-G/PE` (Professor, que abre em **Meus alunos**) e depois com o CPF `529.982.247-25` (Aluno, que vê a ficha por divisão, marca os exercícios feitos com a carga e conclui o treino; o registro aparece no histórico e na coluna **Último treino** do professor; em **Montar meu treino** ele envia um pedido, que o professor aprova ou recusa em **Fichas > Pedidos dos alunos**); a senha das duas contas é `cesar123`. Para ver o **primeiro acesso**, cadastre um aluno novo e entre com o CPF dele deixando a senha em branco.
+8. **Outros perfis:** clique em **Sair** e entre com o CREF `123456-G/PE` (Professor, que abre em **Meus alunos**) e depois com o CPF `529.982.247-25` (Aluno, que vê a ficha por divisão, marca os exercícios feitos com a carga e conclui o treino; o registro aparece no histórico e na coluna **Último treino** do professor; em **Montar meu treino** ele envia um pedido, que o professor aprova ou recusa em **Fichas > Pedidos dos alunos**); a senha das duas contas é `cesar123`. Para ver o **primeiro acesso**, cadastre um aluno novo e entre com o CPF dele deixando a senha em branco. Para ver o **pedido de nova senha**, digite o CPF do João no login, clique em **Esqueci minha senha** e, como Gestão, responda em **Pedidos de senha** no menu lateral.
 
 ## Testes
 
@@ -1101,7 +1117,7 @@ classDiagram
 - **Avaliação:** testes de domínio, de integração e cenários Cucumber ([features/avaliacao](src/test/resources/features/avaliacao)).
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
 - **Manutenção:** `OrdemDeManutencaoTest` e cenários Cucumber ([features/manutencao](src/test/resources/features/manutencao)).
-- **Acesso:** [ContaDeAcessoTest](src/test/java/br/cesarfit/acesso/domain/ContaDeAcessoTest.java) (regras da senha, sem Spring), [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (primeiro acesso, login, esqueci a senha, troca e redefinição), 13 cenários Cucumber ([features/acesso](src/test/resources/features/acesso)) e [DadosDeDemonstracaoTest](src/test/java/br/cesarfit/DadosDeDemonstracaoTest.java) (contas de demonstração).
+- **Acesso:** [ContaDeAcessoTest](src/test/java/br/cesarfit/acesso/domain/ContaDeAcessoTest.java) (regras da senha, sem Spring), [PedidoDeRedefinicaoTest](src/test/java/br/cesarfit/acesso/domain/PedidoDeRedefinicaoTest.java) (ciclo do pedido de nova senha), [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (primeiro acesso, login, pedido de nova senha, troca e redefinição), 17 cenários Cucumber ([features/acesso](src/test/resources/features/acesso)) e [DadosDeDemonstracaoTest](src/test/java/br/cesarfit/DadosDeDemonstracaoTest.java) (contas de demonstração).
 
 ## O que falta / limitações conhecidas
 

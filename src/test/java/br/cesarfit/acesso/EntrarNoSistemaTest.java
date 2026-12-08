@@ -14,7 +14,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Conta de acesso: primeiro acesso, login com senha, troca de senha e redefinição pela gestão. */
+/** Conta de acesso: primeiro acesso, login com senha, troca de senha, pedido de nova senha e redefinição pela gestão. */
 @SpringBootTest
 @Transactional
 class EntrarNoSistemaTest {
@@ -22,7 +22,8 @@ class EntrarNoSistemaTest {
     @Autowired CriarPrimeiroAcesso primeiroAcesso;
     @Autowired TrocarSenha trocarSenha;
     @Autowired RedefinirAcesso redefinir;
-    @Autowired RecuperarSenha recuperar;
+    @Autowired PedirRedefinicaoDeSenha esqueci;
+    @Autowired ResponderPedidoDeRedefinicao responderPedido;
     @Autowired Repositorio repositorio;
     @Autowired SalvarInstrutor salvarInstrutor;
     @Autowired JdbcTemplate jdbc;
@@ -31,6 +32,7 @@ class EntrarNoSistemaTest {
 
     @BeforeEach
     void aluno() {
+        jdbc.update("DELETE FROM pedido_redefinicao_senha");
         Registro aluno = new Registro("aluno", "Bia Souza", 0, null, "ATIVO", "");
         aluno.campos.put("cpf", "52998224725");
         aluno.campos.put("nascimento", "2001-03-15");
@@ -81,16 +83,20 @@ class EntrarNoSistemaTest {
     }
 
     @Test
-    void esqueciASenhaConfirmandoODadoDoCadastro() {
-        assertThatThrownBy(() -> recuperar.executar("52998224725", "2001-03-15", "lembrei9", "lembrei9"))
-                .hasMessageContaining("primeiro acesso");
+    void esqueciASenhaViraPedidoQueAGestaoLibera() {
+        assertThatThrownBy(() -> esqueci.executar("52998224725")).hasMessageContaining("primeiro acesso");
         primeiroAcesso.executar("52998224725", "2001-03-15", "treino1", "treino1");
-        assertThatThrownBy(() -> recuperar.executar("52998224725", "2000-01-01", "lembrei9", "lembrei9"))
-                .hasMessageContaining("nascimento não confere");
 
-        assertThat(recuperar.executar("52998224725", "2001-03-15", "lembrei9", "lembrei9").id()).isEqualTo(alunoId);
-        assertThat(entrar.executar("52998224725", "lembrei9").sessao()).isNotNull();
-        assertThatThrownBy(() -> entrar.executar("52998224725", "treino1")).hasMessageContaining("incorretos");
+        assertThat(esqueci.executar("52998224725").novo()).isTrue();
+        assertThat(esqueci.executar("52998224725").novo()).isFalse();
+        assertThat(responderPedido.pendentes()).singleElement()
+                .satisfies(p -> assertThat(p.pessoaId()).isEqualTo(alunoId));
+        // Enquanto a gestão não libera, a senha atual continua valendo.
+        assertThat(entrar.executar("52998224725", "treino1").sessao()).isNotNull();
+
+        responderPedido.liberar(responderPedido.pendentes().get(0).id());
+        assertThat(responderPedido.pendentes()).isEmpty();
+        assertThat(entrar.executar("52998224725", "").primeiroAcesso()).isTrue();
     }
 
     @Test

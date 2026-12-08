@@ -26,7 +26,8 @@ public class AcessoSteps {
     @Autowired CriarPrimeiroAcesso primeiroAcesso;
     @Autowired TrocarSenha trocarSenha;
     @Autowired RedefinirAcesso redefinir;
-    @Autowired RecuperarSenha recuperar;
+    @Autowired PedirRedefinicaoDeSenha esqueci;
+    @Autowired ResponderPedidoDeRedefinicao responderPedido;
 
     private final Map<String, Sessao> pessoas = new HashMap<>();
     private final Map<String, String> telefones = new HashMap<>();
@@ -34,10 +35,12 @@ public class AcessoSteps {
     private EntrarNoSistema.Entrada entrada;
     private Sessao sessao;
     private String erro;
+    private Long ultimoPedido;
 
     @Before
     public void limpar() {
         jdbc.update("DELETE FROM conta_acesso");
+        jdbc.update("DELETE FROM pedido_redefinicao_senha");
         jdbc.update("DELETE FROM carga_realizada");
         jdbc.update("DELETE FROM exercicio_solicitado");
         jdbc.update("DELETE FROM solicitacao_ficha");
@@ -95,9 +98,46 @@ public class AcessoSteps {
         tentar(() -> sessao = primeiroAcesso.executar(usuario, confirmacao, senha, repeticao));
     }
 
-    @Quando("recupero a senha de {string} confirmando {string} com a nova senha {string}")
-    public void recupero(String usuario, String confirmacao, String nova) {
-        tentar(() -> sessao = recuperar.executar(usuario, confirmacao, nova, nova));
+    @Dado("que {string} pediu uma nova senha")
+    public void pediu(String usuario) {
+        esqueci.executar(usuario);
+    }
+
+    @Quando("{string} pede uma nova senha")
+    public void pede(String usuario) {
+        tentar(() -> esqueci.executar(usuario));
+    }
+
+    private ResponderPedidoDeRedefinicao.Pendente pedidoDe(String nome) {
+        return responderPedido.pendentes().stream().filter(p -> p.nome().equals(nome)).findFirst().orElseThrow();
+    }
+
+    @Quando("a gestão libera o pedido de {string}")
+    public void libera(String nome) {
+        ultimoPedido = pedidoDe(nome).id();
+        tentar(() -> responderPedido.liberar(ultimoPedido));
+    }
+
+    @Quando("a gestão recusa o pedido de {string}")
+    public void recusa(String nome) {
+        ultimoPedido = pedidoDe(nome).id();
+        tentar(() -> responderPedido.recusar(ultimoPedido));
+    }
+
+    @Quando("a gestão libera de novo o último pedido")
+    public void liberaDeNovo() {
+        tentar(() -> responderPedido.liberar(ultimoPedido));
+    }
+
+    @Então("a gestão vê {int} pedido de nova senha de {string}")
+    public void gestaoVe(int quantidade, String nome) {
+        assertThat(erro).isNull();
+        assertThat(responderPedido.pendentes()).hasSize(quantidade).allMatch(p -> p.nome().equals(nome));
+    }
+
+    @Então("a gestão não tem pedidos de nova senha")
+    public void semPedidos() {
+        assertThat(responderPedido.pendentes()).isEmpty();
     }
 
     @Quando("{string} troca a senha {string} por {string}")

@@ -82,6 +82,20 @@ const CesarSessao=(()=>{
    senha.onmouseleave=()=>{senha.style.background='transparent';senha.style.borderColor='#3f3f46';senha.style.color='#d4d4d8'};
    senha.onclick=()=>abrirTrocaDeSenha(sessao);
    caixa.append(senha);
+  }else{
+   // Gestão: pedidos de "esqueci minha senha" aguardando resposta, com contador.
+   const pedidos=document.createElement('button');
+   pedidos.type='button';
+   pedidos.id='pedidosSenha';
+   pedidos.style.cssText='padding:8px 12px;background:transparent;color:#d4d4d8;border:1px solid #3f3f46;font-weight:600;display:flex;gap:8px;align-items:center;justify-content:center;transition:background-color .15s,border-color .15s,color .15s';
+   pedidos.onmouseenter=()=>{pedidos.style.background='#27272a';pedidos.style.borderColor='#ff6600';pedidos.style.color='#fff'};
+   pedidos.onmouseleave=()=>{pedidos.style.background='transparent';pedidos.style.borderColor='#3f3f46';pedidos.style.color='#d4d4d8'};
+   pedidos.onclick=abrirPedidosDeSenha;
+   caixa.append(pedidos);
+   estiloDaConta();
+   desenharBotaoPedidos(pedidos,0);
+   atualizarPedidosDeSenha(pedidos);
+   setInterval(()=>atualizarPedidosDeSenha(pedidos),60000);
   }
   caixa.append(botao);
   header.append(caixa);
@@ -107,6 +121,31 @@ const CesarSessao=(()=>{
 #dialogoSenha .acoes-senha{display:flex;gap:8px;justify-content:flex-end}
 #dialogoSenha button{padding:10px 16px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:#c94b00;color:#fff}
 #dialogoSenha button.secundario{background:#e4e4e7;color:#18181b}
+.contador-senha{min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#dc2626;color:#fff;font-size:11px;font-weight:800;display:inline-grid;place-items:center;animation:contador-senha .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes contador-senha{from{transform:scale(0)}to{transform:none}}
+#dialogoPedidosSenha{border:0;border-radius:16px;padding:0;width:min(520px,calc(100vw - 32px));box-shadow:0 24px 60px #0006}
+#dialogoPedidosSenha[open]{animation:senha-entra .28s cubic-bezier(.2,.9,.3,1.2)}
+#dialogoPedidosSenha::backdrop{background:#0008}
+#dialogoPedidosSenha .conteudo{display:grid;gap:14px;padding:24px;border-top:4px solid #ff6600}
+#dialogoPedidosSenha h2{margin:0;font-size:20px}
+#dialogoPedidosSenha p{margin:0;color:#52525b;font-size:14px}
+#dialogoPedidosSenha ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;max-height:50vh;overflow:auto}
+#dialogoPedidosSenha li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 12px;border:1px solid #e4e4e7;border-radius:10px}
+#dialogoPedidosSenha li strong{display:block}
+#dialogoPedidosSenha li small{color:#71717a}
+#dialogoPedidosSenha .acoes{display:flex;gap:6px}
+#dialogoPedidosSenha button{padding:8px 14px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;background:#c94b00;color:#fff;transition:background-color .15s}
+#dialogoPedidosSenha button:hover:not(:disabled){background:#a83d00}
+#dialogoPedidosSenha button.secundario{background:#e4e4e7;color:#18181b}
+#dialogoPedidosSenha button.secundario:hover:not(:disabled){background:#d4d4d8}
+#dialogoPedidosSenha button:disabled{opacity:.6;cursor:default}
+#dialogoPedidosSenha .fechar{justify-self:end}
+#dialogoPedidosSenha .filtros{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px}
+#dialogoPedidosSenha .tipo{width:100%;margin:0;box-sizing:border-box;padding:10px 12px;border:1px solid #d4d4d8;border-radius:8px;font:inherit;background:#fff}
+#dialogoPedidosSenha .tipo:focus{outline:2px solid #ff6600;outline-offset:1px;border-color:#ff6600}
+#dialogoPedidosSenha .busca{width:100%;min-width:0;margin:0;box-sizing:border-box;padding:10px 12px;border:1px solid #d4d4d8;border-radius:8px;font:inherit}
+#dialogoPedidosSenha .busca:focus{outline:2px solid #ff6600;outline-offset:1px;border-color:#ff6600}
+#dialogoPedidosSenha li.vazio{justify-content:center;color:#71717a;border-style:dashed}
 #dialogoSenha button{transition:background-color .15s,transform .1s}
 #dialogoSenha button:hover:not(:disabled){background:#a83d00}
 #dialogoSenha button.secundario:hover{background:#d4d4d8}
@@ -183,6 +222,137 @@ const CesarSessao=(()=>{
    }finally{salvar.disabled=false}
   };
   dialogo.showModal();
+ }
+
+ /* ---------- Pedidos de "esqueci minha senha" (gestão) ---------- */
+
+ async function buscarPedidosDeSenha(){
+  const resposta=await fetch('/api/conta/pedidos-redefinicao');
+  if(!resposta.ok)throw Error('Não foi possível carregar os pedidos de senha.');
+  return resposta.json();
+ }
+
+ async function atualizarPedidosDeSenha(botaoDado){
+  const botao=botaoDado||document.getElementById('pedidosSenha');
+  if(!botao)return;
+  let pendentes=[];
+  try{pendentes=await buscarPedidosDeSenha()}catch{}
+  desenharBotaoPedidos(botao,pendentes.length);
+ }
+
+ /** Ícone de chave + texto + contador vermelho quando há pedidos aguardando. */
+ function desenharBotaoPedidos(botao,quantos){
+  const icone=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  icone.setAttribute('viewBox','0 0 24 24');
+  icone.setAttribute('width','16');icone.setAttribute('height','16');
+  icone.setAttribute('aria-hidden','true');
+  icone.innerHTML='<circle cx="8" cy="15" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M11 12l9-9M17 6l3 3M14 9l2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>';
+  const texto=document.createElement('span');
+  texto.textContent='Pedidos de senha';
+  botao.replaceChildren(icone,texto);
+  botao.title=quantos?quantos+' pedido(s) de nova senha aguardando':'Nenhum pedido de nova senha';
+  botao.setAttribute('aria-label',quantos?'Pedidos de senha, '+quantos+' aguardando':'Pedidos de senha');
+  if(quantos){
+   const contador=document.createElement('span');
+   contador.className='contador-senha';
+   contador.textContent=quantos;
+   botao.append(contador);
+  }
+ }
+
+ /** Lista os pedidos pendentes; a gestão confere a identidade da pessoa e libera ou recusa. */
+ async function abrirPedidosDeSenha(){
+  estiloDaConta();
+  document.getElementById('dialogoPedidosSenha')?.remove();
+  const dialogo=document.createElement('dialog');
+  dialogo.id='dialogoPedidosSenha';
+  const conteudo=document.createElement('div');
+  conteudo.className='conteudo';
+  const titulo=document.createElement('h2');
+  titulo.textContent='Pedidos de nova senha';
+  const dica=document.createElement('p');
+  dica.textContent='Confira a identidade da pessoa antes de liberar. Liberar apaga a senha atual, e a pessoa cria uma nova no primeiro acesso.';
+  const busca=document.createElement('input');
+  busca.type='search';
+  busca.className='busca';
+  busca.placeholder='Buscar pelo nome';
+  busca.setAttribute('aria-label','Buscar pedido pelo nome');
+  const tipo=document.createElement('select');
+  tipo.className='tipo';
+  tipo.setAttribute('aria-label','Filtrar por tipo de conta');
+  [['','Todos'],['ALUNO',ROTULOS.ALUNO],['PROFESSOR',ROTULOS.PROFESSOR]].forEach(([valor,rotulo])=>tipo.add(new Option(rotulo,valor)));
+  const filtros=document.createElement('div');
+  filtros.className='filtros';
+  filtros.append(busca,tipo);
+  const lista=document.createElement('ul');
+  const fechar=document.createElement('button');
+  fechar.type='button';
+  fechar.className='secundario fechar';
+  fechar.textContent='Fechar';
+  fechar.onclick=()=>dialogo.close();
+  conteudo.append(titulo,dica,filtros,lista,fechar);
+  dialogo.append(conteudo);
+  dialogo.addEventListener('close',()=>dialogo.remove());
+  document.body.append(dialogo);
+  dialogo.showModal();
+
+  const responder=async(pedido,acao,botoes)=>{
+   const liberar=acao==='liberacao';
+   if(!await confirmar(liberar
+    ?{titulo:'Liberar nova senha para '+pedido.nome+'?',texto:'A senha atual deixa de valer. No próximo login, a pessoa confirma o dado do cadastro e cria uma nova.',botao:'Liberar'}
+    :{titulo:'Recusar o pedido de '+pedido.nome+'?',texto:'A senha atual continua valendo.',botao:'Recusar',perigo:true}))return;
+   botoes.forEach(b=>{b.disabled=true});
+   try{
+    const json=await enviarJson('/api/conta/pedidos-redefinicao/'+pedido.id+'/'+acao,'POST');
+    avisar(liberar?'Redefinição liberada':'Pedido recusado',json.mensagem);
+    await desenhar();
+    atualizarPedidosDeSenha();
+   }catch(erro){
+    avisar('Não deu certo',erro.message,{tipo:'erro'});
+    botoes.forEach(b=>{b.disabled=false});
+   }
+  };
+  // Busca por nome (ignora maiúsculas e acentos) e filtro por tipo de conta.
+  const semAcento=t=>String(t||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  let pendentes=[];
+  const aviso=texto=>{const li=document.createElement('li');li.className='vazio';li.textContent=texto;lista.replaceChildren(li)};
+  const desenhar=async()=>{
+   try{pendentes=await buscarPedidosDeSenha()}
+   catch(erro){aviso(erro.message);return}
+   filtrar();
+  };
+  busca.addEventListener('input',()=>filtrar());
+  tipo.addEventListener('change',()=>filtrar());
+  const filtrar=()=>{
+   if(!pendentes.length){aviso('Nenhum pedido aguardando.');return}
+   const termo=semAcento(busca.value.trim());
+   const achados=pendentes.filter(p=>(!termo||semAcento(p.nome).includes(termo))&&(!tipo.value||p.perfil===tipo.value));
+   if(!achados.length){aviso('Nenhum pedido encontrado com esse filtro.');return}
+   lista.replaceChildren(...achados.map(pedido=>{
+    const li=document.createElement('li');
+    const quem=document.createElement('span');
+    const nome=document.createElement('strong');
+    nome.textContent=pedido.nome;
+    const detalhe=document.createElement('small');
+    detalhe.textContent=ROTULOS[pedido.perfil]+' · pediu em '+dataHoraBR(pedido.pedidoEm)+' às '+String(pedido.pedidoEm).slice(11,16);
+    quem.append(nome,detalhe);
+    const acoes=document.createElement('span');
+    acoes.className='acoes';
+    const liberar=document.createElement('button');
+    liberar.type='button';
+    liberar.textContent='Liberar';
+    const recusar=document.createElement('button');
+    recusar.type='button';
+    recusar.className='secundario';
+    recusar.textContent='Recusar';
+    liberar.onclick=()=>responder(pedido,'liberacao',[liberar,recusar]);
+    recusar.onclick=()=>responder(pedido,'recusa',[liberar,recusar]);
+    acoes.append(liberar,recusar);
+    li.append(quem,acoes);
+    return li;
+   }));
+  };
+  await desenhar();
  }
 
  function dataHoraBR(iso){

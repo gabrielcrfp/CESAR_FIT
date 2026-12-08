@@ -2,6 +2,7 @@ package br.cesarfit.acesso;
 
 import br.cesarfit.acesso.domain.ContaDeAcesso;
 import br.cesarfit.acesso.domain.ContaDeAcessoRepository;
+import br.cesarfit.acesso.domain.PedidoDeRedefinicaoRepository;
 import br.cesarfit.acesso.domain.RegraDeAcessoViolada;
 import java.time.LocalDateTime;
 import java.util.Optional;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Gestão: consulta a situação do acesso de um aluno ou professor e redefine quando a pessoa esquece a senha.
  * Redefinir apaga a conta; no próximo login a pessoa faz o primeiro acesso de novo.
+ * Se a pessoa tinha um pedido de "esqueci minha senha" pendente, ele fica liberado.
  */
 @Service
 public class RedefinirAcesso {
@@ -18,10 +20,12 @@ public class RedefinirAcesso {
 
     private final ContaDeAcessoRepository contas;
     private final PessoasDoAcesso pessoas;
+    private final PedidoDeRedefinicaoRepository pedidos;
 
-    public RedefinirAcesso(ContaDeAcessoRepository contas, PessoasDoAcesso pessoas) {
+    public RedefinirAcesso(ContaDeAcessoRepository contas, PessoasDoAcesso pessoas, PedidoDeRedefinicaoRepository pedidos) {
         this.contas = contas;
         this.pessoas = pessoas;
+        this.pedidos = pedidos;
     }
 
     @Transactional(readOnly = true)
@@ -38,6 +42,10 @@ public class RedefinirAcesso {
         ContaDeAcesso conta = contas.daPessoa(perfil, pessoaId)
                 .orElseThrow(() -> new RegraDeAcessoViolada("Essa pessoa ainda não criou senha"));
         contas.excluir(conta);
+        pedidos.pendenteDa(perfil, pessoaId).ifPresent(pedido -> {
+            pedido.liberar(LocalDateTime.now());
+            pedidos.salvar(pedido);
+        });
     }
 
     private void pessoa(Perfil perfil, Long pessoaId) {

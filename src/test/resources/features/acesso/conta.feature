@@ -45,20 +45,42 @@ Funcionalidade: Conta de acesso
     Então consigo entrar com "52998224725" e a senha "novas22"
     E não consigo entrar com "52998224725" e a senha "treino1"
 
-  Cenário: Esqueci a senha: confirma o nascimento e cria uma nova
+  Cenário: Esqueci a senha: o pedido vai para a gestão e a senha atual continua valendo
     Dado que "52998224725" já criou a senha "treino1" confirmando "2001-03-15"
-    Quando recupero a senha de "52998224725" confirmando "2001-03-15" com a nova senha "lembrei9"
-    Então entro como "ALUNO" "Bia Souza"
-    E consigo entrar com "52998224725" e a senha "lembrei9"
-    E não consigo entrar com "52998224725" e a senha "treino1"
+    Quando "52998224725" pede uma nova senha
+    Então a gestão vê 1 pedido de nova senha de "Bia Souza"
+    E consigo entrar com "52998224725" e a senha "treino1"
 
-  Cenário: Esqueci a senha com o dado do cadastro errado
+  Cenário: Pedir de novo não cria outro pedido
     Dado que "52998224725" já criou a senha "treino1" confirmando "2001-03-15"
-    Quando recupero a senha de "52998224725" confirmando "1999-01-01" com a nova senha "lembrei9"
-    Então vejo o erro de acesso contendo "nascimento não confere"
+    E que "52998224725" pediu uma nova senha
+    Quando "52998224725" pede uma nova senha
+    Então a gestão vê 1 pedido de nova senha de "Bia Souza"
+
+  Cenário: Gestão libera o pedido e a pessoa cria a senha nova no primeiro acesso
+    Dado que "52998224725" já criou a senha "treino1" confirmando "2001-03-15"
+    E que "52998224725" pediu uma nova senha
+    Quando a gestão libera o pedido de "Bia Souza"
+    E entro com "52998224725" e a senha "treino1"
+    Então devo fazer o primeiro acesso confirmando "nascimento"
+    E a gestão não tem pedidos de nova senha
+
+  Cenário: Gestão recusa o pedido e a senha atual continua valendo
+    Dado que "52998224725" já criou a senha "treino1" confirmando "2001-03-15"
+    E que "52998224725" pediu uma nova senha
+    Quando a gestão recusa o pedido de "Bia Souza"
+    Então consigo entrar com "52998224725" e a senha "treino1"
+    E a gestão não tem pedidos de nova senha
+
+  Cenário: Pedido já respondido não é respondido de novo
+    Dado que "52998224725" já criou a senha "treino1" confirmando "2001-03-15"
+    E que "52998224725" pediu uma nova senha
+    E a gestão recusa o pedido de "Bia Souza"
+    Quando a gestão libera de novo o último pedido
+    Então vejo o erro de acesso contendo "já foi respondido"
 
   Cenário: Quem nunca criou senha é orientado ao primeiro acesso
-    Quando recupero a senha de "52998224725" confirmando "2001-03-15" com a nova senha "lembrei9"
+    Quando "52998224725" pede uma nova senha
     Então vejo o erro de acesso contendo "primeiro acesso"
 
   Cenário: Gestão redefine o acesso de quem esqueceu a senha
@@ -66,6 +88,12 @@ Funcionalidade: Conta de acesso
     Quando a gestão redefine o acesso de "Bia Souza"
     E entro com "52998224725" e a senha "treino1"
     Então devo fazer o primeiro acesso confirmando "nascimento"
+
+  Cenário: Redefinir pelo cadastro também atende o pedido pendente
+    Dado que "52998224725" já criou a senha "treino1" confirmando "2001-03-15"
+    E que "52998224725" pediu uma nova senha
+    Quando a gestão redefine o acesso de "Bia Souza"
+    Então a gestão não tem pedidos de nova senha
 
   Cenário: Professor inativo não entra
     Dado que "123456-G/PE" já criou a senha "aulas12" confirmando "81988881234"
