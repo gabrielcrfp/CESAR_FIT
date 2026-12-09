@@ -46,10 +46,10 @@ td button.perigo{background:#fdecec;color:#b00020}
 #statusAutomatica{color:#3f3f46}
 button.link{background:none;color:#983900;padding:0;font-weight:650;text-decoration:underline;text-underline-offset:3px}
 button.link:hover{background:none;color:#6b2800}
-.faixa .explicacao{flex:0 0 100%;max-width:none;margin:4px 0 0}
 .cabecalho{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
 .cabecalho h3{margin:0}
 .previa.alerta{color:#b00020}
+.aviso-erro{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:50;max-width:min(640px,92vw);background:#b00020;color:#fff;font-weight:650;padding:12px 18px;border-radius:10px;box-shadow:0 8px 24px #0004}
 .acoes-cabecalho{display:flex;flex-wrap:wrap;gap:10px}
 .repeticoes{display:flex;flex-direction:column;gap:8px}
 .repeticao{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border:1px solid var(--line);border-radius:10px;padding:12px 14px}
@@ -134,23 +134,14 @@ header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spac
   <div class="faixa-texto">
    <span class="faixa-titulo">⟳ Geração automática</span>
    <span id="statusAutomatica">carregando…</span>
-   <button type="button" class="link" id="comoFunciona" aria-expanded="false" aria-controls="explicacaoAutomatica">Como funciona?</button>
   </div>
   <button type="button" id="btnGerarAgora">Gerar agora</button>
-  <p class="ajuda explicacao" id="explicacaoAutomatica" hidden>Ninguém precisa gerar mensalidade por mensalidade. Todo dia às 06:00 o sistema gera sozinho as mensalidades que vencem nos próximos 7 dias, para todas as matrículas ativas. Cada aluno vence no mesmo dia do mês em que se matriculou, e quem já tem a mensalidade é pulado: nada é cobrado em dobro. "Gerar agora" faz na hora o mesmo que a rotina faz de madrugada.</p>
- </section>
- <section><h3>Mensalidades vencidas</h3>
-  <p class="ajuda">Identificadas automaticamente: vencimento já passou e ainda há saldo. Da mais atrasada para a mais recente.</p>
-  <div class="tabela"><table>
-   <thead><tr><th>Aluno</th><th>Competência</th><th>Vencimento</th><th>Atraso</th><th>Original</th><th>Multa</th><th>Juros</th><th>Saldo devedor</th><th>Ações</th></tr></thead>
-   <tbody id="linhasVencidas"></tbody></table></div>
  </section>
  <section>
-  <div class="cabecalho"><h3>Todas as mensalidades</h3><button type="button" id="btnAvulsa">+ Mensalidade avulsa</button></div>
-  <p class="ajuda">Em Editar você troca o plano do aluno (vale a partir da próxima fatura) e, se a mensalidade estiver em aberto, o vencimento. Use "+ Mensalidade avulsa" para um aluno que entrou depois da geração automática ou para simular uma dívida.</p>
+  <div class="cabecalho"><h3>Mensalidades</h3><button type="button" id="btnAvulsa">+ Mensalidade avulsa</button></div>
   <div class="filtros-linha">
    <label>Buscar por nome ou CPF<input type="search" id="filtroNome" placeholder="Nome ou CPF do aluno" autocomplete="off"></label>
-   <label>Situação<select id="filtroSituacao"><option value="">Todas</option><option value="EM_ABERTO">Em aberto</option><option value="VENCIDA">Vencida</option><option value="PARCIAL">Parcial</option><option value="QUITADA">Quitada</option></select></label>
+   <label>Situação<select id="filtroSituacao"><option value="">Escolha…</option><option value="EM_ABERTO">Em aberto</option><option value="VENCIDA">Vencida</option><option value="PARCIAL">Parcial</option><option value="QUITADA">Quitada</option></select></label>
   </div>
   <div class="tabela" style="margin-top:14px"><table>
    <thead><tr><th>Aluno / plano</th><th>Competência</th><th>Vencimento</th><th>Situação</th><th>Original</th><th>Cupom</th><th>Pago</th><th>Saldo devedor</th><th>Ações</th></tr></thead>
@@ -160,13 +151,11 @@ header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spac
 
 <div id="cupons" hidden>
  <section><h3>Aplicar cupom a um aluno</h3>
-  <p class="ajuda">Busque o aluno pelo nome, escolha a mensalidade e o cupom. O cupom só vale para mensalidade ainda no prazo, sem pagamento e sem outro cupom, e o aluno não pode ter mensalidade vencida.</p>
   <label style="max-width:420px">Aluno<input type="search" id="buscaAlunoCupom" placeholder="Nome ou CPF do aluno" autocomplete="off"></label>
   <div id="resultadosBuscaCupom" class="busca" role="listbox" aria-label="Alunos encontrados"></div>
   <div id="aplicacaoCupom" class="aplicacao" hidden></div>
  </section>
  <section><h3>Cadastrar cupom</h3>
-  <p class="ajuda">Código de 4 a 20 letras ou números (único), desconto de 1% a 50%, validade a partir de hoje e limite de usos.</p>
   <form id="formCupom">
    <label>Código<input name="codigo" required maxlength="20" placeholder="BEMVINDO10"></label>
    <label>Desconto (%)<input name="percentual" type="number" min="1" max="50" step="1" required></label>
@@ -187,14 +176,12 @@ header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spac
  </section>
  <section>
   <div class="cabecalho"><h3>Despesas que se repetem</h3></div>
-  <p class="ajuda">Aluguel, salários e parcelas (valor fixo) são lançados sozinhos todo mês no dia certo. Água e luz (valor que muda) ficam aqui esperando o valor da conta. Para criar uma, marque "Repetir" ao registrar a despesa.</p>
   <div id="repeticoes" class="repeticoes"></div>
  </section>
  <section>
   <div class="cabecalho"><h3>Despesas do mês</h3>
    <div class="acoes-cabecalho"><button type="button" id="btnNovaDespesa">+ Nova despesa</button></div>
   </div>
-  <p class="ajuda">Valor maior que zero, data no mês atual ou no anterior (nunca futura). Manutenção exige o fornecedor. Despesas de meses anteriores ficam com a competência fechada.</p>
   <div class="filtros-linha">
    <label>Buscar por descrição ou fornecedor<input type="search" id="filtroDespesa" placeholder="Ex.: luz, TecFit" autocomplete="off"></label>
    <label>Categoria<select id="filtroCategoria"><option value="">Todas</option></select></label>
@@ -206,6 +193,7 @@ header .brand h1{margin:0;color:white;font-size:23px;line-height:1.1;letter-spac
 </div>
 </main>
 
+<div id="aviso" class="aviso-erro" role="alert" hidden></div>
 <dialog id="dialogo">
  <h3 id="tituloDialogo"></h3>
  <div id="corpoDialogo"></div>
@@ -236,14 +224,24 @@ function badge(situacao){const s=el('span',NOMES[situacao]||situacao);s.classNam
 function dataBR(iso){if(!iso)return '—';const [a,m,d]=String(iso).split('-');return d+'/'+m+'/'+a}
 function competenciaBR(c){const [a,m]=c.split('-');return m+'/'+a}
 function hojeISO(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function mensagem(texto,erro=false){$('msg').textContent=texto;$('msg').className=erro?'erro':''}
+let tempoDoAviso=null;
+function mensagem(texto,erro=false){
+ $('msg').textContent=texto;$('msg').className=erro?'erro':'';
+ // o erro também aparece num aviso fixo na tela, para não ficar escondido no topo da página
+ const aviso=$('aviso');
+ if(!erro||!texto){aviso.hidden=true;return}
+ aviso.textContent=texto;aviso.hidden=false;
+ clearTimeout(tempoDoAviso);tempoDoAviso=setTimeout(()=>{aviso.hidden=true},8000);
+}
 function vazio(tbody,colunas,texto){tbody.replaceChildren(el('tr',null));tbody.firstChild.append(el('td',texto,{colSpan:colunas,className:'vazio'}))}
 
 async function chamar(metodo,url,corpo){
- const r=await fetch(url,{method:metodo,headers:corpo?{'Content-Type':'application/json'}:{},body:corpo?JSON.stringify(corpo):undefined});
+ let r;
+ try{r=await fetch(url,{method:metodo,headers:corpo?{'Content-Type':'application/json'}:{},body:corpo?JSON.stringify(corpo):undefined})}
+ catch(e){throw Error('Sem conexão com o sistema. Confira se ele está rodando (mvn spring-boot:run) e recarregue a página.')}
  if(r.status===200&&r.headers.get('content-length')==='0')return null;
  const dados=await r.json().catch(()=>null);
- if(!r.ok)throw Error(dados?.erro||'Não foi possível concluir a operação.');
+ if(!r.ok)throw Error(dados?.erro||`Não foi possível concluir a operação (erro ${r.status} no servidor).`);
  return dados;
 }
 
@@ -273,22 +271,16 @@ async function carregarMatriculas(){
 }
 async function carregarMensalidades(){
  mensalidades=await chamar('GET',API+'/mensalidades');
- const vencidas=await chamar('GET',API+'/mensalidades/vencidas');
- const tv=$('linhasVencidas');
- if(!vencidas.length)vazio(tv,9,'Nenhuma mensalidade vencida. Todos os alunos estão em dia.');
- else tv.replaceChildren(...vencidas.map(m=>{
-  const tr=el('tr');
-  tr.append(td(m.aluno),td(competenciaBR(m.competencia)),td(dataBR(m.vencimento)),td(m.diasDeAtraso+' dia(s)','num'),
-   td(m.valorOriginal,'num'),td(m.multa,'num'),td(m.juros,'num'),td(m.saldoDevedor,'num'));
-  const acoes=el('td');acoes.append(botao('Receber',()=>abrirPagamento(m)),botao('Detalhes',()=>abrirDetalhes(m)));tr.append(acoes);
-  return tr}));
  desenharMensalidades();
 }
 function desenharMensalidades(){
  const filtro=$('filtroSituacao').value;const nome=$('filtroNome').value.trim();
- const lista=mensalidades.filter(m=>(!filtro||m.situacao===filtro)&&combina(nome,m.aluno,m.alunoCpf));
  const t=$('linhasMensalidades');
- if(!lista.length){vazio(t,9,nome||filtro?'Nenhuma mensalidade encontrada com esse filtro.':'Nenhuma mensalidade.');return}
+ if(!nome&&!filtro){vazio(t,9,'Busque pelo nome ou CPF, ou escolha uma situação.');return}
+ const emAtraso=m=>m.diasDeAtraso>0&&m.situacao!=='QUITADA';
+ const lista=mensalidades.filter(m=>(!filtro||(filtro==='VENCIDA'?emAtraso(m):m.situacao===filtro))&&combina(nome,m.aluno,m.alunoCpf));
+ if(filtro==='VENCIDA')lista.sort((a,b)=>b.diasDeAtraso-a.diasDeAtraso);
+ if(!lista.length){vazio(t,9,filtro==='VENCIDA'&&!nome?'Nenhuma mensalidade vencida. Todos os alunos estão em dia.':'Nenhuma mensalidade encontrada.');return}
  const ultimaDaMatricula={};
  for(const m of mensalidades)if(!ultimaDaMatricula[m.matriculaId]||m.competencia>ultimaDaMatricula[m.matriculaId].competencia)ultimaDaMatricula[m.matriculaId]=m;
  t.replaceChildren(...lista.map(m=>{
@@ -340,18 +332,17 @@ function quandoBR(iso){
 async function carregarAutomatica(){
  const g=await chamar('GET',API+'/mensalidades/geracao-automatica');
  if(!g.habilitada){$('statusAutomatica').textContent='desligada.';return}
- let texto=`${g.horario} · hoje entram os vencimentos de ${dataBR(g.de).slice(0,5)} a ${dataBR(g.ate).slice(0,5)}`;
- if(g.proximaExecucao)texto+=` · próxima: ${quandoBR(g.proximaExecucao)}`;
  const u=g.ultimaExecucao;
- if(u)texto+=u.erro?` · última falhou: ${u.erro}`:` · última: ${quandoBR(u.quando)}, ${u.resultado.geradas} gerada(s)`;
+ let texto=`Horário padrão: ${g.horario} · última geração: `;
+ if(!u)texto+='ainda não houve';
+ else texto+=quandoBR(u.quando)+(u.manual?' (Gerar agora)':' (automática)')+(u.erro?`, falhou: ${u.erro}`:`, ${u.geradas} gerada(s)`);
  $('statusAutomatica').textContent=texto;
 }
-$('comoFunciona').onclick=()=>{const p=$('explicacaoAutomatica');p.hidden=!p.hidden;$('comoFunciona').setAttribute('aria-expanded',String(!p.hidden))};
 $('btnGerarAgora').onclick=async()=>{
  try{
   const r=await chamar('POST',API+'/mensalidades/proximas');
   mensagem(`Geração de ${dataBR(r.de)} a ${dataBR(r.ate)}: ${resumoLote(r)}.`);
-  await recarregar();
+  await Promise.all([recarregar(),carregarAutomatica()]);
   const fechar=el('div',null,{className:'botoes'});fechar.append(botao('Fechar',()=>$('dialogo').close(),'secundario'));
   abrirDialogo('Resultado da geração',[...partesDoLote(r),fechar]);
  }catch(err){mensagem(err.message,true)}

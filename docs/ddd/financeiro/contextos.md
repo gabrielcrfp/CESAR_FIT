@@ -39,10 +39,10 @@ O modelo está em [cesarfit-financeiro.cml](cesarfit-financeiro.cml).
 ## Operacional
 - **Casos de uso:** `GerarMensalidade`, `GerarProximasMensalidades` (vencimentos dos próximos 7 dias), `AlterarMensalidade` (vencimento), `TrocarPlanoDaCobranca`, `RegistrarPagamentoDeMensalidade`, `AplicarCupom`, `GerenciarCupons`, `GerenciarDespesas`, `ConsultarFinanceiro`.
 - **Transações:** uma por caso de uso, por meio da porta `TransacaoFinanceira` (implementada com Spring em `TransacaoSpring`). O domínio e a aplicação não dependem do Spring.
-- **Agendamento:** `infrastructure/agendamento/GeracaoAutomaticaDeMensalidades` gera todo dia às 06:00 (`@Scheduled`) as mensalidades que vencem nos próximos 7 dias. A antecedência é configurável (`financeiro.geracao-automatica.antecedencia-dias`) e a rotina pode ser desligada com `financeiro.geracao-automatica.habilitada=false`. Cada mensalidade gerada tem a sua transação: uma recusa não desfaz as outras.
+- **Agendamento:** `infrastructure/agendamento/GeracaoAutomaticaDeMensalidades` gera todo dia às 06:00 (`@Scheduled`) as mensalidades que vencem nos próximos 7 dias. A antecedência é configurável (`financeiro.geracao-automatica.antecedencia-dias`) e a rotina pode ser desligada com `financeiro.geracao-automatica.habilitada=false`. Cada mensalidade gerada tem a sua transação: uma recusa não desfaz as outras. Cada geração, da rotina ou do botão "Gerar agora", fica registrada em `fin_geracao_mensalidades`, e a tela mostra o horário padrão e quando foi a última.
 - **Despesas que se repetem:** `infrastructure/agendamento/LancamentoAutomaticoDeDespesas` roda no mesmo horário e lança as de valor fixo cujo dia chegou.
 - **Relógio:** `java.time.Clock` injetado (fuso America/Recife), o que permite testar atrasos com datas fixas.
-- **Adaptadores:** JPA (tabelas `fin_mensalidade`, `fin_pagamento_mensalidade`, `fin_cupom`, `fin_despesa`, `fin_plano_cobranca`, `fin_troca_plano`, `fin_despesa_recorrente`), REST (`/api/financeiro`) e página estática `financeiro.html`.
+- **Adaptadores:** JPA (tabelas `fin_mensalidade`, `fin_pagamento_mensalidade`, `fin_cupom`, `fin_despesa`, `fin_plano_cobranca`, `fin_troca_plano`, `fin_despesa_recorrente`, `fin_geracao_mensalidades`), REST (`/api/financeiro`) e página estática `financeiro.html`.
 
 ## Padrões de projeto
 

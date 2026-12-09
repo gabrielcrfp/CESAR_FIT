@@ -17,6 +17,6 @@ public class FinanceiroSpringConfig {
     @Before
     public void limparBanco() {
         JdbcTestUtils.deleteFromTables(jdbc, "fin_pagamento_mensalidade", "fin_mensalidade", "fin_cupom",
-                "fin_despesa", "fin_despesa_recorrente", "fin_troca_plano", "fin_plano_cobranca", "registro_campos", "registro");
+                "fin_despesa", "fin_despesa_recorrente", "fin_geracao_mensalidades", "fin_troca_plano", "fin_plano_cobranca", "registro_campos", "registro");
     }
 }

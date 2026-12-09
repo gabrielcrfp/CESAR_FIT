@@ -106,11 +106,10 @@ public class FinanceiroController {
             List<RecusaDto> recusadas, List<MensalidadeDto> mensalidades) {
     }
 
-    public record ExecucaoDto(LocalDateTime quando, LoteDto resultado, String erro) {
+    public record ExecucaoDto(LocalDateTime quando, boolean manual, int geradas, String erro) {
     }
 
-    public record GeracaoAutomaticaDto(boolean habilitada, String horario, int antecedenciaEmDias,
-            LocalDate de, LocalDate ate, LocalDateTime proximaExecucao, ExecucaoDto ultimaExecucao) {
+    public record GeracaoAutomaticaDto(boolean habilitada, String horario, ExecucaoDto ultimaExecucao) {
     }
 
     public record TrocaDto(LocalDate data, String de, String para, String valorNovo) {
@@ -130,7 +129,6 @@ public class FinanceiroController {
     private final GerarMensalidade gerarMensalidade;
     private final AlterarMensalidade alterarMensalidade;
     private final TrocarPlanoDaCobranca trocarPlanoDaCobranca;
-    private final GerarProximasMensalidades gerarProximasMensalidades;
     private final GeracaoAutomaticaDeMensalidades geracaoAutomatica;
     private final RegistrarPagamentoDeMensalidade registrarPagamento;
     private final AplicarCupom aplicarCupom;
@@ -140,14 +138,12 @@ public class FinanceiroController {
 
     public FinanceiroController(GerarMensalidade gerarMensalidade, AlterarMensalidade alterarMensalidade,
             TrocarPlanoDaCobranca trocarPlanoDaCobranca,
-            GerarProximasMensalidades gerarProximasMensalidades,
             GeracaoAutomaticaDeMensalidades geracaoAutomatica, RegistrarPagamentoDeMensalidade registrarPagamento,
             AplicarCupom aplicarCupom, GerenciarCupons cupons, GerenciarDespesas despesas,
             ConsultarFinanceiro consultas) {
         this.gerarMensalidade = gerarMensalidade;
         this.alterarMensalidade = alterarMensalidade;
         this.trocarPlanoDaCobranca = trocarPlanoDaCobranca;
-        this.gerarProximasMensalidades = gerarProximasMensalidades;
         this.geracaoAutomatica = geracaoAutomatica;
         this.registrarPagamento = registrarPagamento;
         this.aplicarCupom = aplicarCupom;
@@ -196,19 +192,15 @@ public class FinanceiroController {
 
     @PostMapping("/mensalidades/proximas")
     public LoteDto gerarProximas() {
-        return dto(gerarProximasMensalidades.executar());
+        return dto(geracaoAutomatica.gerarAgora());
     }
 
     @GetMapping("/mensalidades/geracao-automatica")
     public GeracaoAutomaticaDto geracaoAutomatica() {
         ExecucaoDto ultima = geracaoAutomatica.ultimaExecucao()
-                .map(e -> new ExecucaoDto(e.quando(), e.resultado() == null ? null : dto(e.resultado()), e.erro()))
+                .map(e -> new ExecucaoDto(e.quando(), e.manual(), e.geradas(), e.erro()))
                 .orElse(null);
-        LocalDate hoje = consultas.hoje();
-        int dias = geracaoAutomatica.antecedenciaEmDias();
-        return new GeracaoAutomaticaDto(geracaoAutomatica.habilitada(), geracaoAutomatica.horario(), dias, hoje,
-                hoje.plusDays(dias), geracaoAutomatica.habilitada() ? geracaoAutomatica.proximaExecucao() : null,
-                ultima);
+        return new GeracaoAutomaticaDto(geracaoAutomatica.habilitada(), geracaoAutomatica.horario(), ultima);
     }
 
     @PostMapping("/mensalidades/{id}/pagamentos")

@@ -2,7 +2,6 @@ package br.cesarfit.financeiro.bdd;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import br.cesarfit.Operacoes;
@@ -103,9 +102,10 @@ public class LoteSteps {
 
     @Quando("a geração automática roda")
     public void geracaoAutomaticaRoda() {
-        var execucao = geracaoAutomatica.executar();
-        assertNotNull(execucao.resultado(), execucao.erro());
-        resultado = execucao.resultado();
+        resultado = geracaoAutomatica.executar().orElseThrow();
+        var ultima = geracaoAutomatica.ultimaExecucao().orElseThrow();
+        assertEquals(false, ultima.manual());
+        assertEquals(resultado.geradas().size(), ultima.geradas());
     }
 
     @Entao("o lote deve gerar {int} mensalidade(s)")
