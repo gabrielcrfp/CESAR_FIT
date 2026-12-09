@@ -2,11 +2,15 @@ package br.cesarfit;
 
 import java.util.Map;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+/** Roda antes das migrações dos módulos, que dependem dos ajustes feitos aqui. */
 @Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
 class PlanosIniciais implements CommandLineRunner {
     private static final String CARGA = "planos-iniciais-v1";
     private final JdbcTemplate jdbc;
@@ -30,6 +34,27 @@ class PlanosIniciais implements CommandLineRunner {
             repositorio.findByTipoOrderByIdAsc("plano").stream()
                     .filter(plano -> "Premium".equalsIgnoreCase(plano.nome.strip()))
                     .forEach(plano -> plano.campos.put("permiteConvidados", "true"));
+        }
+        if (registrarCarga("fichas-aprovadas-na-geracao-v1")) {
+            repositorio.findByTipoOrderByIdAsc("ficha").stream()
+                    .filter(ficha -> "PENDENTE".equals(ficha.estado))
+                    .forEach(ficha -> ficha.estado = "APROVADA");
+        }
+        if (registrarCarga("fichas-vigencia-v1")) {
+            Map<Long, Registro> vigentePorAluno = new java.util.HashMap<>();
+            for (Registro ficha : repositorio.findByTipoOrderByIdAsc("ficha")) {
+                Registro anterior = vigentePorAluno.put(ficha.referencia, ficha);
+                if (anterior != null) anterior.estado = "SUBSTITUIDA";
+                ficha.estado = "VIGENTE";
+            }
+        }
+        if (registrarCarga("instrutores-situacao-v1")) {
+            repositorio.findByTipoOrderByIdAsc("instrutor").stream()
+                    .filter(instrutor -> !"INATIVO".equals(instrutor.estado))
+                    .forEach(instrutor -> {
+                        instrutor.estado = "ATIVO";
+                        instrutor.campos.put("situacao", "ATIVO");
+                    });
         }
     }
 

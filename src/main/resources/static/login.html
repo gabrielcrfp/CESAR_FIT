@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" type="image/png" href="/images/favicon.png"><title>Entrar | CESARFIT</title>
+<style>
+*{box-sizing:border-box}
+:root{--laranja:#ff6600;--laranja-escuro:#c94b00;--tinta:#111;--suave:#71717a;--linha:#e4e4e7}
+body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;color:var(--tinta);
+ background:radial-gradient(circle at 15% 20%,#ff66002e,transparent 40%),radial-gradient(circle at 85% 85%,#ff660024,transparent 45%),#0d0d0d}
+/* Altura mínima: o cartão não muda de tamanho quando aparecem o selo e os links de ajuda da senha. */
+main{width:min(880px,100%);min-height:540px;display:grid;grid-template-columns:1.05fr 1fr;background:white;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px #000a}
+.vitrine{position:relative;padding:44px 40px;color:#e4e4e7;display:flex;flex-direction:column;justify-content:space-between;gap:32px;
+ background:linear-gradient(160deg,#1c1c1c 0%,#111 55%,#2a1203 100%);overflow:hidden}
+.vitrine:after{content:"";position:absolute;right:-90px;bottom:-90px;width:260px;height:260px;border-radius:50%;border:38px solid #ff660026}
+.brand{display:flex;align-items:center;gap:14px}
+.brand img{width:58px;height:auto}
+.brand h1{margin:0;color:white;font-size:27px;letter-spacing:-1.2px;font-weight:850;line-height:1.1}
+.brand span{display:block;color:#a1a1aa;font-size:13px}
+.vitrine h2{margin:0 0 10px;color:white;font-size:clamp(1.5rem,3vw,2rem);line-height:1.15;letter-spacing:-.8px}
+.vitrine h2 em{font-style:normal;color:var(--laranja)}
+.vitrine p{margin:0;color:#a1a1aa;max-width:330px}
+.painel{padding:44px 40px;display:flex;flex-direction:column;justify-content:center;border-top:4px solid var(--laranja)}
+.painel h2{margin:0 0 4px;font-size:24px;letter-spacing:-.6px}
+.painel>p{margin:0 0 24px;color:var(--suave)}
+form{display:grid;gap:16px}
+label{display:block;font-size:13px;font-weight:650;color:#3f3f46}
+.campo{display:block;position:relative;margin-top:6px}
+input{display:block;width:100%;padding:12px 14px;min-height:48px;border:1px solid #d4d4d8;border-radius:10px;background:#fafafa;font:inherit;transition:border-color .15s,box-shadow .15s,background .15s}
+input:focus{outline:0;border-color:var(--laranja);background:white;box-shadow:0 0 0 4px #ff660022}
+#mostrarSenha{position:absolute;right:6px;top:50%;transform:translateY(-50%);padding:6px 10px;background:transparent;color:#983900;font-size:12px;font-weight:700}
+#mostrarSenha:hover{background:#fff4eb;transform:translateY(-50%)}
+#senha{padding-right:78px}
+.ajuda-senha{display:block;margin-top:6px;font-weight:500;color:var(--suave);font-size:12px}
+#formPrimeiro .saudacao{margin:0 0 4px;color:var(--suave)}
+.esqueci{background:transparent;color:#983900;padding:2px 0;font-size:12px;font-weight:700;box-shadow:none;justify-self:start}
+.esqueci:hover{text-decoration:underline;background:transparent}
+.linha-senha{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px}
+.linha-senha .ajuda-senha{margin:0}
+.voltar{background:transparent;color:#983900;padding:6px 0;justify-self:start;box-shadow:none}
+.voltar:hover{text-decoration:underline;background:transparent}
+.detectado{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:3px 10px;border-radius:99px;background:#fff4eb;color:#983900;font-size:12px;font-weight:700}
+.detectado:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--laranja)}
+button{font:inherit;font-weight:700;background:var(--laranja-escuro);color:white;border:0;padding:13px 18px;border-radius:10px;cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s}
+#entrar{margin-top:4px;box-shadow:0 8px 20px #c94b0040}
+#entrar:hover{background:#a83d00;transform:translateY(-1px);box-shadow:0 10px 24px #c94b0055}
+#entrar:active{transform:none}
+#entrar:disabled{opacity:.7;cursor:wait;transform:none}
+.dica{margin:0;color:var(--suave);font-size:13px}
+#msg,.msg{margin:0;padding:10px 12px;border-radius:8px;background:#fdecee;color:#b00020;font-weight:600;font-size:14px}
+#msg:empty,.msg:empty{display:none}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid #f60;outline-offset:2px}
+@media(max-width:760px){
+ main{grid-template-columns:1fr;min-height:0}
+ .vitrine{padding:28px 24px;gap:18px}
+ .vitrine .chamada{display:none}
+ .painel{padding:28px 24px}
+}
+</style>
+</head>
+<body>
+<main>
+ <section class="vitrine" aria-hidden="true">
+  <div class="brand"><img src="/images/logocesar.png" alt=""><div><h1>CESARFIT</h1><span>Gestão de academia</span></div></div>
+  <div class="chamada">
+   <h2>Seu treino, sua evolução, <em>em um só lugar.</em></h2>
+   <p>Fichas, avaliações e a rotina da academia para alunos, professores e gestão.</p>
+  </div>
+ </section>
+ <section class="painel">
+  <h2 id="tituloPainel">Bem-vindo de volta</h2>
+  <p id="subtituloPainel">Entre para continuar.</p>
+  <form id="form">
+   <label for="usuario">Usuário
+    <span class="campo"><input id="usuario" name="usuario" required autocomplete="username" placeholder="CPF, CREF ou usuário"></span>
+    <span id="detectado" class="detectado" hidden></span>
+   </label>
+   <label id="campoSenha" for="senha">Senha
+    <span class="campo"><input id="senha" name="senha" type="password" autocomplete="current-password"><button type="button" id="mostrarSenha" aria-label="Mostrar senha">Mostrar</button></span>
+    <span class="linha-senha"><span id="ajudaSenha" class="ajuda-senha" hidden>Primeiro acesso? Deixe a senha em branco e clique em Entrar.</span><button type="button" id="esqueci" class="esqueci" hidden>Esqueci minha senha</button></span>
+   </label>
+   <p id="msg" role="alert"></p>
+   <button id="entrar">Entrar</button>
+   <p class="dica">Aluno: CPF da matrícula · Professor: CREF (000000-G/UF)</p>
+  </form>
+  <form id="formPrimeiro" hidden>
+   <p class="saudacao" id="saudacaoPrimeiro"></p>
+   <label for="confirmacao" id="rotuloConfirmacao">Confirmação
+    <span class="campo"><input id="confirmacao" name="confirmacao" required></span>
+   </label>
+   <label for="novaSenha">Crie sua senha
+    <span class="campo"><input id="novaSenha" name="senha" type="password" required minlength="6" maxlength="64" autocomplete="new-password"></span>
+    <span class="ajuda-senha">De 6 a 64 caracteres, com pelo menos uma letra e um número.</span>
+   </label>
+   <label for="repeticao">Repita a senha
+    <span class="campo"><input id="repeticao" name="repeticao" type="password" required autocomplete="new-password"></span>
+   </label>
+   <p id="msgPrimeiro" class="msg" role="alert"></p>
+   <button id="criarSenha">Criar senha e entrar</button>
+   <button type="button" class="voltar" id="voltar">← Voltar</button>
+  </form>
+ </section>
+</main>
+<script src="/sessao.js"></script>
+<script>
+const ja=CesarSessao.atual();
+if(ja)location.replace(CesarSessao.inicio(ja));
+const $=id=>document.getElementById(id);
+// O tipo de conta vem do que foi digitado. Aluno e professor sem senha fazem o primeiro acesso.
+function tipoDigitado(texto){
+ if(!texto)return null;
+ if(/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(texto))return 'Aluno';
+ if(/^\d{6}-[GP]\/[A-Z]{2}$/i.test(texto))return 'Professor';
+ return 'Gestão';
+}
+function atualizar(){
+ const tipo=tipoDigitado($('usuario').value.trim());
+ $('detectado').hidden=!tipo;
+ $('detectado').textContent=tipo?'Entrando como '+tipo:'';
+ $('senha').required=tipo==='Gestão';
+ $('ajudaSenha').hidden=!tipo||tipo==='Gestão';
+ $('esqueci').hidden=!tipo||tipo==='Gestão';
+}
+$('usuario').oninput=()=>{atualizar();$('msg').textContent=''};
+$('mostrarSenha').onclick=()=>{
+ const visivel=$('senha').type==='text';
+ $('senha').type=visivel?'password':'text';
+ $('mostrarSenha').textContent=visivel?'Mostrar':'Ocultar';
+ $('mostrarSenha').setAttribute('aria-label',visivel?'Mostrar senha':'Ocultar senha');
+ $('senha').focus();
+};
+$('usuario').focus();
+$('form').onsubmit=async e=>{
+ e.preventDefault();
+ $('entrar').disabled=true;
+ $('entrar').textContent='Entrando…';
+ $('msg').textContent='';
+ try{
+  const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({usuario:$('usuario').value,senha:$('senha').value})});
+  const corpo=await r.json().catch(()=>null);
+  if(!r.ok||!corpo)throw Error(corpo?.erro||'Não foi possível entrar.');
+  if(corpo.primeiroAcesso){mostrarPrimeiroAcesso(corpo);return}
+  entrarCom(corpo.sessao);
+ }catch(erro){
+  $('msg').textContent=erro.message;
+  $('entrar').disabled=false;
+  $('entrar').textContent='Entrar';
+ }
+};
+function entrarCom(sessao){
+ CesarSessao.salvar(sessao);
+ location.href=CesarSessao.inicio(sessao);
+}
+function liberarEntrar(){$('entrar').disabled=false;$('entrar').textContent='Entrar'}
+
+// Esqueci minha senha: o pedido vai para a gestão, que confere a identidade e libera a redefinição.
+$('esqueci').onclick=async()=>{
+ const usuario=$('usuario').value.trim();
+ if(!usuario){$('msg').textContent='Digite seu CPF ou CREF para pedir uma nova senha.';$('usuario').focus();return}
+ if(!await CesarSessao.confirmar({titulo:'Pedir nova senha?',texto:'O pedido vai para a gestão da academia. Procure a recepção para confirmar sua identidade; até lá, sua senha atual continua valendo.',botao:'Enviar pedido',voltar:'Cancelar'}))return;
+ const botao=$('esqueci');
+ botao.disabled=true;
+ $('msg').textContent='';
+ try{
+  const r=await fetch('/api/conta/esqueci',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario})});
+  const corpo=await r.json().catch(()=>null);
+  if(!r.ok||!corpo)throw Error(corpo?.erro||'Não foi possível enviar o pedido.');
+  CesarSessao.avisar(corpo.novo?'Pedido enviado':'Pedido já enviado',corpo.mensagem);
+ }catch(erro){
+  $('msg').textContent=erro.message;
+ }finally{botao.disabled=false}
+};
+// Primeiro acesso: confirma um dado do cadastro e cria a senha.
+function mostrarPrimeiroAcesso(info){
+ liberarEntrar();
+ const aluno=info.confirmacao==='nascimento';
+ $('form').hidden=true;
+ $('formPrimeiro').hidden=false;
+ $('tituloPainel').textContent='Primeiro acesso';
+ $('subtituloPainel').textContent='Crie sua senha para entrar no CESARFIT.';
+ $('saudacaoPrimeiro').textContent='Olá, '+info.nome.split(' ')[0]+'! Para sua segurança, confirme um dado do seu cadastro.';
+ $('rotuloConfirmacao').firstChild.textContent=aluno?'Data de nascimento':'Telefone cadastrado';
+ $('confirmacao').type=aluno?'date':'tel';
+ $('confirmacao').placeholder=aluno?'':'(81) 99999-0000';
+ $('confirmacao').value='';
+ $('msgPrimeiro').textContent='';
+ $('confirmacao').focus();
+}
+$('voltar').onclick=()=>{
+ $('formPrimeiro').reset();
+ $('formPrimeiro').hidden=true;
+ $('form').hidden=false;
+ $('tituloPainel').textContent='Bem-vindo de volta';
+ $('subtituloPainel').textContent='Entre para continuar.';
+ $('senha').focus();
+};
+$('formPrimeiro').onsubmit=async e=>{
+ e.preventDefault();
+ const botao=$('criarSenha');
+ botao.disabled=true;
+ botao.textContent='Criando…';
+ $('msgPrimeiro').textContent='';
+ try{
+  const r=await fetch('/api/conta/primeiro-acesso',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({usuario:$('usuario').value,confirmacao:$('confirmacao').value,senha:$('novaSenha').value,repeticao:$('repeticao').value})});
+  const corpo=await r.json().catch(()=>null);
+  if(!r.ok||!corpo)throw Error(corpo?.erro||'Não foi possível criar a senha.');
+  entrarCom(corpo);
+ }catch(erro){
+  $('msgPrimeiro').textContent=erro.message;
+  botao.disabled=false;
+  botao.textContent='Criar senha e entrar';
+ }
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<link rel="icon" type="image/png" href="/images/favicon.png"><title>Manutenção | CESARFIT</title><script src="/sessao.js"></script><script>CesarSessao.exigir(['GESTAO']);</script>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#ff6600;--ink:#111111;--muted:#71717a;--line:#e4e4e7}
+body{font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f4f5;color:#111}
+section{background:white;padding:26px;margin:0 0 24px;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18181b08}
+main>section:first-of-type{border-top:4px solid var(--orange)}
+h2{font-size:25px;letter-spacing:-.6px;margin:0 0 22px}
+form{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;align-items:end}
+label{display:block;font-size:13px;font-weight:650;color:#3f3f46}
+input,select,textarea{display:block;width:100%;padding:10px;margin-top:6px;min-height:44px;border:1px solid #d4d4d8;border-radius:8px;background:#fafafa;font:inherit}
+button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}
+button:hover{background:#a83d00}
+td button,button.secundario{padding:7px 12px;margin:2px;background:#fff4eb;color:#983900}
+:focus-visible{outline:2px solid #f60;outline-offset:2px}
+.abas{display:flex;gap:8px;margin-bottom:20px}
+.abas button{background:#444}
+.abas button[aria-pressed=true]{background:#c94b00}
+.tabela{overflow:auto}
+.tabela table{min-width:680px}
+.vazio{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:11px;border-bottom:1px solid #e4e4e7;overflow-wrap:anywhere}
+th{background:#f4f4f5;font-size:12px}
+td ul{margin:0;padding-left:18px}
+progress{width:110px;accent-color:#c94b00}
+.badge{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700;background:#e8f0ff;color:#1e429f}
+.badge.ATINGIDA{background:#def7e5;color:#0b6b2b}
+#msg{white-space:pre-line;font-weight:600}
+#msg:empty{display:none}
+#msg.erro,#erroDialogo{color:#b00020}
+dialog{border:0;border-radius:14px;padding:24px;width:min(520px,92vw)}
+dialog::backdrop{background:#0008}
+dialog form{grid-template-columns:1fr}
+.botoes{display:flex;gap:8px;justify-content:flex-end}
+[hidden]{display:none!important}
+/* Barra lateral: mesmas regras do index.html */
+header{position:fixed;inset:0 auto 0 0;width:250px;background:#111;color:#a1a1aa;padding:30px 24px;border-right:1px solid #292929;font-size:12px}header h1{color:white;font-size:27px;letter-spacing:-1.2px;margin:0 0 8px;font-weight:850}header h1:before{content:"";display:block;width:38px;height:13px;margin-bottom:19px;border-radius:3px;background:linear-gradient(90deg,#ff6600 0 20%,#fff 20% 80%,#ff6600 80%)}main{margin-left:250px;padding:34px clamp(20px,4vw,60px);max-width:1600px}main:before{content:"PAINEL DE GESTÃO  /  CESARFIT";display:block;font-size:11px;font-weight:800;letter-spacing:1.6px;color:#71717a;margin-bottom:24px}nav{position:fixed;left:0;top:158px;width:250px;padding:12px 16px;display:flex;flex-direction:column;gap:6px}nav:before{content:"MÓDULOS";font-size:10px;letter-spacing:1.5px;font-weight:700;color:#a1a1aa;padding:8px 12px}button{font:inherit;font-weight:700;background:#c94b00;color:white;border:0;padding:12px 18px;border-radius:8px;cursor:pointer;transition:background .15s}button:hover{background:#a83d00}nav button{background:transparent;color:#d4d4d8;text-align:left;font-weight:600;border-left:3px solid transparent;padding:13px 15px}nav button:hover,nav button:focus,nav button[aria-current="page"]{background:#292929;color:white;border-left-color:var(--orange)}nav button:focus-visible,button:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(max-width:760px){header{position:static;width:auto;padding:20px}header h1:before{display:inline-block;margin:0 10px 0 0}main{margin:0;padding:18px}nav{position:static;width:auto;padding:0;display:flex;flex-direction:row;flex-wrap:wrap;margin-bottom:20px}nav:before{display:none}nav button{background:#222;color:white;padding:10px 12px}}
+header .brand{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;margin:0 0 8px}
+header .logo{display:block;grid-row:1/3;width:56px;height:auto}
+header .brand h1{align-self:end;margin:0;color:white;font-size:23px;line-height:1.1;letter-spacing:-1px;font-weight:850}
+header .brand .subtitulo{align-self:start;margin-top:3px;color:#a1a1aa;font-size:12px;line-height:1.2}
+header .brand h1:before{display:none;content:none}
+.badge.BLOQUEADO,.badge.ALTA{background:#fde2e2;color:#9b1c1c}.badge.DISPONIVEL,.badge.CONCLUIDA,.badge.RESOLVIDO,.badge.BAIXA{background:#def7e5;color:#0b6b2b}.badge.EM_ANDAMENTO,.badge.MEDIA,.badge.EM_ORDEM{background:#fff4d6;color:#8a5a00}
+</style>
+</head>
+<body>
+<header><div class="brand"><img class="logo" src="/images/logocesar.png" alt=""><h1>CESARFIT</h1><span class="subtitulo">Gestão de academia</span></div></header>
+<main><nav id="nav"></nav>
+<section>
+ <h2>Manutenção</h2>
+ <div class="abas">
+  <button data-aba="equipamentos" aria-pressed="true">Equipamentos</button>
+  <button data-aba="defeitos" aria-pressed="false">Defeitos</button>
+  <button data-aba="ordens" aria-pressed="false">Ordens de manutenção</button>
+ </div>
+ <p id="msg" role="status"></p>
+
+ <div id="equipamentos">
+  <form id="fEquip">
+   <input type="hidden" name="id">
+   <label>Nome<input name="nome" required></label>
+   <label>Patrimônio<input name="patrimonio" required></label>
+   <label>Localização<input name="local"></label>
+   <button>Salvar equipamento</button>
+  </form>
+  <div class="tabela"><table><thead><tr><th>Nome</th><th>Patrimônio</th><th>Local</th><th>Situação</th><th></th></tr></thead><tbody id="tEquip"></tbody></table></div>
+ </div>
+
+ <div id="defeitos" hidden>
+  <form id="fDef">
+   <label>Equipamento<select name="equipamentoId" required></select></label>
+   <label>Descrição<input name="descricao" required></label>
+   <label>Gravidade<select name="gravidade"><option value="BAIXA">Baixa</option><option value="MEDIA">Média</option><option value="ALTA">Alta</option></select></label>
+   <button>Registrar defeito</button>
+  </form>
+  <div class="tabela"><table><thead><tr><th>Equipamento</th><th>Defeito</th><th>Gravidade</th><th>Situação</th><th></th></tr></thead><tbody id="tDef"></tbody></table></div>
+ </div>
+
+ <div id="ordens" hidden>
+  <div class="tabela"><table><thead><tr><th>#</th><th>Equipamento</th><th>Responsável</th><th>Prioridade</th><th>Estado</th><th>Histórico</th><th></th></tr></thead><tbody id="tOrd"></tbody></table></div>
+ </div>
+</section>
+</main>
+<script>
+CesarSessao.montarNav('Manutenção');
+const $=id=>document.getElementById(id);
+const nomes={DISPONIVEL:'Disponível',BLOQUEADO:'Em manutenção',BAIXA:'Baixa',MEDIA:'Média',ALTA:'Alta',REGISTRADO:'Registrado',EM_ORDEM:'Em ordem',RESOLVIDO:'Resolvido',ABERTA:'Aberta',EM_ANDAMENTO:'Em andamento',CONCLUIDA:'Concluída'};
+let equipamentos=[],defeitos=[],ordens=[];
+function msg(t,erro){$('msg').textContent=t||'';$('msg').className=erro?'erro':''}
+function el(tag,texto,props={}){const n=document.createElement(tag);if(texto!=null)n.textContent=texto;Object.assign(n,props);return n}
+function badge(v){return el('span',nomes[v]||v,{className:'badge '+v})}
+function botao(t,f){return el('button',t,{type:'button',onclick:f})}
+function linha(...cel){const tr=el('tr');for(const c of cel){const td=el('td');if(c instanceof Node)td.append(c);else if(Array.isArray(c))td.append(...c);else td.textContent=c??'';tr.append(td)}return tr}
+async function api(caminho,metodo='GET',corpo){
+ const r=await fetch('/api/manutencao'+caminho,{method:metodo,headers:{'Content-Type':'application/json'},body:corpo?JSON.stringify(corpo):undefined});
+ if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.erro||'Erro '+r.status)}
+ return r.status===200&&r.headers.get('content-type')?.includes('json')?r.json():null;
+}
+async function acao(f,ok){try{await f();msg(ok);await carregar()}catch(e){msg(e.message,true)}}
+const nomeEquip=id=>equipamentos.find(e=>e.id===id)?.nome||'#'+id;
+
+async function carregar(){
+ [equipamentos,defeitos,ordens]=await Promise.all([api('/equipamentos'),api('/defeitos'),api('/ordens')]);
+ $('tEquip').replaceChildren(...equipamentos.map(e=>linha(e.nome,e.patrimonio,e.local,badge(e.situacao),[
+  botao('Editar',()=>{const f=$('fEquip');f.id.value=e.id;f.nome.value=e.nome;f.patrimonio.value=e.patrimonio;f.local.value=e.local}),
+  botao('Excluir',()=>confirm('Excluir '+e.nome+'?')&&acao(()=>api('/equipamentos/'+e.id,'DELETE'),'Equipamento excluído'))])));
+ $('fDef').equipamentoId.replaceChildren(...equipamentos.map(e=>el('option',e.nome+' ('+e.patrimonio+')',{value:e.id})));
+ $('tDef').replaceChildren(...defeitos.map(d=>linha(nomeEquip(d.equipamentoId),d.descricao,badge(d.gravidade),badge(d.situacao),
+  d.situacao==='REGISTRADO'?botao('Abrir ordem',()=>{const resp=prompt('Responsável pela manutenção:');if(resp)acao(()=>api('/ordens','POST',{defeitoId:d.id,responsavel:resp}),'Ordem aberta e equipamento bloqueado')}):'')));
+ $('tOrd').replaceChildren(...ordens.slice().reverse().map(o=>{
+  const ul=el('ul');o.historico.forEach(h=>ul.append(el('li',h)));
+  const bts=[];
+  if(o.estado==='ABERTA')bts.push(botao('Iniciar',()=>acao(()=>api('/ordens/'+o.id+'/iniciar','POST'),'Manutenção iniciada')));
+  if(o.estado!=='CONCLUIDA')bts.push(botao('Intervenção',()=>{const t=prompt('O que foi feito?');if(t)acao(()=>api('/ordens/'+o.id+'/intervencoes','POST',{descricao:t}),'Intervenção registrada')}));
+  if(o.estado==='EM_ANDAMENTO')bts.push(botao('Concluir',()=>acao(()=>api('/ordens/'+o.id+'/concluir','POST'),'Ordem concluída e equipamento liberado')));
+  return linha(o.id,nomeEquip(o.equipamentoId),o.responsavel,badge(o.prioridade),badge(o.estado),ul,bts)}));
+}
+$('fEquip').onsubmit=ev=>{ev.preventDefault();const f=ev.target,id=f.id.value;const corpo={nome:f.nome.value,patrimonio:f.patrimonio.value,local:f.local.value};
+ acao(()=>id?api('/equipamentos/'+id,'PUT',corpo):api('/equipamentos','POST',corpo),'Equipamento salvo').then(()=>f.reset())};
+$('fDef').onsubmit=ev=>{ev.preventDefault();const f=ev.target;
+ acao(()=>api('/defeitos','POST',{equipamentoId:Number(f.equipamentoId.value),descricao:f.descricao.value,gravidade:f.gravidade.value}),'Defeito registrado').then(()=>f.descricao.value='')};
+for(const b of document.querySelectorAll('[data-aba]'))b.onclick=()=>{
+ for(const x of document.querySelectorAll('[data-aba]')){x.setAttribute('aria-pressed',x===b);$(x.dataset.aba).hidden=x!==b}};
+carregar().catch(e=>msg(e.message,true));
+</script>
+</body>
+</html>
