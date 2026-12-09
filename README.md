@@ -1,6 +1,8 @@
 # CESARFIT
 
-Sistema de gestão de academia: planos, alunos e matrículas, financeiro, aulas, treinos, avaliações e manutenção de equipamentos. É um protótipo acadêmico para demonstração local, com login simples por tipo de conta (aluno, professor e gestão).
+Sistema de gestão de academia: planos, alunos e matrículas, financeiro, aulas, treinos, avaliações e manutenção de equipamentos. É um protótipo acadêmico, com login simples por tipo de conta (aluno, professor e gestão).
+
+**Versão online:** https://cesar-fit.onrender.com/login.html
 
 ## Como executar
 
@@ -83,8 +85,6 @@ Cada módulo tem a mesma documentação: a **descrição do domínio** (no come�
 | **Acesso** | ✓ | ✓ em acesso.md | ✓ acesso.md | ✓ 1 feature |
 
 ## Funcionalidades
-
-A classificação de complexidade é uma proposta e **ainda não foi validada pelo professor**.
 
 **Matrículas**
 
@@ -1086,7 +1086,7 @@ classDiagram
 #### Arquitetura
 
 - **Camadas:** domínio (`ContaDeAcesso`, `PedidoDeRedefinicao`, `NovaSenha`), casos de uso (`EntrarNoSistema`, `CriarPrimeiroAcesso`, `TrocarSenha`, `PedirRedefinicaoDeSenha`, `ResponderPedidoDeRedefinicao`, `RedefinirAcesso`), persistência JPA nas tabelas `conta_acesso` e `pedido_redefinicao_senha` e camada anticorrupção para aluno e professor (`PessoasDoAcessoAcl`).
-- **REST:** `POST /api/login`, `POST /api/conta/primeiro-acesso`, `PUT /api/conta/senha`, `POST /api/conta/esqueci` (pedido de nova senha), `GET /api/conta/pedidos-redefinicao`, `POST /api/conta/pedidos-redefinicao/{id}/liberacao` e `.../recusa`, `GET` e `DELETE /api/conta/{perfil}/{id}` (situação e redefinição). A sessão fica no navegador e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login.
+- **REST:** `POST /api/login`, `POST /api/conta/primeiro-acesso`, `PUT /api/conta/senha`, `POST /api/conta/esqueci` (pedido de nova senha), `GET /api/conta/pedidos-redefinicao`, `POST /api/conta/pedidos-redefinicao/{id}/liberacao` e `.../recusa`, `GET` e `DELETE /api/conta/{perfil}/{id}` (situação e redefinição). A sessão fica no navegador e a separação por perfil é feita nas telas (`sessao.js`).
 
 ## Roteiro de demonstração
 
@@ -1118,17 +1118,6 @@ classDiagram
 - **Financeiro:** testes de domínio e cenários Cucumber de cupons, despesas, edição, geração e regularização ([features/financeiro](src/test/resources/features/financeiro)).
 - **Manutenção:** `OrdemDeManutencaoTest` e cenários Cucumber ([features/manutencao](src/test/resources/features/manutencao)).
 - **Acesso:** [ContaDeAcessoTest](src/test/java/br/cesarfit/acesso/domain/ContaDeAcessoTest.java) (regras da senha, sem Spring), [PedidoDeRedefinicaoTest](src/test/java/br/cesarfit/acesso/domain/PedidoDeRedefinicaoTest.java) (ciclo do pedido de nova senha), [EntrarNoSistemaTest](src/test/java/br/cesarfit/acesso/EntrarNoSistemaTest.java) (primeiro acesso, login, pedido de nova senha, troca e redefinição), 17 cenários Cucumber ([features/acesso](src/test/resources/features/acesso)) e [DadosDeDemonstracaoTest](src/test/java/br/cesarfit/DadosDeDemonstracaoTest.java) (contas de demonstração).
-
-## O que falta / limitações conhecidas
-
-- **Login:** a sessão fica só no navegador e a separação por perfil é feita nas telas (`sessao.js`); a API ainda não exige login. A senha da gestão fica em `application.properties`.
-- **Área do aluno:** mostra o treino do dia com registro de cargas, o histórico, o pedido de treino, as avaliações e as metas. Mensalidades, reservas de aulas e plano aparecem como "em breve".
-- **Arquitetura:** Matrículas ainda usa o modelo genérico (`Registro`, com campos chave-valor) e a classe de serviço `Operacoes`; os demais módulos estão em camadas DDD.
-- **Testes:** Matrículas tem só os cenários BDD, sem testes de unidade (as regras ficam no serviço `Operacoes`).
-- **Documentação:** todos os módulos têm descrição do domínio, linguagem onipresente, documentação DDD, mapa de histórias e cenários BDD. Não há protótipo formal de telas.
-- **Alterar avaliação:** o caso de uso existe (`AlterarAvaliacao`), mas não tem endpoint nem tela.
-- **Dados antigos:** exercícios com nome repetido cadastrados antes da regra de nome único continuam no banco, e fichas antigas não têm vigência nem objetivo até serem editadas.
-- **Aulas antigas:** aulas criadas antes do módulo Aulas em camadas não têm data, horário, sala nem instrutor. Elas continuam no histórico, mas só aceitam reservas depois de editadas.
 
 ## Créditos
 
